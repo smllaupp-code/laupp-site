@@ -41,7 +41,7 @@
 .nao-achou { background: var(--v6-tinta); color: #fff; padding-block: var(--v6-secao); }
 .nao-achou h2, .nao-achou-titulo { color: #fff; font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); }
 .nao-achou p, .nao-achou label { color: rgba(255, 255, 255, 0.85); }
-.nao-achou .btn:not(.btn-borda) { background: var(--v6-ouro); color: #fff; border-color: var(--v6-ouro); }
+.nao-achou .btn:not(.btn-borda) { background: var(--v6-ouro-texto); color: #fff; border-color: var(--v6-ouro-texto); }
 
 .parecidos { background: #fff; }
 .parecidos .secao-titulo { font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); color: var(--v6-tinta); }
@@ -114,7 +114,7 @@ html { scroll-padding-top: 130px; }
 /* v1.5 listagem: chips dos filtros ativos (cada × remove só aquele filtro) */
 .chips-ativos { list-style: none; margin: 14px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chip-ativo { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--v6-ouro); color: var(--v6-tinta); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; }
-.chip-ativo:hover { background: var(--v6-ouro); color: #fff; }
+.chip-ativo:hover { background: var(--v6-ouro-texto); color: #fff; }
 .chips-limpar { font-size: 0.85rem; color: var(--v6-tinta); text-decoration: underline; padding: 6px 4px; }
 
 /* v1.6 FAQ da ficha */
@@ -143,7 +143,7 @@ html body .v7-codigo { display: none !important; }
 
 /* v1.9: WhatsApp flutuante sempre visível, inclusive com a busca na tela (auditoria: "sem botão flutuante"). Só sai quando recuado (--recuado). */
 html body.busca-na-tela .zap-flut:not(.zap-flut--recuado) { opacity: 1; pointer-events: auto; transform: none; }
-.zap-flut-btn { background: #1d8a45; color: #fff; box-shadow: 0 6px 18px rgba(20, 40, 44, 0.28); }
+.zap-flut-btn { background: #17733a; color: #fff; box-shadow: 0 6px 18px rgba(20, 40, 44, 0.28); }
 
 /* v1.10 (auditoria Explorador): alvos de toque ≥44px no celular e faixa de cookies menor */
 @media (max-width: 720px) {

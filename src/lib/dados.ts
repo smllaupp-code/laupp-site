@@ -6,12 +6,19 @@ import { lerDetalheBruto, lerDetalheSoCache, lerPortalBruto } from './imobdeal/a
 import { sanitizarDetalhe, sanitizarPortal } from './imobdeal/sanitizar';
 import { nomeBairro, slugBairro } from './bairros';
 import { enriquecer, obterVitrine } from './vitrine';
+import { config } from './config';
+import { detalheCrmEmCache, obterDetalheCrm, obterPortalCrm } from './crm_imob8';
 
 let ultimoBruto: unknown;
 let ultimoPortal: Portal | undefined;
 let ultimaVitrine: unknown;
 
 export async function obterPortal(): Promise<Portal> {
+  // FONTE_IMOVEIS=crm: lista do CRM Imob8 (já traz fotos, condomínio, IPTU e características: sem Vitrine). Falhou sem cópia boa → fonte antiga.
+  if (config().fonteImoveis === 'crm') {
+    const crm = await obterPortalCrm();
+    if (crm) return { ...crm, imoveis: marcarNovos(crm.imoveis) };
+  }
   const { dados, origem } = await lerPortalBruto();
   // Mesma resposta bruta (vinda do cache em memória) → reaproveita a versão já sanitizada.
   const { dados: vitrine } = await obterVitrine(); // fotos[], condomínio, IPTU, características (cache + reserva)
@@ -85,6 +92,12 @@ export type ResultadoDetalhe = { ok: true; imovel: ImovelDetalhe; origem?: Orige
 
 /** Detalhe só na página do imóvel, com {id} = buildings[i].id. 404/403 → indisponível, sem retry. */
 export async function obterDetalhe(card: ImovelCard): Promise<ResultadoDetalhe> {
+  if (config().fonteImoveis === 'crm' && card.origemCrm) {
+    const r = await obterDetalheCrm(card);
+    if (r.ok) return { ok: true, imovel: r.imovel, origem: r.origem === 'memoria' ? 'memoria' : r.origem === 'copia-boa' ? 'copia-boa' : 'api', obtidoEm: r.obtidoEm };
+    if (r.motivo === 'nao_encontrado') return { ok: false, status: 404 };
+    throw new Error('CRM indisponível (detalhe)'); // a ficha mostra 503 amigável, não 404
+  }
   const r = await lerDetalheBruto(card.id, { atualizadoNaLista: card.atualizadoEm });
   if (!r.ok) return { ok: false, status: r.status };
   return { ok: true, imovel: sanitizarDetalhe(r.dados, card), origem: r.origem, obtidoEm: r.obtidoEm };
@@ -92,6 +105,7 @@ export async function obterDetalhe(card: ImovelCard): Promise<ResultadoDetalhe> 
 
 /** Detalhe já guardado em cache (sem chamar a API). undefined = ninguém abriu o imóvel nos últimos 7 dias. */
 export async function detalheEmCache(card: ImovelCard): Promise<ImovelDetalhe | undefined> {
+  if (config().fonteImoveis === 'crm' && card.origemCrm) return detalheCrmEmCache(card);
   try {
     const bruto = await lerDetalheSoCache(card.id);
     return bruto === undefined ? undefined : sanitizarDetalhe(bruto, card);

@@ -46,6 +46,8 @@ export interface ConfigSite {
   samyPrecoMax: number;
   /** IMOBDEAL_FONTE=local usa dev-data/*.json (só em `astro dev`). */
   fonteLocal: boolean;
+  /** FONTE_IMOVEIS=crm lê os imóveis da API pública do CRM Imob8 (src/lib/crm_imob8.ts). Padrão 'imobdeal' (portal atual). */
+  fonteImoveis: 'imobdeal' | 'crm';
   tenant: string;
   apiBase: string;
   /** Chave pública do Turnstile (vazia = widget desligado). */
@@ -81,6 +83,7 @@ export function config(): ConfigSite {
     leadEmailPara: texto('LEAD_EMAIL_PARA', 'corretor.laupp@gmail.com'),
     samyAtiva: texto('SAMY_ATIVA', '0') === '1',
     samyPrecoMax: /^\d{1,9}$/.test(texto('SAMY_PRECO_MAX', '')) ? Number(texto('SAMY_PRECO_MAX', '')) : 350000,
+    fonteImoveis: texto('FONTE_IMOVEIS', 'imobdeal').toLowerCase() === 'crm' ? 'crm' : 'imobdeal',
     fonteLocal: import.meta.env.DEV && texto('IMOBDEAL_FONTE', 'api') === 'local',
     tenant: 'laupp',
     apiBase: 'https://api.imobdeal.com.br',

@@ -61,6 +61,8 @@ export interface ImovelCard {
   atualizadoEm?: string;
   /** Distância real até a praia em metros (API Vitrine; ausente quando o cadastro não tem o dado: nunca estimada). */
   distanciaMar?: number;
+  /** true quando o cartão veio do CRM Imob8 (FONTE_IMOVEIS=crm): o detalhe é buscado lá, não no ImobDeal. */
+  origemCrm?: boolean;
   /** Selo NOVO permitido neste cartão (cadastro de até 14 dias e selo ainda diferenciando). Calculado em dados.ts. */
   novoSelo?: boolean;
 }

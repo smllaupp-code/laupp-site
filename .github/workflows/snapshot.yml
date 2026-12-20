@@ -24,7 +24,7 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund @aws-sdk/client-s3   # só o uploader S3 do R2; não entra no package.json do site
       # O build lê as variáveis de wrangler.jsonc (vira dist/server/wrangler.json). Aqui (e só no CI, o arquivo não vai a commit)
       # elas ficam iguais às de produção (scripts/publicar_teste.mjs), mais SNAPSHOT_RENDER=1 para o HTML sair indexável em localhost.
-      # Sem IMOBDEAL_FONTE: o /portal vem da API pública do ImobDeal (somente leitura), como em produção.
+      # FONTE_IMOVEIS=crm: lista e ficha vêm da API pública do CRM Imob8 (somente leitura), como em produção.
       - name: Variáveis de produção para o render
         env:
           TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
@@ -33,7 +33,7 @@ jobs:
         run: |
           node -e "
           const fs=require('fs');const e=process.env;
-          const vars={AMBIENTE:'producao',SNAPSHOT_RENDER:'1',LEAD_DRY_RUN:'1',LEAD_IMOBDEAL:'0',LEAD_EMAIL:'1',SAMY_ATIVA:'0',GA4_ID:'G-E7VX911TZH',
+          const vars={AMBIENTE:'producao',FONTE_IMOVEIS:'crm',SNAPSHOT_RENDER:'1',LEAD_DRY_RUN:'1',LEAD_IMOBDEAL:'0',LEAD_EMAIL:'1',SAMY_ATIVA:'0',GA4_ID:'G-E7VX911TZH',
             TURNSTILE_SITE_KEY:e.TURNSTILE_SITE_KEY||'',CF_WA_TOKEN:e.CF_WA_TOKEN||'',INDEXNOW_KEY:e.INDEXNOW_KEY||'',COOKIE_DEMO:'0',AREA_CLIENTE:'0',
             META_PIXEL_ID:'509272923192164',META_PIXEL_TESTE:'0'};
           fs.writeFileSync('wrangler.jsonc',JSON.stringify({name:'laupp-site-dev',compatibility_date:'2026-10-01',compatibility_flags:['nodejs_compat'],

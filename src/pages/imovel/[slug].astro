@@ -75,7 +75,8 @@ try {
 }
 // P14: imóvel que saiu da listagem (vendido, alugado ou despublicado) = 410 Gone, com parecidos e noindex.
 // Fica fora do sitemap no mesmo ciclo (o sitemap só lista o que está na listagem).
-if (estado === 'indisponivel') Astro.response.status = 410;
+// FONTE_IMOVEIS=crm: imóvel que não está mais na lista do CRM = 404 (pedido do Samuel); fonte antiga segue 410.
+if (estado === 'indisponivel') Astro.response.status = config().fonteImoveis === 'crm' ? 404 : 410;
 if (estado === 'erro') marcarDegradado(Astro);
 // Diagnóstico só fora da produção (prévia/teste): mostra a causa do 503 sem abrir log do Worker.
 if (estado === 'erro' && erroDiag && config().ambiente !== 'producao') Astro.response.headers.set('x-laupp-erro', erroDiag.replace(/[^\x20-\x7e]/g, '?').slice(0, 180));

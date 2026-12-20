@@ -145,6 +145,7 @@ writeFileSync(arqHeaders, (existsSync(arqHeaders) ? readFileSync(arqHeaders, 'ut
 // .deploy/wrangler.jsonc (achado primeiro no cwd).
 const vars = {
   AMBIENTE: PRODUCAO ? 'producao' : 'teste',
+  FONTE_IMOVEIS: process.env.FONTE_IMOVEIS === 'crm' ? 'crm' : 'imobdeal',
   LEAD_DRY_RUN: PRODUCAO ? '0' : '1',
   // Produção: lead vai à roleta "Site laupp.com.br" (webhook provado em 06/11: 201). Desligar só com LEAD_IMOBDEAL=0.
   LEAD_IMOBDEAL: PRODUCAO && process.env.LEAD_IMOBDEAL !== '0' ? '1' : '0',

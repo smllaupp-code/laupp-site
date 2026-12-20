@@ -1,0 +1,15 @@
+{
+  "total": 3, "page": 1, "pageSize": 100, "site": { "slug": "laupp", "nome": "Laupp", "creci": "200890" },
+  "imoveis": [
+    { "code": 101, "name": "Apartamento 2 dorm. Vila Guilhermina", "categoria": "APARTAMENTO", "bairro": "Vila Guilhermina", "cidade": "Praia Grande",
+      "valor": 450000, "dormitorios": 2, "area": 70, "vagas": 1, "fotoPrincipal": "https://imagedelivery.net/x/a1/public",
+      "fotos": ["https://imagedelivery.net/x/a1/public", "https://imagedelivery.net/x/a2/public"], "status": "AVAILABLE",
+      "updatedAt": "2026-12-01T10:00:00Z", "criadoEm": "2026-11-01T10:00:00Z", "paraVenda": true, "paraLocacao": false,
+      "valorVenda": 450000, "valorLocacao": null, "banheiros": 2, "suites": 1, "frenteMar": false, "vistaMar": true, "naPlanta": false,
+      "caracteristicas": ["Piscina"], "caracteristicasChaves": ["piscina", "chave_que_nao_existe"], "valorCondominio": 600, "iptuAnual": 1200,
+      "distanciaMar": 300, "destaque": true, "corretor": { "nome": "Maria  Silva" } },
+    { "code": 102, "name": "Casa Boqueirão", "categoria": "CASA", "bairro": "Boqueirão", "cidade": "Praia Grande",
+      "dormitorios": 3, "area": 120, "fotoPrincipal": null, "fotos": [], "status": "AVAILABLE", "paraVenda": true, "paraLocacao": false, "valorVenda": null },
+    { "code": 103, "name": "Studio vendido", "categoria": "APARTAMENTO", "bairro": "Ocian", "status": "SOLD", "paraVenda": true, "valorVenda": 200000 }
+  ]
+}

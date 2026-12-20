@@ -145,7 +145,7 @@ export function consertarFrasesOrfas(s: string): string {
 }
 
 // ---------------------------------------------------------------- corretor
-const CORRETOR_PADRAO: Corretor = { nome: 'Samuel Laupp', creci: '200890' };
+export const CORRETOR_PADRAO: Corretor = { nome: 'Samuel Laupp', creci: '200890' };
 
 export function sanitizarCorretor(v: unknown): Corretor | undefined {
   const r = obj(v);
