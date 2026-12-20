@@ -20,7 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm ci
       - run: npm install --no-save --no-audit --no-fund @aws-sdk/client-s3   # só o uploader S3 do R2; não entra no package.json do site
       # O build lê as variáveis de wrangler.jsonc (vira dist/server/wrangler.json). Aqui (e só no CI, o arquivo não vai a commit)
