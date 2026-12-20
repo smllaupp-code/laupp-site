@@ -1,0 +1,65 @@
+---
+// /sobre — E-E-A-T: quem é o corretor, credencial, como trabalha, avaliações no Google, NAP igual ao Perfil.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import { MARCA } from '../lib/config';
+import { ORIGEM_CANONICA, schemaImobiliaria, schemaPessoa, schemaTrilha } from '../lib/seo';
+import { linkWhatsapp, mensagemWhatsapp } from '../lib/apoio';
+
+const anos = new Date().getFullYear() - MARCA.desde;
+const zap = linkWhatsapp({ nome: MARCA.corretor, whatsapp: MARCA.whatsappPadrao }, mensagemWhatsapp());
+const pagina = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Sobre o corretor Samuel Laupp',
+  url: `${ORIGEM_CANONICA}/sobre`,
+  mainEntity: { '@id': `${ORIGEM_CANONICA}/sobre#samuel` },
+  about: { '@id': `${ORIGEM_CANONICA}/#imobiliaria` },
+};
+const trilha = schemaTrilha([
+  { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+  { nome: 'Sobre', url: `${ORIGEM_CANONICA}/sobre` },
+]);
+---
+<Base faixa="Sobre o corretor Samuel Laupp"
+  titulo="Sobre Samuel Laupp, corretor de imóveis em Praia Grande"
+  descricao={`Samuel Laupp, corretor de imóveis em Praia Grande/SP desde ${MARCA.desde}, formado em Administração. Nota ${MARCA.notaGoogle} no Google com ${MARCA.avaliacoesGoogle} avaliações.`}
+  canonico="/sobre"
+  esquemas={[pagina, schemaPessoa(), schemaImobiliaria(), trilha]}
+>
+  <Migalha itens={[{ nome: 'Sobre' }]} />
+  <article class="conteiner pagina-interna sobre-cp" aria-labelledby="sobre-titulo">
+    <h2 class="titulo-centro" id="sobre-titulo">Como eu trabalho</h2>
+    <figure class="sobre-foto">
+      <img src="/img/samuel-laupp-corretor-480.webp" srcset="/img/samuel-laupp-corretor-240.webp 240w, /img/samuel-laupp-corretor-480.webp 480w" sizes="(max-width: 720px) 160px, 240px" width="480" height="480" alt="Samuel Laupp, em Praia Grande" fetchpriority="high" decoding="async" />
+      <figcaption>Samuel Laupp</figcaption>
+    </figure>
+    <div class="sobre-texto">
+      <p>
+        Sou o Samuel Laupp. Trabalho com imóveis em
+        Praia Grande desde {MARCA.desde} ({anos} anos) e sou formado em Administração. Atendo pessoalmente cada cliente,
+        sem central de atendimento: quem fala com você no WhatsApp é quem mostra o imóvel e acompanha a negociação.
+      </p>
+      <p>
+        O foco são apartamentos na orla, de frente para o mar ou com vista para ele. Também ajudo com
+        financiamento, uso do FGTS e avaliação gratuita para quem quer vender. Cada anúncio tem fotos reais, ficha completa e
+        preço atualizado; o endereço exato é passado no agendamento da visita, para proteger proprietários e moradores.
+      </p>
+      <p>Horário: {MARCA.horario}. Atendo no local do cliente e no imóvel, em Praia Grande/SP. Os <a href="/blog">guias do blog</a> são escritos e revisados por mim.</p>
+    </div>
+    <section class="bloco-video-wrap" aria-labelledby="video-titulo">
+      <h2 class="sr-only" id="video-titulo">Vídeos</h2>
+      <a class="bloco-video" href={MARCA.youtube} rel="noopener noreferrer" target="_blank">
+        <p>Vídeos do Samuel no YouTube: tours de imóveis e dicas para comprar em Praia Grande.<br /><strong>Assistir no YouTube</strong></p>
+      </a>
+    </section>
+    <section aria-labelledby="avaliacoes-titulo" id="avaliacoes" class="depoimentos-cp">
+      <h2 class="titulo-centro" id="avaliacoes-titulo">Avaliações no Google</h2>
+      <p class="nota-google"><strong>{MARCA.notaGoogle}</strong> de 5 · {MARCA.avaliacoesGoogle} avaliações no Perfil da Empresa no Google</p>
+      <p class="botoes">
+        <a class="btn btn-borda" href={MARCA.perfilGoogle} rel="noopener noreferrer" target="_blank">Ver avaliações no Google</a>
+        <a class="btn btn-ouro" href={MARCA.avaliarGoogle} rel="noopener noreferrer" target="_blank">Avaliar no Google</a>
+      </p>
+    </section>
+  </article>
+</Base>

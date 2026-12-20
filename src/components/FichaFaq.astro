@@ -1,0 +1,19 @@
+---
+// FAQ visual da ficha: acordeão <details> (sem JS), mesmo texto do schema. Feito pela sessão Laupp_Core · 19/12/2026.
+import type { Pergunta } from './ficha_faq';
+interface Props { perguntas: Pergunta[] }
+const { perguntas } = Astro.props;
+---
+{perguntas.length > 0 && (
+  <section class="ficha-faq" id="perguntas" aria-labelledby="faq-titulo">
+    <h2 id="faq-titulo">Perguntas frequentes</h2>
+    <div class="ficha-faq-lista">
+      {perguntas.map((x) => (
+        <details>
+          <summary>{x.p}</summary>
+          <p>{x.r}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)}

@@ -1,0 +1,43 @@
+---
+// Prova social (rodada 2, 20/12): nota real + avaliações reais do Google com avatar, estrelas, comentário e data.
+// Lista vazia (sem fonte ainda ou fonte fora do ar) = só nota e link "Ver todas no Google". Nunca texto inventado.
+import type { AvaliacaoGoogle } from '../lib/avaliacoes';
+import { MARCA } from '../lib/config';
+interface Props { avaliacoes: AvaliacaoGoogle[]; id?: string; compacto?: boolean }
+const { avaliacoes, id = 'aval-titulo', compacto = false } = Astro.props;
+const fmt = (d: string): string => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(d));
+const inicial = (n: string): string => n.trim().charAt(0).toUpperCase();
+---
+<section class:list={['conteiner conteiner--home secao av-secao', { 'av-secao--compacto': compacto }]} aria-labelledby={id}>
+  <div class="av-topo">
+    <div class="av-nota">
+      <strong class="av-num">{MARCA.notaGoogle}</strong>
+      <span class="av-estrelas" aria-hidden="true">★★★★★</span>
+    </div>
+    <div class="av-titulos">
+      <h2 class="secao-titulo" id={id}>Quem comprou com o Samuel</h2>
+      <p class="av-sub">{MARCA.notaGoogle} de 5 · {MARCA.avaliacoesGoogle} avaliações no Perfil da Empresa no Google</p>
+    </div>
+    <a class="av-todas" href={MARCA.perfilGoogle} rel="noopener noreferrer" target="_blank">Ver todas no Google <span aria-hidden="true">→</span></a>
+  </div>
+  {avaliacoes.length > 0 && (
+    <ul class="av-lista">
+      {avaliacoes.map((a) => (
+        <li class="av-card">
+          <div class="av-quem">
+            {a.foto
+              ? <img class="av-avatar" src={a.foto} width="44" height="44" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+              : <span class="av-avatar av-avatar--ini" aria-hidden="true">{inicial(a.autor)}</span>}
+            <div>
+              <strong class="av-autor">{a.autor}</strong>
+              <span class="av-data">{fmt(a.data)}</span>
+            </div>
+          </div>
+          <p class="av-estrelas av-estrelas--card" role="img" aria-label={`${a.nota} de 5 estrelas`}>{'★'.repeat(a.nota)}{'☆'.repeat(5 - a.nota)}</p>
+          <p class="av-texto">{a.texto}</p>
+          {a.link && <a class="av-link" href={a.link} rel="noopener noreferrer" target="_blank">Ver no Google</a>}
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

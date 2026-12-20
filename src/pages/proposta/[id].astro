@@ -1,0 +1,13 @@
+---
+// /proposta/{id} — o CRM web do ImobDeal monta o link da proposta (apresentação) com o domínio do tenant
+// (laupp.com.br/proposta/<link ou id>). A proposta é uma página do próprio ImobDeal (layout, estudo de pagamento
+// e registro de visita); o app deles já envia o cliente para app.imobdeal.com.br/proposta/<id>. Aqui só encaminhamos
+// para o mesmo endereço, sem guardar nada. 302 (não 301) para o navegador não memorizar se o ImobDeal mudar.
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+if (!/^[A-Za-z0-9_-]{3,15}$/.test(id)) return Astro.rewrite('/404');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+return Astro.redirect(`https://app.imobdeal.com.br/proposta/${id}${Astro.url.search}`, 302);
+---

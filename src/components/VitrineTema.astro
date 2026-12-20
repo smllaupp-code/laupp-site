@@ -1,0 +1,24 @@
+---
+// Rodada 2 (20/12): vitrine temática com foto (ex.: "Com o mar na janela"). Usa só imóveis reais já filtrados; menos de 4 = não mostra.
+import type { ImovelCard } from '../lib/modelo';
+import CardImovel from './CardImovel.astro';
+import Carrossel from './Carrossel.astro';
+interface Props { imoveis: ImovelCard[]; sobretitulo: string; titulo: string; href: string; id: string }
+const { imoveis, sobretitulo, titulo, href, id } = Astro.props;
+---
+{imoveis.length >= 4 && (
+  <section class="conteiner conteiner--home secao cp-destaques" aria-labelledby={id}>
+    <div class="cp-sec-topo">
+      <div class="cp-sec-titulos">
+        <p class="cp-sobretitulo">{sobretitulo}</p>
+        <h2 class="secao-titulo" id={id}>{titulo}</h2>
+      </div>
+      <a class="cp-ver-todos" href={href}>Ver todos <span aria-hidden="true">→</span></a>
+    </div>
+    <Carrossel rotulo={titulo} variante="padrao">
+      {imoveis.map((c) => (
+        <div class="carrossel-item"><CardImovel imovel={c} variante="destaque" /></div>
+      ))}
+    </Carrossel>
+  </section>
+)}

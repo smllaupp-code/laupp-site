@@ -1,0 +1,56 @@
+# B2: gera o HTML pré-renderizado do site (build + preview local com as variáveis de PRODUÇÃO) e sobe para o R2.
+# Ver docs/B2_SNAPSHOT.md. Secrets (só estes nomes): R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_ACCOUNT_ID (chaves S3 do bucket laupp-site-snapshots).
+# Variáveis públicas do repositório (Settings > Variables, NÃO secrets): TURNSTILE_SITE_KEY, CF_WA_TOKEN, INDEXNOW_KEY.
+name: snapshot
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --no-audit --no-fund @aws-sdk/client-s3   # só o uploader S3 do R2; não entra no package.json do site
+      # O build lê as variáveis de wrangler.jsonc (vira dist/server/wrangler.json). Aqui (e só no CI, o arquivo não vai a commit)
+      # elas ficam iguais às de produção (scripts/publicar_teste.mjs), mais SNAPSHOT_RENDER=1 para o HTML sair indexável em localhost.
+      # Sem IMOBDEAL_FONTE: o /portal vem da API pública do ImobDeal (somente leitura), como em produção.
+      - name: Variáveis de produção para o render
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          CF_WA_TOKEN: ${{ vars.CF_WA_TOKEN }}
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+        run: |
+          node -e "
+          const fs=require('fs');const e=process.env;
+          const vars={AMBIENTE:'producao',SNAPSHOT_RENDER:'1',LEAD_DRY_RUN:'1',LEAD_IMOBDEAL:'0',LEAD_EMAIL:'1',SAMY_ATIVA:'0',GA4_ID:'G-E7VX911TZH',
+            TURNSTILE_SITE_KEY:e.TURNSTILE_SITE_KEY||'',CF_WA_TOKEN:e.CF_WA_TOKEN||'',INDEXNOW_KEY:e.INDEXNOW_KEY||'',COOKIE_DEMO:'0',AREA_CLIENTE:'0',
+            META_PIXEL_ID:'509272923192164',META_PIXEL_TESTE:'0'};
+          fs.writeFileSync('wrangler.jsonc',JSON.stringify({name:'laupp-site-dev',compatibility_date:'2026-10-01',compatibility_flags:['nodejs_compat'],
+            main:'@astrojs/cloudflare/entrypoints/server',assets:{directory:'./dist/client',binding:'ASSETS'},vars},null,2));"
+      - run: npx astro build
+      - name: Sobe o servidor do site (preview)
+        run: |
+          nohup npx astro preview --port 4321 > preview.log 2>&1 &
+          for i in $(seq 1 40); do curl -fs -o /dev/null http://localhost:4321/sobre && break; sleep 3; done
+          curl -fs -o /dev/null http://localhost:4321/sobre
+      - name: Gera e sobe os snapshots
+        env:
+          BASE_URL: http://localhost:4321
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: node scripts/snapshot_render.mjs
+      - if: failure()
+        run: tail -n 40 preview.log || true

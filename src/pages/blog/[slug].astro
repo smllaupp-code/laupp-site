@@ -1,0 +1,121 @@
+---
+// /blog/{slug} — post do blog (P2). Conteúdo em src/content/blog/<slug>.md (coleção do Astro, editável pelo Samuel).
+// BlogPosting com autor = Person de /sobre, "Resumo em 30 segundos", FAQ visível + FAQPage, fontes e "Leia também".
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { MARCA } from '../../lib/config';
+import { ORIGEM_CANONICA, schemaArtigo, schemaFaq, schemaTrilha } from '../../lib/seo';
+import { bairrosCitados, capaDoPost, minutosLeitura, prediosCitados, relacionadosAuto, slugTag, tagsDoPost } from '../../lib/blog';
+
+const slug = Astro.params.slug ?? '';
+const post = await getEntry('blog', slug);
+if (!post) return Astro.rewrite('/404');
+const { Content, headings } = await render(post);
+const d = post.data;
+const url = `${ORIGEM_CANONICA}/blog/${post.id}`;
+const todos = await getCollection('blog');
+const relacionados = relacionadosAuto(post, todos, 4);
+const tags = tagsDoPost(post);
+const minutos = minutosLeitura(post.body);
+const palavras = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const capaInfo = capaDoPost(d, 1200, 675);
+const capa = capaInfo?.src;
+const altCapa = capaInfo?.alt ?? `Foto do guia: ${d.titulo}`;
+const capaAbs = capaInfo ? (capaInfo.absoluta ? capaDoPost(d, 1200, 630)?.src : `${ORIGEM_CANONICA}${capaInfo.src}`) : undefined;
+const sumario = headings.filter((h) => h.depth === 2);
+const bairrosDoPost = bairrosCitados(`${d.titulo} ${post.body ?? ''}`).slice(0, 4);
+const prediosDoPost = prediosCitados(`${d.titulo} ${post.body ?? ''}`).slice(0, 4);
+const dataBr = (dt: Date): string => dt.toLocaleDateString('pt-BR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
+const esquemas = [
+  schemaArtigo({ titulo: d.titulo, descricao: d.descricao, url, publicado: d.publicado, atualizado: d.atualizado, secao: d.secao, imagem: capaAbs, tags, palavras, minutos }),
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Blog', url: `${ORIGEM_CANONICA}/blog` },
+    { nome: d.titulo, url },
+  ]),
+  ...(d.faq.length ? [schemaFaq(d.faq)] : []),
+];
+---
+<Base titulo={d.tituloSeo} descricao={d.descricao} canonico={`/blog/${post.id}`} tipoOg="article" esquemas={esquemas} ativo="blog" imagem={capaAbs}>
+  <article class="conteiner pagina-texto post" aria-labelledby="post-titulo">
+    <nav aria-label="Você está em">
+      <ol class="trilha">
+        <li><a href="/">Início</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/blog">Blog</a></li>
+      </ol>
+    </nav>
+    <p class="post-secao">{d.secao}</p>
+    <h1 id="post-titulo">{d.titulo}</h1>
+    <div class="post-autor">
+      <img src="/img/samuel-laupp-corretor-240.webp" width="56" height="56" alt="Foto de Samuel Laupp, corretor de imóveis" loading="lazy" decoding="async" />
+      <p>
+        Por <a href="/sobre">{MARCA.corretor}</a>, Praia Grande<br />
+        <span>Publicado em <time datetime={d.publicado.toISOString().slice(0, 10)}>{dataBr(d.publicado)}</time> · atualizado em <time datetime={d.atualizado.toISOString().slice(0, 10)}>{dataBr(d.atualizado)}</time> · {minutos} min de leitura</span>
+      </p>
+    </div>
+
+    {capa && <img class="post-capa" src={capa} alt={altCapa} width="1200" height="675" fetchpriority="high" decoding="async" />}
+    {tags.length > 0 && <ul class="post-tags" aria-label="Tags">{tags.map((t) => <li><a href={`/blog?tag=${slugTag(t)}`}>{t}</a></li>)}</ul>}
+
+    {sumario.length >= 3 && (
+      <nav class="post-sumario" aria-labelledby="sumario-titulo">
+        <h2 id="sumario-titulo">Neste guia</h2>
+        <ol>{sumario.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <aside class="post-resumo" aria-labelledby="resumo-titulo">
+      <h2 id="resumo-titulo">Resumo em 30 segundos</h2>
+      <ul>{d.resumo.map((r) => <li>{r}</li>)}</ul>
+    </aside>
+
+    <div class="prosa">
+      <Content />
+    </div>
+
+    {d.faq.length > 0 && (
+      <section class="post-faq" aria-labelledby="faq-titulo">
+        <h2 id="faq-titulo">Perguntas frequentes</h2>
+        {d.faq.map((q) => (
+          <details class="faq-item">
+            <summary>{q.p}</summary>
+            <p>{q.r}</p>
+          </details>
+        ))}
+      </section>
+    )}
+
+    <section class="post-cta" aria-labelledby="cta-titulo">
+      <h2 id="cta-titulo">Ficou alguma dúvida?</h2>
+      <p>Eu respondo pessoalmente no WhatsApp e mostro os imóveis como eles são.</p>
+      <p class="botoes">
+        <a class="btn btn-ouro" href={`https://wa.me/${MARCA.whatsappPadrao}?text=${encodeURIComponent(`Olá, Samuel! Li o guia "${d.titulo}" no site e tenho uma dúvida.`)}`} rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a>
+        <a class="btn btn-borda" href="/imoveis">Ver imóveis</a>
+      </p>
+    </section>
+
+    {(bairrosDoPost.length > 0 || prediosDoPost.length > 0) && (
+      <nav class="post-cluster" aria-labelledby="cluster-titulo">
+        <h2 id="cluster-titulo">Imóveis e prédios citados neste guia</h2>
+        <ul>
+          {bairrosDoPost.map((b) => <li><a href={`/bairro/${b.slug}`}>Imóveis no bairro {b.nome}</a></li>)}
+          {prediosDoPost.map((p) => <li><a href={`/predio/${p.slug}`}>{p.nome}</a></li>)}
+        </ul>
+      </nav>
+    )}
+
+    {relacionados.length > 0 && (
+      <nav class="post-relacionados" aria-labelledby="leia-titulo">
+        <h2 id="leia-titulo">Leia também</h2>
+        <ul>
+          {relacionados.map((p) => (
+            <li><a href={`/blog/${p.id}`}>{p.data.titulo}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <section class="post-fontes"><p class="post-revisao">Escrito e revisado por {MARCA.corretor}. Este texto é informativo e não substitui a orientação de advogado, contador ou do banco no seu caso.</p></section>
+  </article>
+</Base>

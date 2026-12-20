@@ -1,0 +1,2384 @@
+/* ==========================================================================
+   Laupp — Camada visual Casa Paris (princípios, mantendo marca Laupp)
+   Carregado POR ÚLTIMO em Base.astro (após laupp_v8_celular.css).
+   Paleta Laupp: Marinho (#0e2a38) + Dourado (#b08d3c) + Neutros limpos.
+   Tipografia: Montserrat (sans) em títulos e corpo; serif apenas no logotipo.
+   ========================================================================== */
+
+:root {
+  --cp-marinho: #0e2a38;
+  --cp-marinho-2: #163b4e;
+  --cp-marinho-escuro: #081922;
+  --cp-dourado: #b08d3c;
+  --cp-dourado-texto: #5c4a21;
+  --cp-dourado-claro: #e6ca97;
+  --cp-areia: #e9dcc0;
+  --cp-areia-borda: #c7ae78;
+  --cp-fundo: #f8fafb;
+  --cp-borda: #d4dde1;
+  --cp-texto: #0e2a38;
+  --cp-suave: #42545e;
+  --cp-sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cp-raio: 12px;
+  --cp-sombra: 0 2px 10px rgba(14, 42, 56, 0.06), 0 10px 28px rgba(14, 42, 56, 0.08);
+  --cp-sombra-alta: 0 8px 24px rgba(14, 42, 56, 0.14), 0 20px 48px rgba(14, 42, 56, 0.18);
+}
+
+/* ---------- Tipografia sans moderna em títulos e corpo ---------- */
+html body,
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body .secao-titulo,
+html body .atalhos-home__titulo,
+html body .bairros-home h2,
+html body .v6-faixa h2,
+html body .hero3 .hero3-titulo,
+html body .hero3 .hero3-titulo.imp-titulo,
+html body .imovel-cabeca h1,
+html body .lista-wrap h1[data-h1-lista] {
+  font-family: var(--cp-sans) !important;
+}
+
+html body {
+  color: var(--cp-texto);
+  overflow-x: clip;
+}
+
+/* Foco visível em toda interação */
+html body :is(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cp-dourado);
+  outline-offset: 2px;
+}
+
+/* ---------- 1. Hero escuro elegante + menu branco legível ---------- */
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) {
+  background: transparent;
+}
+
+html body.redesign-home .topo--sobre-hero:not(.topo--solido)::before {
+  display: none !important;
+  content: none !important;
+}
+
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .menu-desk a {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(8, 25, 34, 0.45);
+}
+
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .menu-desk a:hover,
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .menu-desk a[aria-current='page'] {
+  color: var(--cp-dourado-claro);
+}
+
+html body .topo .topo-fale,
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .topo-fale {
+  background: #127347 !important;
+  border: 1.5px solid #127347 !important;
+  color: #ffffff !important;
+}
+
+html body .topo .topo-fale:hover,
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .topo-fale:hover {
+  background: #0e5c38 !important;
+  border-color: #0e5c38 !important;
+  color: #ffffff !important;
+}
+
+html body .topo--sobre-hero:not(.rolou):not(.topo--solido) .topo-menu {
+  color: #ffffff;
+}
+
+html body .hero3,
+html body.redesign-home section.hero3.hero3 {
+  position: relative;
+  background: var(--cp-marinho-escuro);
+  min-height: clamp(560px, 78vh, 720px) !important;
+  display: grid;
+  align-items: center;
+}
+
+html body .hero3::after,
+html body.redesign-home .hero3::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 42, 56, 0.82) 0%,
+    rgba(14, 42, 56, 0.56) 46%,
+    rgba(8, 25, 34, 0.78) 100%
+  ) !important;
+}
+
+html body .hero3-in {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(92px, 11vw, 124px);
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+
+html body .hero3 .hero3-titulo,
+html body .hero3 .hero3-titulo.imp-titulo,
+html body.redesign-home section.hero3 .hero3-titulo.imp-titulo {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.35rem) !important;
+  line-height: 1.08;
+  text-shadow: 0 2px 18px rgba(8, 25, 34, 0.55);
+  margin-bottom: clamp(18px, 2.6vw, 28px);
+}
+
+/* ---------- 2. Cartão de busca na 1ª tela ---------- */
+html body .busca4-bloco {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  max-width: 100%;
+}
+
+html body .busca4-bloco .b7-abas {
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 -1px;
+  position: relative;
+  z-index: 2;
+}
+
+html body .b7-aba {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(14, 42, 56, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+html body .b7-aba:hover:not([aria-selected='true']) {
+  background: rgba(14, 42, 56, 0.9);
+  color: var(--cp-dourado-claro);
+}
+
+html body .b7-aba[aria-selected='true'] {
+  background: #ffffff;
+  color: var(--cp-marinho);
+  border-color: #ffffff;
+  box-shadow: inset 0 3px 0 var(--cp-dourado);
+}
+
+html body .busca4 {
+  background: #ffffff;
+  border-radius: 0 14px 14px 14px;
+  box-shadow: var(--cp-sombra-alta);
+  padding: clamp(14px, 1.8vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html body .busca4 .b4-grade,
+html body.redesign-home .busca4 .b4-grade {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  align-items: end;
+}
+
+html body .busca4 .b4-campo {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html body .busca4 .b4-ico {
+  display: none !important;
+}
+
+html body .busca4 .b4-rot {
+  position: static !important;
+  display: block;
+  margin: 0;
+  font-family: var(--cp-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-suave);
+  line-height: 1.2;
+}
+
+html body .busca4 .b4-campo .combo,
+html body .busca4 .b4-sel-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+html body .busca4 .b4-campo .combo summary,
+html body .busca4 .b4-sel-wrap select {
+  position: relative !important;
+  width: 100%;
+  min-height: 46px;
+  height: 46px;
+  padding: 0 34px 0 12px !important;
+  border: 1.5px solid var(--cp-borda) !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: var(--cp-texto);
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+html body .busca4 .b4-sel-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px !important;
+  text-overflow: ellipsis;
+}
+
+html body .busca4 .b4-sel-wrap .b4-chev {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  display: inline-flex !important;
+  color: var(--cp-marinho);
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 2;
+}
+
+html body .busca4 .b4-campo .combo summary svg {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--cp-marinho) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none;
+  flex: none;
+  z-index: 2;
+}
+
+html body .busca4 .b4-campo .combo summary:hover,
+html body .busca4 .b4-sel-wrap select:hover {
+  border-color: var(--cp-marinho) !important;
+}
+
+html body .busca4 .combo-val,
+html body .busca4 .combo-val b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--cp-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .busca4 .b4-ver {
+  width: 100%;
+  min-height: 50px;
+  background: var(--cp-marinho) !important;
+  color: #ffffff !important;
+  border: 0;
+  border-radius: 10px;
+  font-family: var(--cp-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+html body .busca4 .b4-ver:hover {
+  background: var(--cp-marinho-2) !important;
+}
+
+/* ---------- 3. Faixa de busca por CÓDIGO abaixo do cartão ---------- */
+html body .cp-faixa-codigo,
+html body .busca4-bloco .b4-codigo {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-top: 12px !important;
+  padding: 12px 18px !important;
+  background: linear-gradient(135deg, var(--cp-areia) 0%, #dcc89e 100%) !important;
+  border: 1.5px solid var(--cp-areia-borda) !important;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(8, 25, 34, 0.16);
+}
+
+html body .cp-cod-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+html body .cp-cod-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cp-marinho);
+  color: var(--cp-dourado-claro);
+  font-family: var(--cp-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+html body .cp-cod-txt {
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cp-marinho);
+  margin: 0;
+}
+
+html body .cp-cod-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 320px;
+  max-width: none;
+}
+
+html body .cp-faixa-codigo input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--cp-areia-borda);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--cp-texto);
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+}
+
+html body .cp-faixa-codigo .cp-cod-btn {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cp-marinho);
+  color: #ffffff;
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html body .cp-faixa-codigo .cp-cod-btn:hover {
+  background: var(--cp-marinho-2);
+}
+
+/* Tablet e Celular: busca 2x2 sem truncar selects */
+@media (max-width: 1024px) {
+  html body .busca4 .b4-grade,
+  html body.redesign-home .busca4 .b4-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 12px !important;
+  }
+
+  html body .busca4-bloco .b4-quartos,
+  html body .busca4-bloco .b4-valor {
+    grid-column: auto !important;
+  }
+}
+
+/* Celular: hero compacto, título centralizado 100% branco, card largo e faixa de código empilhada */
+@media (max-width: 720px) {
+  html body .hero3,
+  html body.redesign-home section.hero3.hero3 {
+    min-height: auto !important;
+    padding-block: 0 !important;
+  }
+
+  html body .hero3::after,
+  html body.redesign-home .hero3::after {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 25, 34, 0.86) 0%,
+      rgba(14, 42, 56, 0.72) 50%,
+      rgba(8, 25, 34, 0.86) 100%
+    ) !important;
+  }
+
+  html body .hero3 .hero3-titulo,
+  html body .hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo {
+    text-align: center !important;
+    margin-inline: auto !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    opacity: 1 !important;
+    font-size: clamp(1.85rem, 7.6vw, 2.5rem) !important;
+    line-height: 1.12 !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body .busca4 .b4-campo .combo summary,
+  html body .busca4 .b4-sel-wrap select {
+    font-size: 13.5px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 0 26px 0 10px !important;
+  }
+
+  html body .busca4 .combo-val,
+  html body .busca4 .combo-val b {
+    font-size: 13.5px !important;
+  }
+
+  html body .hero3-in {
+    padding-top: 76px !important;
+    padding-bottom: 18px !important;
+    padding-inline: 12px !important;
+  }
+
+  html body .b7-aba {
+    flex: 1 1 0;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+
+  html body .busca4 {
+    border-radius: 0 0 14px 14px;
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  html body .busca4 .b4-grade,
+  html body.redesign-home .busca4 .b4-grade {
+    gap: 8px 10px !important;
+  }
+
+  html body .cp-faixa-codigo,
+  html body .busca4-bloco .b4-codigo {
+    padding: 10px 12px !important;
+  }
+
+  html body .cp-cod-campo {
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+
+  html body .busca4-bloco .b4-codigo input {
+    width: auto !important;
+  }
+
+  html body .cp-sec-topo {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 6px 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body .cp-sec-titulos {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body .cp-destaques .secao-titulo {
+    font-size: clamp(1.32rem, 5.2vw, 1.55rem) !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+
+  html body .cp-ver-todos {
+    width: fit-content;
+    flex-shrink: 0 !important;
+    font-size: 0.8125rem !important;
+    min-height: 36px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Desktop >= 1025px: botão Ver N imóveis alinhado na mesma altura dos selects */
+@media (min-width: 1025px) {
+  html body.redesign-home .busca4,
+  html body .busca4 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: end !important;
+    gap: 12px !important;
+  }
+
+  html body.redesign-home .busca4 .b4-ver,
+  html body .busca4 .b4-ver {
+    width: auto !important;
+    min-width: 210px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    align-self: end !important;
+    margin: 0 !important;
+    padding: 0 22px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ---------- 4. Seção de destaques e Carrossel com setas ---------- */
+.cp-sec-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(20px, 2.5vw, 32px);
+}
+
+.cp-sobretitulo {
+  margin: 0 0 6px;
+  font-family: var(--cp-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cp-dourado-texto);
+}
+
+.cp-destaques .secao-titulo {
+  margin: 0 !important;
+  font-weight: 700;
+}
+
+.cp-ver-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-family: var(--cp-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cp-marinho);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1.5px solid var(--cp-dourado);
+}
+
+.cp-ver-todos:hover {
+  color: var(--cp-dourado);
+}
+
+/* Carrossel: setas circulares sobrepostas nas bordas no desktop/tablet */
+html body .carrossel {
+  position: relative;
+}
+
+@media (min-width: 721px) {
+  html body .carrossel-botoes {
+    position: static;
+    margin: 0;
+  }
+
+  html body .carrossel-btn {
+    position: absolute;
+    top: 38%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--cp-borda);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--cp-marinho);
+    font-size: 1.5rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(14, 42, 56, 0.16);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+
+  html body .carrossel-btn[data-carrossel-ant] {
+    left: 10px;
+  }
+
+  html body .carrossel-btn[data-carrossel-prox] {
+    right: 10px;
+  }
+
+  html body .carrossel-btn:hover:not(:disabled) {
+    background: var(--cp-marinho);
+    color: #ffffff;
+    border-color: var(--cp-marinho);
+  }
+
+  html body .carrossel-btn:disabled {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    cursor: default;
+  }
+
+  html body .carrossel-pontos {
+    margin-top: 16px;
+    justify-content: center;
+  }
+}
+
+/* Celular: rolagem com snap e pedaço do próximo card aparecendo */
+@media (max-width: 720px) {
+  html body .carrossel-trilho {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  html body .carrossel-trilho::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body .carrossel-item {
+    flex: 0 0 84% !important;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  html body .carrossel-btn {
+    display: none;
+  }
+
+  html body .carrossel-pontos {
+    margin-top: 12px;
+    justify-content: center;
+  }
+}
+
+/* ---------- 5. Cartões (CardImovel): foto 4:3, cantos 12px, preço sobre a foto ---------- */
+html body .card,
+html body .card--destaque,
+html body .carrossel-item .card {
+  background: #ffffff !important;
+  border: 1px solid var(--cp-borda) !important;
+  border-radius: var(--cp-raio) !important;
+  box-shadow: var(--cp-sombra) !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+html body .card-foto {
+  position: relative;
+  aspect-ratio: 4 / 3 !important;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  background: #e9eff2;
+}
+
+html body .card-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Selos no topo esquerdo da foto */
+html body .selos--foto {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 92px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+html body .selos--foto .selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 42, 56, 0.84);
+  color: #ffffff;
+  font-family: var(--cp-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(4px);
+}
+
+html body .selos--foto .selo-novo {
+  background: var(--cp-dourado);
+  color: #ffffff;
+}
+
+/* Slot pronto para selo de queda de preço (quando existir no modelo) */
+html body .selos--foto .selo-baixou {
+  background: #146c43;
+  color: #ffffff;
+}
+
+/* Preço sobre a foto no canto inferior com degradê escuro */
+html body .card-foto-rodape {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: 28px 14px 12px;
+  background: linear-gradient(180deg, rgba(8, 25, 34, 0) 0%, rgba(8, 25, 34, 0.78) 55%, rgba(8, 25, 34, 0.92) 100%);
+  pointer-events: none;
+}
+
+html body .card-foto-rodape .card-preco {
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-family: var(--cp-sans);
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.45rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+html body .card-foto-rodape .card-preco--consulta {
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+}
+
+html body .card-acoes {
+  z-index: 3;
+}
+
+html body .card-fav,
+html body .card-cmp {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+html body .card-corpo {
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 auto;
+}
+
+html body .card-corpo h2,
+html body .card-corpo h3 {
+  margin: 0;
+  font-family: var(--cp-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--cp-marinho);
+}
+
+html body .card-corpo h2 a,
+html body .card-corpo h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html body .card-corpo h2 a:hover,
+html body .card-corpo h3 a:hover {
+  color: var(--cp-dourado);
+}
+
+html body .card-local {
+  color: var(--cp-suave);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+html body .card-praia {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin: 4px 0 0;
+  background: #e7f3ee;
+  color: #165b44;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+html body .card .card-icones {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  text-align: center !important;
+  background: #ffffff !important;
+  border-top: 1px solid var(--cp-borda);
+  padding: 10px 8px !important;
+  color: var(--cp-suave);
+}
+
+html body .card .card-icones li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* ---------- 7. Listagem (/imoveis) ---------- */
+html body .lista-wrap {
+  background: var(--cp-fundo);
+}
+
+html body .lista-wrap .painel {
+  background: #ffffff;
+  border: 1px solid var(--cp-borda);
+  border-radius: var(--cp-raio);
+}
+
+html body .lista-wrap .painel select,
+html body .lista-wrap .combo summary,
+html body .lista-wrap .ordenar select {
+  min-height: 44px;
+  border: 1.5px solid var(--cp-borda);
+  border-radius: 10px;
+  background-color: #ffffff;
+  font-family: var(--cp-sans);
+  color: var(--cp-texto);
+}
+
+html body .lista-wrap .ordenar {
+  position: relative;
+}
+
+html body .lista-wrap .ordenar select {
+  padding: 0 36px 0 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230e2a38' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+html body .lista-wrap h1[data-h1-lista] {
+  font-weight: 700;
+  color: var(--cp-marinho);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 8. Ficha (/imovel/<slug>) ---------- */
+html body .imovel-cabeca h1 {
+  font-weight: 700;
+  color: var(--cp-marinho);
+  letter-spacing: -0.02em;
+}
+
+html body .preco-topo-cel {
+  background: var(--cp-marinho);
+}
+
+html body .preco-topo-valor {
+  font-family: var(--cp-sans) !important;
+  font-weight: 700;
+}
+
+html body .lateral-preco,
+html body .ficha-preco {
+  font-family: var(--cp-sans);
+  font-weight: 700;
+  color: var(--cp-marinho);
+}
+
+html body .ficha-abas {
+  gap: 6px;
+  padding-block: 4px;
+}
+
+html body .ficha-abas a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cp-sans);
+  font-weight: 600;
+}
+
+html body .imovel-principal > section {
+  padding-block: 12px;
+}
+
+html body .barra-fixa .btn {
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   Rodada 2 de correções visuais (defeitos 1, 2, 3, 4, 5, 6, 7, 8, 11 + CLS)
+   ========================================================================== */
+
+/* (11) Esconde hambúrguer no desktop >= 1100px quando o menu horizontal está visível */
+@media (min-width: 1100px) {
+  html body .menu-desk {
+    display: flex !important;
+  }
+
+  html body .topo-menu {
+    display: none !important;
+  }
+}
+
+/* (8) Contraste >= 4.5:1 no menu claro, links e textos pequenos */
+html body .topo:not(.topo--sobre-hero) .menu-desk a,
+html body .topo.topo--solido .menu-desk a,
+html body .topo.rolou .menu-desk a {
+  color: var(--cp-marinho) !important;
+}
+
+html body .topo:not(.topo--sobre-hero) .menu-desk a:hover,
+html body .topo:not(.topo--sobre-hero) .menu-desk a[aria-current='page'],
+html body .topo.topo--solido .menu-desk a:hover,
+html body .topo.topo--solido .menu-desk a[aria-current='page'],
+html body .topo.rolou .menu-desk a:hover,
+html body .topo.rolou .menu-desk a[aria-current='page'] {
+  color: #7d5815 !important;
+}
+
+html body .lateral .rot-valor,
+html body .lateral .custos,
+html body .lateral .custos dt,
+html body .lateral .custos dd,
+html body .lateral .corretor-creci,
+html body .lateral .compartilhar-cp,
+html body .lateral .lateral-ligamos-t,
+html body .lateral label {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+html body .lateral a:not(.btn),
+html body .lateral .corretor-tel,
+html body .lateral .compartilhar-cp a {
+  color: #f3dcb0 !important;
+}
+
+/* (1) Banner de cookies:
+   - Desktop (>= 1025px): pílula <= 720px no canto esquerdo, 1 linha, fonte 13px, altura <= 48px
+   - Tablet (721-1024px): faixa baixa borda a borda embaixo da barra fixa (bloco único opaco), 1 linha, fonte 13px, altura <= 48px
+   - Celular (<= 720px): faixa baixa borda a borda, fonte 13px, altura <= 56px */
+html #cc-main .cm.cm--bar {
+  background: var(--cp-marinho) !important;
+  box-shadow: 0 8px 24px rgba(8, 25, 34, 0.28) !important;
+  backdrop-filter: none !important;
+  z-index: 60 !important;
+}
+
+html #cc-main .cm.cm--bar .cm__desc {
+  color: rgba(255, 255, 255, 0.94) !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+
+html #cc-main .cm.cm--bar .cm__desc a {
+  color: var(--cp-dourado-claro) !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  white-space: nowrap !important;
+}
+
+html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'] {
+  background: var(--cp-dourado-claro) !important;
+  color: var(--cp-marinho) !important;
+  border: 1.5px solid var(--cp-dourado-claro) !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+}
+
+html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+  background: transparent !important;
+  color: #ffffff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.48) !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+}
+
+html #cc-main .cm.cm--bar .cm__btn[data-role='show'] {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: rgba(230, 202, 151, 0.9) !important;
+  font-weight: 500 !important;
+  text-decoration: underline !important;
+}
+
+@media (min-width: 1025px) {
+  html #cc-main .cm.cm--bar {
+    left: 16px !important;
+    right: auto !important;
+    bottom: 16px !important;
+    width: auto !important;
+    max-width: min(720px, calc(100vw - 32px)) !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(230, 202, 151, 0.35) !important;
+    padding: 6px 12px 6px 16px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__body {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__texts {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__desc,
+  html body.redesign-home #cc-main .cm.cm--bar .cm__desc {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btns,
+  html #cc-main .cm.cm--bar .cm__btn-group {
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+    width: auto !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+    min-width: 0 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn[data-role='show'] {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 4px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) {
+  html #cc-main .cm.cm--bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: none !important;
+    background: var(--cp-marinho) !important;
+    padding: 6px 16px calc(6px + env(safe-area-inset-bottom)) !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__body {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__texts {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__desc,
+  html body.redesign-home #cc-main .cm.cm--bar .cm__desc {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btns,
+  html #cc-main .cm.cm--bar .cm__btn-group {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: auto !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+    min-width: 0 !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn[data-role='show'] {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 4px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html #cc-main .cm.cm--bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(230, 202, 151, 0.32) !important;
+    box-shadow: none !important;
+    padding: 4px 12px calc(4px + env(safe-area-inset-bottom)) !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+    padding: 0 !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__texts {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__desc {
+    font-size: 13px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btns {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    gap: 6px !important;
+    margin: 0 !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+    flex: 0 0 auto !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__btn[data-role='show'],
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='show'] {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 4px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
+
+html.show--consent body:not(:has(.barra-lista)):not(:has(.barra-fixa)) main {
+  padding-bottom: calc(16px + var(--altura-cookie, 0px)) !important;
+}
+
+/* (3) Lista desktop: ordenar--canto alinhado à direita dos cards na linha do contador/H1 */
+@media (min-width: 900px) {
+  html body .lista-wrap .resultados {
+    position: relative !important;
+  }
+
+  html body .lista-wrap .pagina-topo--lista {
+    padding-right: 224px !important;
+  }
+
+  html body .lista-wrap .ordenar--canto {
+    position: absolute !important;
+    top: 78px !important;
+    right: clamp(16px, 1.6vw, 28px) !important;
+    display: flex !important;
+    justify-content: flex-end;
+    margin: 0 !important;
+    z-index: 3;
+  }
+}
+
+html body .lista-wrap .ordenar--canto select {
+  min-width: 190px;
+}
+
+/* (5) Ficha desktop: galeria com altura limitada (clamp 300-420px) + mosaico de miniaturas */
+@media (min-width: 721px) {
+  html body .galeria-grade {
+    height: clamp(300px, 42vh, 400px) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body .galeria-grade.poucas {
+    height: clamp(300px, 42vh, 400px) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+}
+
+/* (6) WhatsApp flutuante: sem cobrir preço/m² no tablet e sem duplicar na ficha */
+html body .zap-flut-btn {
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 50% !important;
+}
+
+@media (min-width: 721px) {
+  html body:has(.topo .topo-fale) .zap-flut,
+  html body:has(.topo .topo-fale):has(.lista-wrap) .zap-flut {
+    display: none !important;
+  }
+
+  html body .zap-flut {
+    right: 24px !important;
+    left: auto !important;
+    bottom: 24px !important;
+    z-index: 40 !important;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) {
+  html body .zap-flut {
+    right: 24px !important;
+    bottom: 24px !important;
+  }
+
+  html body .zap-flut-btn {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  html body .cp-destaques {
+    padding-bottom: 56px !important;
+  }
+
+  html body .barra-lista,
+  html body .barra-fixa {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: var(--altura-cookie, 0px) !important;
+    width: 100% !important;
+    z-index: 50 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  html body .barra-lista {
+    height: 48px !important;
+    min-height: 48px !important;
+    background: var(--cp-marinho) !important;
+    color: #ffffff !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    border-top: 1px solid rgba(230, 202, 151, 0.25) !important;
+    box-shadow: 0 -4px 16px rgba(8, 25, 34, 0.16) !important;
+  }
+
+  html.show--consent body .barra-lista {
+    padding-bottom: 0 !important;
+  }
+
+  html.js body .barra-fixa:not(.visivel) {
+    transform: none !important;
+  }
+
+  html body .barra-fixa {
+    height: 52px !important;
+    min-height: 52px !important;
+    background: var(--cp-marinho) !important;
+    border-top: 1px solid rgba(230, 202, 151, 0.25) !important;
+    box-shadow: 0 -4px 16px rgba(8, 25, 34, 0.16) !important;
+    padding: 6px 16px max(6px, env(safe-area-inset-bottom)) !important;
+    gap: 12px !important;
+  }
+
+  html.show--consent body .barra-fixa {
+    padding-bottom: 6px !important;
+  }
+
+  html body .barra-fixa .btn-ouro {
+    background: #0e2a38 !important;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.5) !important;
+    font-weight: 700 !important;
+  }
+
+  html body:has(.barra-lista) main,
+  html body:has(.barra-fixa) main,
+  html.show--consent body main {
+    padding-bottom: calc(var(--altura-barra, 0px) + var(--altura-cookie, 0px) + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html body .barra-lista {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: var(--altura-cookie, 0px) !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    z-index: 50 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-top: 1px solid var(--cp-borda) !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  html.show--consent body .barra-lista {
+    padding-bottom: 0 !important;
+  }
+
+  html.js body .barra-fixa:not(.visivel) {
+    transform: none !important;
+  }
+
+  html body .barra-fixa {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: var(--altura-cookie, 0px) !important;
+    height: auto !important;
+    min-height: 48px !important;
+    z-index: 50 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    border-top: 1px solid var(--cp-borda) !important;
+    padding: 5px 12px max(5px, env(safe-area-inset-bottom)) !important;
+    gap: 10px !important;
+  }
+
+  html.show--consent body .barra-fixa {
+    padding-bottom: 5px !important;
+  }
+
+  html body .barra-fixa .barra-fixa-preco {
+    display: none !important;
+  }
+
+  html body .barra-fixa .btn {
+    flex: 1 1 0 !important;
+    justify-content: center !important;
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+
+  html body:has(.barra-lista) main {
+    padding-bottom: calc(56px + var(--altura-cookie, 0px) + env(safe-area-inset-bottom)) !important;
+  }
+
+  html body:has(.barra-fixa) main {
+    padding-bottom: calc(60px + var(--altura-cookie, 0px) + env(safe-area-inset-bottom)) !important;
+  }
+
+  html body:has(.barra-lista) .zap-flut,
+  html body:has(.barra-fixa) .zap-flut {
+    display: none !important;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  html body .barra-fixa .barra-fixa-preco {
+    display: none !important;
+  }
+
+  html body .barra-fixa .btn {
+    flex: 1 1 0 !important;
+    justify-content: center !important;
+    min-height: 40px !important;
+    height: 40px !important;
+  }
+
+  html body:has(.barra-lista) .zap-flut,
+  html body:has(.barra-fixa) .zap-flut {
+    display: none !important;
+  }
+}
+
+@media (max-width: 720px) {
+  html body .zap-flut,
+  html body:has(.lista-wrap) .zap-flut,
+  html body:has(.imovel-principal) .zap-flut,
+  html body:has(.barra-fixa) .zap-flut {
+    display: none !important;
+  }
+}
+
+/* (7) Setas do carrossel da home e da galeria do card sem colidir */
+html body .carrossel:not(.carrossel-sem-rolagem) .carrossel-botoes {
+  display: flex !important;
+}
+
+@media (min-width: 721px) {
+  html body .carrossel:not(.carrossel-sem-rolagem) .carrossel-btn {
+    display: inline-flex !important;
+    opacity: 1 !important;
+    top: 30% !important;
+    z-index: 6 !important;
+  }
+
+  html body .carrossel:not(.carrossel-sem-rolagem) .carrossel-btn:disabled {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+html body .card-seta:not([hidden]) {
+  top: auto !important;
+  bottom: 56px !important;
+  transform: none !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: var(--cp-marinho) !important;
+  box-shadow: 0 2px 8px rgba(8, 25, 34, 0.22) !important;
+  z-index: 4 !important;
+}
+
+html body .card-seta--esq:not([hidden]) {
+  transform: scaleX(-1) !important;
+}
+
+html body .card-mais {
+  position: absolute;
+  right: 8px;
+  bottom: 38px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(14, 42, 56, 0.88);
+  color: #ffffff;
+  font-family: var(--cp-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 8px rgba(8, 25, 34, 0.25);
+}
+
+html body .card-mais[hidden] {
+  display: none !important;
+}
+
+html body .card-mais:hover {
+  background: rgba(14, 42, 56, 0.96);
+}
+
+html body .card-mais:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  html body .card-seta:not([hidden]) {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  html body .card:hover .card-seta:not([hidden]),
+  html body .card:focus-within .card-seta:not([hidden]) {
+    display: inline-flex !important;
+    opacity: 1 !important;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  html body .carrossel .card-seta {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Rodada 3: Logo, Header Tablet, Contraste Dourado, Lista e Ficha
+   ========================================================================== */
+
+/* Logo um pouco maior sem estourar o header */
+html body .logo-img {
+  width: clamp(190px, 16vw, 248px) !important;
+  height: auto !important;
+}
+
+@media (max-width: 1099px) {
+  html body .logo-img {
+    width: 196px !important;
+  }
+
+  html body .topo .topo-fale {
+    display: inline-flex !important;
+    margin-left: auto;
+    margin-right: 10px;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 720px) {
+  html body .logo-img {
+    width: clamp(134px, 37vw, 168px) !important;
+  }
+
+  html body .topo .topo-acoes {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin-left: auto !important;
+  }
+
+  html body .topo .topo-fale {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    background: #127347 !important;
+    border: 1px solid #127347 !important;
+    color: #ffffff !important;
+    margin: 0 !important;
+  }
+
+  html body .topo .topo-fale svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex: none;
+  }
+}
+
+/* Labels dourados com contraste >= 7:1 no branco (#5c4a21 e peso 600) */
+html body .busca4 .b4-rot,
+html body .busca4 label,
+html body .painel label,
+html body .painel .campo-rot,
+html body .painel legend,
+html body .card-m2,
+html body .cp-sobretitulo,
+html body .cod-ficha,
+html body .codigo,
+html body .fato-r {
+  color: #5c4a21 !important;
+  font-weight: 600 !important;
+}
+
+html body .card-m2 {
+  font-weight: 700 !important;
+}
+
+/* Lista Desktop: chips de distância da praia em grade 2x2 uniforme */
+html body .seg--praia {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html body .seg--praia label {
+  display: flex !important;
+  width: 100% !important;
+}
+
+html body .seg--praia span {
+  width: 100% !important;
+  min-width: 0 !important;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  html body .lista-wrap .ordenar--canto {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Rodada 5: Polimento final por aparelho (Home, Lista e Ficha)
+   ========================================================================== */
+
+/* Tablet: H1 do hero menor com margem lateral + título da lista à esquerda */
+@media (min-width: 721px) and (max-width: 1024px) {
+  html body .hero3 .hero3-titulo,
+  html body .hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo {
+    font-size: clamp(2rem, 4.4vw, 2.75rem) !important;
+    max-width: 18ch !important;
+    margin-inline: auto !important;
+    padding-inline: 24px !important;
+    text-align: center !important;
+  }
+
+  html body .lista-wrap .resultados h1,
+  html body .lista-wrap h1[data-h1-lista] {
+    text-align: left !important;
+  }
+}
+
+/* Ficha tablet (721px-899px): faixa de preço coerente com a galeria, espaçamento compacto e CTA WhatsApp visível */
+@media (min-width: 721px) and (max-width: 899px) {
+  html body .preco-topo-cel {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px 16px !important;
+    width: calc(100% - 48px) !important;
+    max-width: calc(1180px - 48px) !important;
+    box-sizing: border-box !important;
+    margin: 12px auto 0 !important;
+    padding: 14px 20px !important;
+    border-radius: var(--v6-raio, 14px) !important;
+  }
+
+  html body .imovel-cabeca {
+    padding-bottom: 6px !important;
+    margin-bottom: 0 !important;
+  }
+
+  html body .custos-etq {
+    margin-top: 8px !important;
+    margin-bottom: 0 !important;
+  }
+
+  html body .ficha-chip-linha {
+    margin: 6px 0 0 !important;
+  }
+
+  html body .ficha-abas {
+    margin: 10px 0 0 !important;
+  }
+
+  html body .barra-fixa .barra-fixa-zap {
+    display: inline-flex !important;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1024px) {
+  html body .imovel-principal {
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+
+  html body .imovel-cabeca {
+    padding-bottom: 6px !important;
+  }
+
+  html body .ficha-chip-linha {
+    margin: 4px 0 0 !important;
+  }
+
+  html body .ficha-abas {
+    margin: 6px 0 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  html body .ficha-abas a {
+    padding-inline: 10px !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+/* Ficha desktop: R$/m² ao lado do preço + borda visível nos atributos + contraste local */
+html body .lateral .lateral-valor-linha {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+html body .lateral .lateral-m2 {
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  color: var(--cp-dourado-claro) !important;
+}
+
+html body .fatos li {
+  border: 1px solid var(--cp-borda) !important;
+}
+
+html body .ficha-chip-loc,
+html body .trilha,
+html body .trilha a {
+  color: var(--cp-suave) !important;
+}
+
+/* Lista desktop: inputs Mín/Máx separados e selos em 1 linha */
+html body .par-minmax {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+
+html body .selos--foto {
+  flex-wrap: nowrap !important;
+}
+
+html body .selos--foto .selo {
+  white-space: nowrap !important;
+  font-size: 0.68rem !important;
+  padding: 3px 8px !important;
+}
+
+/* Lista & Ficha celular (<= 720px): cards mais baixos (16/11), 5º atributo visível e fade nas abas */
+@media (max-width: 720px) {
+  html body .busca4 .b4-sel-wrap select {
+    padding-right: 34px !important;
+    text-overflow: ellipsis !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+
+  html body .lista-wrap .card-foto,
+  html body .lista-wrap .card-foto img {
+    aspect-ratio: 16 / 11 !important;
+  }
+
+  html body .lista-wrap .card-corpo {
+    padding: 10px 12px 8px !important;
+    gap: 3px !important;
+  }
+
+  html body .lista-wrap .card-corpo h2,
+  html body .lista-wrap .card-corpo h3 {
+    font-size: 0.9375rem !important;
+    line-height: 1.25 !important;
+  }
+
+  html body .lista-wrap .card .card-icones {
+    padding: 6px 6px !important;
+    font-size: 0.72rem !important;
+  }
+
+  html body .lista-wrap .card .card-icones svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  html body .fatos {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  html body .fatos li {
+    flex: 1 1 calc(33.333% - 6px) !important;
+    min-width: calc(33.333% - 6px) !important;
+  }
+
+  html body .fatos li:nth-child(n + 5) {
+    display: flex !important;
+  }
+
+  html body .ficha-abas {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  html body .preco-topo-cel {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+}
+
+/* Ficha Desktop + iPhone: aba ativa destacada, monograma SL dourado e galeria 100% */
+html body .ficha-abas a[aria-current='true'] {
+  color: var(--cp-marinho) !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid var(--cp-dourado) !important;
+}
+
+html body .corretor img {
+  width: 56px;
+  height: 56px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50% !important;
+  border: 2px solid #d4af5a;
+  object-fit: cover;
+}
+
+html body .corretor .iniciais.iniciais--ouro {
+  width: 56px;
+  height: 56px;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #d4af5a 0%, #9a7424 100%) !important;
+  color: #0e2a38 !important;
+  font-family: var(--fonte-marca, Georgia, serif) !important;
+  font-weight: 700 !important;
+  font-size: 1.25rem !important;
+  letter-spacing: 0.04em;
+  border: 2px solid #f3dcb0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+html body .corretor .iniciais[hidden],
+html body .corretor img[hidden] {
+  display: none !important;
+}
+
+/* CLS < 0,1: reserva de altura/aspect-ratio para imagens e galeria */
+html body .card-foto img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+@media (max-width: 720px) {
+  html body .galeria {
+    overflow-x: clip !important;
+  }
+
+  html body .galeria-cel,
+  html body .galeria-trilho {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 4 / 3 !important;
+    height: 260px !important;
+    max-height: 260px !important;
+  }
+
+  html body .galeria-trilho .g-item {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  html body .galeria-trilho .g-item img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+  }
+
+  html body .galeria-topo-acoes {
+    right: 12px !important;
+    max-width: calc(100% - 24px) !important;
+  }
+}
+
+/* ==========================================================================
+   Rodada 8: Alinhamento de rodapé do card e ajustes finos
+   ========================================================================== */
+html body .card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html body .card-corpo {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+}
+
+html body .card-corpo .card-linha {
+  margin-top: auto !important;
+  padding-top: 4px;
+}
+
+@media (max-width: 720px) {
+  html body .hero3-in {
+    padding-bottom: 12px !important;
+  }
+}
+
+/* ==========================================================================
+   Rodada 11: Lapidação do celular (<= 720px)
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* (1) Banner de cookies baixo (<= 56px, 1 linha) */
+  html #cc-main .cm.cm--bar {
+    padding: 5px 10px calc(5px + env(safe-area-inset-bottom)) !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__body {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__texts {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__desc {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btns {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    gap: 6px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group {
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__btn[data-role='show'],
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='show'] {
+    display: none !important;
+  }
+
+  /* (1) Espaço reservado na home para que "Imóveis em destaque" nunca seja cortado pelo banner */
+  html body .hero3-in {
+    padding-top: 66px !important;
+    padding-bottom: 10px !important;
+  }
+
+  html body .hero3 .hero3-titulo,
+  html body .hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-titulo.imp-titulo,
+  html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo {
+    margin-bottom: 10px !important;
+  }
+
+  html body .cp-destaques {
+    padding-top: 14px !important;
+    padding-bottom: calc(28px + var(--altura-cookie, 56px)) !important;
+  }
+
+  html body #destaques-titulo {
+    scroll-margin-top: 72px;
+    scroll-margin-bottom: calc(64px + var(--altura-cookie, 56px));
+  }
+
+  /* (3) Campos de busca: 14px e folga >= 36px antes da seta; ellipsis só se não couber */
+  html body .busca4 .b4-campo .combo summary,
+  html body .busca4 .b4-sel-wrap select {
+    font-size: 14px !important;
+    padding: 0 36px 0 10px !important;
+  }
+
+  html body .busca4 .combo-val,
+  html body .busca4 .combo-val b {
+    font-size: 14px !important;
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* (4) Título "Imóveis em destaque" + "Ver todos" alinhados sem quebrar feio */
+  html body .cp-sec-topo {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 8px 10px !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body .cp-destaques .secao-titulo {
+    font-size: clamp(1.22rem, 5vw, 1.5rem) !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+
+  html body .cp-ver-todos {
+    flex-shrink: 0 !important;
+    font-size: 0.875rem !important;
+    min-height: 32px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ==========================================================================
+   Rodada 12: 4 acabamentos (bairro 390, cookies sem reticências, hero celular, botão ficha)
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* (1) Campo Bairro mais largo e compacto para caber "Todos os bairros" sem truncar */
+  html body .busca4 .b4-grade,
+  html body.redesign-home .busca4 .b4-grade {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr) !important;
+  }
+
+  html body .busca4 .b4-campo .combo summary,
+  html body .busca4 .b4-sel-wrap select {
+    font-size: 13.5px !important;
+    padding: 0 30px 0 10px !important;
+  }
+
+  html body .busca4 .combo-val,
+  html body .busca4 .combo-val b {
+    font-size: 13.5px !important;
+    letter-spacing: -0.015em;
+  }
+
+  /* (2) Aviso de cookies no celular: texto curto em 1 linha sem reticências + Aceito, Recusar e Preferências */
+  html #cc-main .cm.cm--bar {
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom)) !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__body {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__texts {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__desc,
+  html body.redesign-home #cc-main .cm.cm--bar .cm__desc {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btns {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group {
+    flex: 1 1 auto !important;
+    gap: 6px !important;
+  }
+
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] {
+    flex: 1 1 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 12.5px !important;
+  }
+
+  html body #cc-main .cm.cm--bar .cm__btn[data-role='show'],
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='show'] {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  /* (3) Home celular: remove a faixa escura vazia (~100px) abaixo da faixa de código */
+  html body .hero3,
+  html body.redesign-home section.hero3.hero3,
+  html body.redesign-home main section.hero3 {
+    min-height: 0 !important;
+    padding: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  html body .hero3-in,
+  html body.redesign-home section.hero3 .hero3-in {
+    padding-bottom: 20px !important;
+  }
+
+  html body .hero3 .busca4-bloco,
+  html body.redesign-home section.hero3 .hero3-bloco .busca4-bloco {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* (4) Barra fixa da ficha: botão Agendar visita padronizado em #0e2a38 com texto branco */
+  html body .barra-fixa .btn-ouro {
+    background: #0e2a38 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #0e2a38 !important;
+    font-weight: 700 !important;
+  }
+}
+
+
+/* ==========================================================================
+   RODADA 1 (20/12) — tipografia, cartão e topo na linha da Casa Paris, marca Laupp.
+   Par de fontes: Manrope 600 (títulos e preços) + Inter (corpo). Texto em grafite azulado, não preto.
+   Superfície quente: bege + borda fina + sombra quase nula. Sem copiar imagem, logo ou texto de ninguém.
+   ========================================================================== */
+:root {
+  --r1-titulo: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r1-corpo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --r1-tinta: #2c3e48;
+  --r1-corpo-cor: #55646c;
+  --r1-bege: #f8f4ee;
+  --r1-bege-borda: #e7dece;
+  --r1-grafite: #1c3340;
+}
+html body, html body p, html body li, html body span, html body input, html body select, html body button, html body label, html body small, html body a {
+  font-family: var(--r1-corpo) !important;
+}
+html body h1, html body h2, html body h3, html body h4, html body .secao-titulo, html body .atalhos-home__titulo, html body .bairros-home h2,
+html body .v6-faixa h2, html body .hero3 .hero3-titulo, html body .hero3 .hero3-titulo.imp-titulo, html body .imovel-cabeca h1, html body .lista-wrap h1[data-h1-lista],
+html body .card-preco, html body .card-corpo h3, html body .card-corpo h2, html body .preco-topo-valor, html body .btn {
+  font-family: var(--r1-titulo) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+html body { color: var(--r1-corpo-cor); }
+html body h1, html body h2, html body h3, html body h4 { color: var(--r1-tinta); }
+/* Hero: título menor, sem sombra pesada */
+html body .hero3 .hero3-titulo, html body .hero3 .hero3-titulo.imp-titulo { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem) !important; line-height: 1.12 !important; text-shadow: 0 1px 8px rgba(8, 25, 34, 0.28) !important; font-weight: 600 !important; }
+
+/* ---------- Cartão do imóvel ---------- */
+html body .card { background: var(--r1-bege) !important; border: 1px solid var(--r1-bege-borda) !important; border-radius: 10px !important; box-shadow: none !important; overflow: hidden; }
+html body .card .card-corpo { padding: 14px 16px 6px; background: transparent; }
+html body .card .card-corpo h3, html body .card .card-corpo h2 { font-size: 0.9375rem !important; font-weight: 500 !important; color: var(--r1-tinta) !important; letter-spacing: -0.01em; line-height: 1.35; }
+html body .card .card-local { color: var(--r1-corpo-cor); font-size: 0.8125rem; }
+html body .card .card-linha { margin-top: 6px; }
+html body .card .codigo { font-size: 0.75rem; color: #7b8890; font-weight: 400; }
+html body .card .card-m2 { display: none; }
+/* Preço em pílula sobre a foto */
+html body .card .card-foto-rodape { background: none !important; padding: 0 0 12px 12px; }
+html body .card .card-preco { display: inline-block; font-size: 1.1875rem !important; line-height: 1 !important; color: #faf5f2 !important; background: rgba(28, 51, 64, 0.9); padding: 9px 12px; border-radius: 8px; box-shadow: 0 6px 16px -6px rgba(28, 51, 64, 0.55); text-shadow: none !important; }
+/* Selos: no máximo 2, claros, pequenos */
+html body .card .selos--foto { gap: 6px; flex-wrap: nowrap; }
+html body .card .selos--foto .selo:nth-child(n + 3) { display: none; }
+html body .card .selo { background: rgba(255, 255, 255, 0.94) !important; color: #4a5961 !important; border: 1px solid rgba(231, 222, 206, 0.95) !important; font-size: 0.625rem !important; font-weight: 600 !important; letter-spacing: 0.05em; padding: 4px 9px !important; border-radius: 999px !important; backdrop-filter: none; }
+html body .card .selo.selo-novo { background: #b08d3c !important; color: #fff !important; border-color: #b08d3c !important; }
+/* Linha de ícones: pequena, só o número, uma linha */
+html body .card .card-icones { border-top: 1px dashed #d9cfbd !important; background: transparent !important; padding: 10px 16px 14px !important; display: flex !important; gap: 16px !important; justify-content: flex-start !important; }
+html body .card .card-icones li { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 5px; padding: 0 !important; border: 0 !important; }
+html body .card .card-icones li svg { width: 16px !important; height: 16px !important; color: #7b8890; }
+html body .card .card-icones li b { font-size: 0.8125rem; font-weight: 500; color: var(--r1-tinta); }
+html body .card .card-icones li small { display: none; }
+html body .card .card-praia { background: #e8f1ea !important; color: #2a6b45 !important; font-size: 0.75rem; font-weight: 500; }
+
+/* ---------- Topo escuro, sóbrio (logo claro) ---------- */
+html body .topo, html body .topo.rolou, html body .topo--solido { background: var(--r1-grafite) !important; box-shadow: none !important; border-bottom: 0 !important; }
+html body .topo .logo-claro { display: none !important; }
+html body .topo .logo-escuro { display: block !important; }
+html body .topo .menu-desk a, html body .topo .topo-ico { color: #faf5f2 !important; text-shadow: none !important; }
+html body .topo .topo-fale { background: transparent !important; color: #e6ca97 !important; border: 1px solid rgba(230, 202, 151, 0.7) !important; box-shadow: none !important; font-size: 0.8125rem; padding: 8px 14px; }
+html body .topo .topo-fale svg { color: #e6ca97; }
+
+/* ==========================================================================
+   RODADA 2 (20/12) — home: Bairro a bairro, vitrine temática, simulador recolhido, avaliações do Google.
+   ========================================================================== */
+/* Bairro a bairro: trilho de cartões de foto com legenda (foto real do bairro) */
+html body .bb-trilho { display: flex; gap: 12px; margin: 14px calc(var(--gutter, 16px) * -1) 0; padding: 0 var(--gutter, 16px) 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+html body .bb-trilho::-webkit-scrollbar { display: none; }
+html body .bb-item { flex: 0 0 68%; max-width: 280px; scroll-snap-align: start; }
+html body .bb-card { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: #dfd6c6; text-decoration: none; }
+html body .bb-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+html body .bb-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14, 30, 38, 0.72) 0%, rgba(14, 30, 38, 0) 55%); }
+html body .bb-legenda { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; display: grid; gap: 2px; color: #fff; }
+html body .bb-legenda strong { font-family: var(--r1-titulo) !important; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+html body .bb-legenda span { font-size: 0.8125rem; color: rgba(255, 255, 255, 0.88); }
+@media (hover: hover) { html body .bb-card:hover img { transform: scale(1.04); } }
+@media (min-width: 900px) { html body .bb-trilho { margin: 14px 0 0; padding: 0 0 6px; } html body .bb-item { flex-basis: 23%; max-width: none; } }
+
+/* Avaliações do Google: nota + cartões com avatar, estrelas e comentário */
+html body .av-secao { padding-top: 8px; }
+html body .av-topo { display: grid; gap: 12px; align-items: center; }
+html body .av-nota { display: flex; align-items: center; gap: 10px; }
+html body .av-num { font-family: var(--r1-titulo) !important; font-size: 2.5rem; font-weight: 600; line-height: 1; color: var(--r1-tinta); }
+html body .av-estrelas { color: #b08d3c; letter-spacing: 2px; font-size: 1.1rem; }
+html body .av-sub { margin: 4px 0 0; font-size: 0.875rem; color: var(--r1-corpo-cor); }
+html body .av-todas { justify-self: start; font-weight: 600; font-size: 0.9375rem; color: var(--r1-tinta); border-bottom: 1px solid #b08d3c; text-decoration: none; padding-bottom: 2px; }
+html body .av-lista { display: flex; gap: 12px; margin: 16px calc(var(--gutter, 16px) * -1) 0; padding: 0 var(--gutter, 16px) 6px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+html body .av-lista::-webkit-scrollbar { display: none; }
+html body .av-card { flex: 0 0 82%; max-width: 360px; scroll-snap-align: start; background: var(--r1-bege); border: 1px solid var(--r1-bege-borda); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+html body .av-quem { display: flex; align-items: center; gap: 12px; }
+html body .av-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; }
+html body .av-avatar--ini { display: grid; place-items: center; background: #1c3340; color: #e6ca97; font-weight: 600; }
+html body .av-autor { display: block; font-size: 0.9375rem; color: var(--r1-tinta); }
+html body .av-data { display: block; font-size: 0.75rem; color: #7b8890; text-transform: capitalize; }
+html body .av-estrelas--card { margin: 0; font-size: 0.95rem; }
+html body .av-texto { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--r1-corpo-cor); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+html body .av-link { font-size: 0.8125rem; color: var(--r1-tinta); text-decoration: underline; text-decoration-color: #b08d3c; text-underline-offset: 3px; }
+@media (min-width: 900px) { html body .av-topo { grid-template-columns: auto 1fr auto; gap: 24px; } html body .av-lista { margin: 16px 0 0; padding: 0 0 6px; } html body .av-card { flex-basis: 31%; max-width: none; } }
+
+/* RODADA 2: pílula de cookies (vence as regras de barra acima) e cabeçalho de seção que não encosta no "Ver todos" */
+@media (max-width: 719px) {
+  html body #cc-main .cm.cm--bar { left: 12px !important; right: 12px !important; bottom: 12px !important; width: auto !important; max-width: none !important; border-radius: 16px !important; background: #f8f4ee !important; border: 1px solid #e7dece !important; box-shadow: 0 10px 28px -8px rgba(28, 51, 64, 0.35) !important; }
+  html body #cc-main .cm.cm--bar .cm__body { gap: 8px !important; padding: 12px 14px !important; }
+  html body #cc-main .cm.cm--bar .cm__desc { font-size: 12.5px !important; line-height: 1.35 !important; color: #3a4a53 !important; }
+  html body #cc-main .cm.cm--bar .cm__desc a { color: #1c3340 !important; }
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] { height: 38px !important; min-height: 38px !important; font-size: 13px !important; }
+  html body #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] { color: #1c3340 !important; border: 1.5px solid #1c3340 !important; background: transparent !important; }
+  html body #cc-main .cm.cm--bar .cm__btn[data-role='show'] { height: 38px !important; min-height: 38px !important; font-size: 12px !important; color: #1c3340 !important; }
+}
+html body .cp-sec-topo .cp-sec-titulos { flex: 1 1 0; min-width: 0; }
+html body .cp-sec-topo .cp-ver-todos { flex: none; white-space: nowrap; }
+
+/* ==========================================================================
+   RODADA 3 (20/12) — ficha do imóvel e hero mais leve. Cookies nunca cobrem WhatsApp/Agendar.
+   ========================================================================== */
+/* Hero mais leve: menos véu escuro sobre a foto */
+@media (max-width: 719px) {
+  html body .hero3::after { background: linear-gradient(180deg, rgba(14, 42, 56, 0.55) 0%, rgba(14, 42, 56, 0.42) 48%, rgba(14, 42, 56, 0.12) 70%, rgba(14, 42, 56, 0.08) 100%) !important; }
+}
+@media (min-width: 720px) {
+  html body .hero3::after { background: linear-gradient(90deg, rgba(14, 42, 56, 0.62) 0%, rgba(14, 42, 56, 0.42) 36%, rgba(14, 42, 56, 0.14) 66%, rgba(14, 42, 56, 0) 100%) !important; }
+}
+/* Ficha: UMA linha de chips (valores), sem repetir código/bairro; no máximo 2 condições de pagamento */
+html body .ficha-chip-linha { display: none !important; }
+html body .preco-topo-selos li:nth-child(n + 3) { display: none; }
+html body .custos-etq { display: flex !important; flex-wrap: nowrap !important; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+html body .custos-etq::-webkit-scrollbar { display: none; }
+html body .custos-etq li { flex: none; white-space: nowrap; background: var(--r1-bege) !important; border: 1px solid var(--r1-bege-borda) !important; color: var(--r1-tinta) !important; font-size: 0.8125rem !important; font-weight: 500 !important; padding: 6px 12px !important; border-radius: 999px !important; }
+/* Abas que cabem na tela (nada cortado) */
+html body .ficha-abas { display: flex !important; overflow: visible !important; flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+html body .ficha-abas a { flex: 1 1 auto; text-align: center; white-space: nowrap; padding-left: 6px !important; padding-right: 6px !important; font-size: 0.8125rem !important; }
+/* Barra fixa: preço + UM botão (WhatsApp); Agendar visita fica no corpo da ficha */
+@media (max-width: 719px) {
+  html body .barra-fixa .btn-ouro { display: none !important; }
+  html body .barra-fixa .barra-fixa-zap { flex: 1 1 auto !important; min-width: 0; justify-content: center; min-height: 46px; font-size: 0.9375rem !important; }
+  html body .barra-fixa-preco strong { font-family: var(--r1-titulo) !important; font-weight: 600; font-size: 1.0625rem !important; color: var(--r1-tinta); }
+  /* Com o aviso de cookies na tela, a barra e o botão flutuante sobem acima dele (pílula tem 12 px de folga embaixo) */
+  html.show--consent body .barra-fixa { bottom: calc(var(--altura-cookie, 0px) + 12px) !important; }
+  html.show--consent body .zap-flut { bottom: calc(var(--altura-cookie, 0px) + 84px) !important; }
+}
+/* Corretor: foto e credencial */
+html body .corretor .corretor-creci { font-size: 0.8125rem; color: var(--r1-corpo-cor); }
+html body .corretor .corretor-nota { display: block; margin-top: 4px; font-size: 0.8125rem; color: var(--r1-tinta); text-decoration: none; }
+html body .corretor .corretor-nota span { color: #b08d3c; }
+
+/* RODADA 3 (ajuste): chips em UMA linha, abas que cabem, barra fixa com preço + 1 botão */
+html body .imovel-cabeca ul.custos-etq.preco-cel { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; }
+html body .imovel-cabeca ul.custos-etq li { font-size: 0.75rem !important; padding: 5px 10px !important; }
+html body .imovel-cabeca ul.custos-etq li:last-child { display: none !important; }
+html body nav.ficha-abas { gap: 0 !important; }
+html body nav.ficha-abas a { font-size: 0.75rem !important; padding: 10px 4px !important; letter-spacing: 0 !important; }
+@media (max-width: 719px) {
+  html body .barra-fixa .barra-fixa-preco { flex: 0 0 auto !important; }
+  html body .barra-fixa .barra-fixa-zap { flex: 1 1 0 !important; }
+}
+
+/* RODADA 3 (ajuste 2): 7 abas não cabem; rolagem horizontal com esmaecido na borda (sinal de que há mais) */
+html body nav.ficha-abas { overflow-x: auto !important; overflow-y: hidden; scrollbar-width: none; gap: 2px !important; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+html body nav.ficha-abas::-webkit-scrollbar { display: none; }
+html body nav.ficha-abas a { flex: 0 0 auto !important; padding: 10px 12px !important; font-size: 0.8125rem !important; }

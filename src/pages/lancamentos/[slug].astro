@@ -1,0 +1,263 @@
+---
+// /lancamentos/<slug> — ficha do lançamento (upgrade 20/11/2026): hero com os números e 3 CTAs, "Como pagar" em etapas,
+// opções de apartamento por tamanho, simulador aberto, "Avise-me", dúvidas, schema completo e barra fixa no celular.
+// Textos em linguagem simples (Samuel, 20/11/2026): quarto, apartamento, como pagar; sem "tipologia" para o cliente.
+import Base from '../../layouts/Base.astro';
+import Migalha from '../../components/Migalha.astro';
+import CardLanc from '../../components/lanc/CardLanc.astro';
+import SimuladorLanc from '../../components/lanc/SimuladorLanc.astro';
+import LancFluxo from '../../components/lanc/LancFluxo.astro';
+import LancFaq from '../../components/lanc/LancFaq.astro';
+import LancEntorno from '../../components/lanc/LancEntorno.astro';
+import FormLead from '../../components/FormLead.astro';
+import '../../components/lanc/lanc.css';
+import '../../components/lanc/lanc_conversao.css';
+import { LANCS } from '../../lib/lanc';
+import { decidirFichaLanc, type GrupoLanc } from '../../lib/lanc_grupos';
+import { carregarGruposCrmEstado } from '../../lib/lanc_crm';
+import { marcarDegradado } from '../../lib/degradado';
+import { HTML_503 } from '../../../scripts/borda_cache.js';
+import {
+  AVISO_CONDICOES, brl, dormsTexto, riTexto, riVisivel, textoVenda, m2, metrosTexto, modTexto, msgLanc, relacionados, rotuloAtualizado,
+  rendaUnidade, tipologias, unidadesOrdenadas, urlLanc, vagasTexto, zap,
+} from '../../lib/lanc';
+import { faqFicha, schemaFicha } from '../../lib/lanc_schema';
+import { ehDireto } from '../../lib/lanc_calc';
+import { ORIGEM_CANONICA, cortar } from '../../lib/seo';
+import { MARCA } from '../../lib/config';
+import { DEPOIMENTOS, MIN_DEPOIMENTOS } from '../../lib/depoimentos';
+
+// 20/11/2026: grupo do CRM com R.I. substitui o item fixo (mesmo slug/nome) e serve a MESMA URL (e a URL antiga do fixo).
+// Onda 1 (A4, 27/11/2026): 404 SÓ se o lançamento não existe; se o CRM falhou e o slug não é fixo = 503 (marcarDegradado), nunca 404.
+const ficha = decidirFichaLanc(Astro.params.slug, await carregarGruposCrmEstado(LANCS), LANCS);
+if (ficha.tipo === 'crm') {
+  (Astro.locals as unknown as { lancCrm?: GrupoLanc }).lancCrm = ficha.grupo;
+  return Astro.rewrite('/lancamentos/ficha/' + ficha.grupo.slugPublico);
+}
+if (ficha.tipo === 'nao_existe') return Astro.rewrite('/404');
+if (ficha.tipo === 'indisponivel') {
+  marcarDegradado(Astro); // 503 + Retry-After/noindex/no-store pelo middleware; o Worker serve a reserva se houver
+  return new Response(HTML_503, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+const l = ficha.lanc;
+
+const unidades = unidadesOrdenadas(l);
+const tips = tipologias(l);
+const mar = metrosTexto(l);
+const pronto = l.fase === 'Pronto para morar';
+const direto = ehDireto({ mod: l.mod, saldo: l.saldo ? { valor: l.saldo.valor, tipo: l.saldo.tipo } : null });
+const area = l.areaMin === l.areaMax ? m2(l.areaMin) : `${m2(l.areaMin).replace(' m²', '')} a ${m2(l.areaMax)}`;
+const outros = relacionados(l, 3);
+const aprox = !l.precisao || l.precisao === 'bairro' || l.precisao === 'rua';
+const fotos = [l.img.hero, ...l.img.renders].filter((f, i, arr) => f?.src && arr.findIndex((g) => g.src === f.src) === i).slice(0, 5);
+const galeria = fotos.slice(1);
+// Release 1 (27/11/2026): título por lançamento, sem reticência ("Residencial X, Praia Grande: tabela conferida").
+const titulo = `${l.nome}, Praia Grande: tabela conferida`;
+const descricao = cortar(
+  `${l.nome} (${l.construtora}) em ${l.bairro}, Praia Grande: ${dormsTexto(l.dorms)}, entrega ${l.entrega.toLowerCase()}. Entrada a partir de ${brl(l.entrada)}. Tabela de ${l.atualizado}, ${tips.length} ${tips.length === 1 ? 'opção' : 'opções'} de apartamento.`,
+  158,
+);
+const esquemas = [schemaFicha(l, { fotos: fotos.map((f) => f.src), descricao, aprox })];
+const faq = faqFicha(l);
+const zapLanc = zap(msgLanc(l));
+const entregaCurta = pronto || /imediata/i.test(l.entrega) ? 'Imediata' : l.entrega.toLowerCase();
+const etapas = [
+  { t: 'Ao assinar', v: brl(l.entrada), n: l.entradaNota ?? '' },
+  ...(l.parcelas.length ? [{ t: pronto ? 'Parcelas' : 'Durante a obra', v: l.parcelas.join(' + '), n: '' }] : []),
+  ...(l.chaves ? [{ t: l.chaves.rotulo ?? 'Chaves', v: brl(l.chaves.valor), n: '' }] : []),
+  ...(l.saldo?.valor ? [{ t: 'O que falta', v: brl(l.saldo.valor), n: direto ? 'Direto com a construtora' : 'Você financia no banco' }] : []),
+];
+const temDepoimentos = DEPOIMENTOS.length >= MIN_DEPOIMENTOS; // desligado enquanto não houver depoimento real e autorizado
+---
+<Base titulo={titulo} descricao={descricao} canonico={urlLanc(l)} esquemas={esquemas} imagem={`${ORIGEM_CANONICA}${l.img.hero.src}`} zapFlutuante={false}>
+  <Migalha itens={[{ nome: 'Lançamentos', href: '/lancamentos' }, { nome: l.nome }]} />
+
+  <section class="lh" aria-labelledby="lh-t">
+    <img class="lh-foto" src={l.img.hero.src} width={l.img.hero.w} height={l.img.hero.h} alt={l.img.hero.alt ?? `Perspectiva do ${l.nome} (imagem da construtora)`} fetchpriority="high" decoding="async" />
+    <div class="conteiner lh-in">
+      <p class="lh-status"><span class="lh-pill">{pronto ? 'Pronto para morar' : l.fase}</span><span class="lh-ri">{riVisivel(l.ri)}</span></p>
+      <h1 id="lh-t">{l.nome}</h1>
+      <p class="lh-local">{l.endereco ? `${l.endereco} | ` : `${l.bairro} | `}Praia Grande · {l.construtora}{mar ? ` · ${mar}` : ''}</p>
+      <ul class="lh-num" aria-label="Condições a partir de">
+        <li><small>Entrada a partir de</small><strong>{brl(l.entrada)}</strong></li>
+        {l.parcelas[0] && <li><small>Parcelas</small><strong>{l.parcelas[0]}</strong></li>}
+        <li><small>Renda necessária*</small><strong>{brl(l.renda)}</strong></li>
+        <li><small>Entrega</small><strong>{entregaCurta}</strong></li>
+      </ul>
+      <p class="lh-aviso">{AVISO_CONDICOES} {rotuloAtualizado(l)}.</p>
+      <div class="lh-cta">
+        <a class="btn btn-ouro" href={zapLanc} rel="noopener noreferrer" target="_blank" data-lh-interesse>Quero este apartamento</a>
+        <a class="btn btn-borda lh-btn-claro" href="#simulador">Simular parcela</a>
+      </div>
+      <p class="lh-credito">Imagens ilustrativas.</p>
+    </div>
+  </section>
+
+  <div class="conteiner">
+    <div class:list={['lc-ficha-topo', { 'lc-ficha-topo--sem-galeria': galeria.length === 0 }]}>
+      {galeria.length > 0 && (
+        <div>
+          <ul class="lc-chips" aria-label="Resumo">
+            <li>{dormsTexto(l.dorms)}</li>
+            {vagasTexto(l.vagas) && <li>{vagasTexto(l.vagas)}</li>}
+            <li>{area}</li>
+            <li>{modTexto(l.mod)}</li>
+          </ul>
+          <div class="lc-galeria">
+            {galeria.map((f) => (
+              <figure><img src={f.src} width={f.w} height={f.h} alt={f.alt ?? `Imagem do ${l.nome} (construtora)`} loading="lazy" decoding="async" /></figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <aside class="lc-painel" aria-labelledby="lc-cond-t">
+        <h2 id="lc-cond-t" class="lc-rot">CONDIÇÕES · APTO {l.apto}</h2>
+        <p class="lc-preco"><small>A partir de</small>{brl(l.total)}</p>
+        <dl class="lc-cond">
+          <dt>Entrada</dt>
+          <dd>{brl(l.entrada)}{l.entradaNota && <small>{l.entradaNota}</small>}</dd>
+          {l.parcelas.map((p, i) => (<><dt>{i === 0 ? 'Parcelas' : 'Parcelas extras'}</dt><dd>{p}</dd></>))}
+          {l.chaves && (<><dt>{l.chaves.rotulo ?? 'Chaves'}</dt><dd>{brl(l.chaves.valor)}</dd></>)}
+          {l.saldo?.valor ? (<><dt>O que falta</dt><dd>{brl(l.saldo.valor)}<small>{direto ? 'direto com a construtora' : 'você financia no banco'}</small></dd></>) : null}
+          <dt>Renda necessária</dt>
+          <dd>{brl(l.renda)}<small>estimativa</small></dd>
+          <dt>Entrega</dt>
+          <dd>{pronto ? 'imediata' : l.entrega.toLowerCase()}</dd>
+          <dt>Registro do prédio no cartório</dt>
+          <dd>{riTexto(l.ri)}</dd>
+        </dl>
+        <p class="lc-aviso"><strong>{AVISO_CONDICOES}</strong></p>
+        <a class="btn btn-ouro" href={zapLanc} rel="noopener noreferrer" target="_blank">Pedir a tabela no WhatsApp</a>
+        <p class="lc-aviso">
+          {rotuloAtualizado(l)}. Valores podem mudar sem aviso. A renda é uma estimativa.
+        </p>
+      </aside>
+    </div>
+
+    <LancFluxo etapas={etapas} nota={`Valores do apto ${l.apto}, tabela de ${l.atualizado}. ${AVISO_CONDICOES}`} />
+
+    <section class="lc-sec lc-texto" aria-labelledby="lc-sobre-t">
+      <h2 id="lc-sobre-t" class="lc-h2">Sobre o {l.nome}</h2>
+      {textoVenda(l).map((p) => <p>{p}</p>)}
+      {l.lazer.length > 0 && (
+        <>
+          <h3 class="lc-rot lc-rot--sec">O QUE O PRÉDIO TEM</h3>
+          <ul class="lc-lazer">{l.lazer.map((x) => <li>{x}</li>)}</ul>
+        </>
+      )}
+    </section>
+
+    <section class="lc-sec" aria-labelledby="lc-tip-t">
+      <h2 id="lc-tip-t" class="lc-h2">Opções de apartamento ({tips.length})</h2>
+      <p class="lc-nota">São {unidades.length} {unidades.length === 1 ? 'apartamento disponível' : 'apartamentos disponíveis'}. Os valores são do mais em conta de cada opção. {AVISO_CONDICOES}</p>
+      <div class="lc-tab-wrap" tabindex="0" role="region" aria-labelledby="lc-tip-t">
+        <table class="lc-tab">
+          <thead>
+            <tr><th scope="col">Apartamento</th><th scope="col">Disponíveis</th><th scope="col">A partir de</th><th scope="col">Entrada</th><th scope="col">Parcela</th><th scope="col">Renda necessária</th><th scope="col"><span class="sr-only">WhatsApp</span></th></tr>
+          </thead>
+          <tbody>
+            {tips.map((t) => (
+              <tr>
+                <th scope="row">{t.rotulo}</th>
+                <td class="lc-num">{t.qtd}</td>
+                <td class="lc-num lc-p">{brl(t.preco)}</td>
+                <td class="lc-num">{brl(t.entrada)}</td>
+                <td class="lc-num">{t.mensais ? `${t.mensais.n}x ${brl(t.mensais.valor)}` : '—'}</td>
+                <td class="lc-num">{t.renda ? brl(t.renda) : '—'}</td>
+                <td><a class="lc-quero-tip" href={zap(msgLanc(l, t))} rel="noopener noreferrer" target="_blank">Quero este apartamento</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="lc-sec" aria-labelledby="lc-unid-t">
+      <h2 id="lc-unid-t" class="lc-h2">Apartamentos disponíveis ({unidades.length})</h2>
+      <p class="lc-nota">Toque em "Quero este apartamento" para pedir o apartamento no WhatsApp. {AVISO_CONDICOES}</p>
+      <div class="lc-tab-wrap" tabindex="0" role="region" aria-labelledby="lc-unid-t">
+        <table class="lc-tab">
+          <thead>
+            <tr><th scope="col">Apto</th><th scope="col">Quartos</th><th scope="col">Área</th><th scope="col">Vagas</th><th scope="col">Preço</th><th scope="col">Entrada</th><th scope="col">Parcela</th><th scope="col">Renda necessária</th><th scope="col"><span class="sr-only">WhatsApp</span></th></tr>
+          </thead>
+          <tbody>
+            {unidades.map((u) => (
+              <tr class:list={{ 'lc-ref': u.apto === l.apto }}>
+                <th scope="row">{u.apto}</th>
+                <td>{u.dorms ?? '—'}</td>
+                <td>{u.area ? m2(u.area) : '—'}</td>
+                <td>{u.vagas ?? '—'}</td>
+                <td class="lc-num lc-p">{brl(u.preco)}</td>
+                <td class="lc-num">{brl(u.entrada)}</td>
+                <td class="lc-num">{u.mensais ? `${u.mensais.n}x ${brl(u.mensais.valor)}` : '—'}</td>
+                <td class="lc-num">{(() => { const r = rendaUnidade(u, l.mod); return r ? brl(r) : '—'; })()}</td>
+                <td><a href={zap(msgLanc(l, u.apto))} rel="noopener noreferrer" target="_blank">Quero este apartamento</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <SimuladorLanc total={l.total} entrada={l.entrada} saldo={l.saldo?.valor ?? null} nome={l.nome} direto={direto} numero={MARCA.whatsappPadrao} />
+
+    {typeof l.lat === 'number' && typeof l.lng === 'number' && (
+      <section class="lc-sec" aria-labelledby="lc-loc-t">
+        <h2 id="lc-loc-t" class="lc-h2">Localização</h2>
+        <p class="lc-nota">{l.endereco}, Praia Grande/SP.{aprox ? ' O ponto no mapa é aproximado.' : ''}</p>
+        <div class="lc-mapa lc-mapa--mini" data-lc-mapa data-lat={l.lat} data-lng={l.lng} data-aprox={aprox ? '1' : '0'} role="img" aria-label={`Mapa da localização do ${l.nome}`}>Carregando o mapa…</div>
+      </section>
+    )}
+
+    <LancEntorno bairro={l.bairro} />
+
+    <section class="lc-sec lc-texto" aria-labelledby="lc-prova-t">
+      <h2 id="lc-prova-t" class="lc-h2">Quem atende você</h2>
+      <ul class="lf-prova">
+        <li><b>{MARCA.corretor}</b>Corretor de imóveis, atendimento direto</li>
+        <li><b>Desde {MARCA.desde}</b>Atuando em Praia Grande</li>
+      </ul>
+      {temDepoimentos && (
+        <div class="lf-depoimentos">
+          {DEPOIMENTOS.slice(0, 3).map((d) => (<blockquote><p>{d.texto}</p><footer>{d.nome}, {d.contexto}</footer></blockquote>))}
+        </div>
+      )}
+    </section>
+
+    <LancFaq nome={l.nome} faq={faq} />
+
+    <section class="lc-sec" id="avise-me" aria-labelledby="lc-avise-t">
+      <h2 id="lc-avise-t" class="lc-h2">Avise-me sobre o {l.nome}</h2>
+      <p class="lc-nota">Deixe seu WhatsApp. Eu aviso quando a tabela mudar ou surgir um apartamento para você.</p>
+      <FormLead contexto={`lancamento:${l.slug}`} curto botao="Quero ser avisado" mensagem={`Quero ser avisado sobre o lançamento ${l.nome} (${l.bairro}).`}>
+        <p slot="extras" class="lc-nota lf-lgpd">
+          <label class="lc-check"><input type="checkbox" name="lgpd" value="sim" required /> Concordo em ser contatado sobre este lançamento e com a <a href="/privacidade">política de privacidade</a>.</label>
+        </p>
+      </FormLead>
+    </section>
+
+    <section class="lc-sec lc-texto" aria-labelledby="lc-fale-t">
+      <h2 id="lc-fale-t" class="lc-h2">Quer a tabela completa ou visitar?</h2>
+      <p>Eu confiro tudo com a construtora e te acompanho até a assinatura.</p>
+      <p><a class="btn btn-ouro" href={zapLanc} rel="noopener noreferrer" target="_blank">Falar com o Samuel</a></p>
+    </section>
+
+    {outros.length > 0 && (
+      <section class="lc-sec" aria-labelledby="lc-rel-t">
+        <h2 id="lc-rel-t" class="lc-h2">Outros lançamentos</h2>
+        <div class="lc-grade">{outros.map((x) => <CardLanc l={x} comparar={false} />)}</div>
+        <p><a href="/lancamentos">Ver todos os lançamentos</a></p>
+      </section>
+    )}
+  </div>
+
+  <div class="lh-folga" aria-hidden="true"></div>
+  <div class="lh-barra" role="region" aria-label="Contato rápido">
+    <span><small>Entrada a partir de</small><strong>{brl(l.entrada)}</strong></span>
+    <a class="btn btn-ouro" href={zapLanc} rel="noopener noreferrer" target="_blank">Quero este apartamento</a>
+  </div>
+  <script>
+    import '../../scripts/lanc_ficha.ts';
+  </script>
+</Base>

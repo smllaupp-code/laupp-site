@@ -1,0 +1,10 @@
+{
+  "producao": {
+    "database_name": "laupp-links",
+    "database_id": "1e3c1477-2594-49d6-81cb-5b62b5308e09"
+  },
+  "previa": {
+    "database_name": "laupp-links-previa",
+    "database_id": "7dfa0ba1-1a70-43d2-ac9d-ef4b4c9027d8"
+  }
+}

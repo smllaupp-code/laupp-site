@@ -1,0 +1,122 @@
+{
+ "canto-do-forte": {
+  "lat": -24.0102,
+  "lon": -46.4027,
+  "tipo": "administrative",
+  "nome_osm": "Canto do Forte, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "boqueirao": {
+  "lat": -24.0112,
+  "lon": -46.4148,
+  "tipo": "administrative",
+  "nome_osm": "Boqueirão, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "guilhermina": {
+  "lat": -24.0123,
+  "lon": -46.427,
+  "tipo": "administrative",
+  "nome_osm": "Guilhermina, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "aviacao": {
+  "lat": -24.0169,
+  "lon": -46.4446,
+  "tipo": "administrative",
+  "nome_osm": "Aviação, Praia Grande, São Paulo, Região Sudeste, 11702-480, Brasil"
+ },
+ "vila-tupi": {
+  "lat": -24.0243,
+  "lon": -46.4574,
+  "tipo": "beach",
+  "nome_osm": "Praia da Vila Tupi, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "cidade-ocian": {
+  "lat": -24.0272,
+  "lon": -46.4762,
+  "tipo": "administrative",
+  "nome_osm": "Ocian, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "vila-mirim": {
+  "lat": -24.0355,
+  "lon": -46.4881,
+  "tipo": "beach",
+  "nome_osm": "Praia da Vila Mirim, Área de invasão (Núcleo Piratas), Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "maracana": {
+  "lat": -24.0376,
+  "lon": -46.5058,
+  "tipo": "administrative",
+  "nome_osm": "Maracanã, Solemar, Praia Grande, São Paulo, Região Sudeste, 11705-300, Brasil"
+ },
+ "vila-caicara": {
+  "lat": -24.0481,
+  "lon": -46.5274,
+  "tipo": "administrative",
+  "nome_osm": "Vila Caiçara, Solemar, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "jardim-real": {
+  "lat": -24.0611,
+  "lon": -46.5542,
+  "tipo": "administrative",
+  "nome_osm": "Real, Solemar, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "florida": {
+  "lat": -24.0724,
+  "lon": -46.575,
+  "tipo": "administrative",
+  "nome_osm": "Flórida, Solemar, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "solemar": {
+  "lat": -24.0778,
+  "lon": -46.5873,
+  "tipo": "administrative",
+  "nome_osm": "Solemar, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "nova-mirim": {
+  "lat": -24.0228,
+  "lon": -46.4979,
+  "tipo": "administrative",
+  "nome_osm": "Nova Mirim, Praia Grande, São Paulo, Região Sudeste, 11717-410, Brasil"
+ },
+ "esmeralda": {
+  "lat": -24.0291,
+  "lon": -46.52,
+  "tipo": "administrative",
+  "nome_osm": "Esmeralda, Solemar, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "vilamar": {
+  "lat": -24.0534,
+  "lon": -46.5405,
+  "tipo": "neighbourhood",
+  "nome_osm": "Vilamar, Vila Caiçara, Solemar, Praia Grande, São Paulo, Região Sudeste, 11706-510, Brasil"
+ },
+ "tupiry": {
+  "lat": -24.0151,
+  "lon": -46.4688,
+  "tipo": "administrative",
+  "nome_osm": "Tupiry, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "antartica": {
+  "lat": -24.0104,
+  "lon": -46.4531,
+  "tipo": "administrative",
+  "nome_osm": "Antártica, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "sitio-do-campo": {
+  "lat": -23.9973,
+  "lon": -46.4228,
+  "tipo": "suburb",
+  "nome_osm": "Sitio do Campo, Praia Grande, São Paulo, Região Sudeste, 11725-420, Brasil"
+ },
+ "vila-sonia": {
+  "lat": -24.0027,
+  "lon": -46.4472,
+  "tipo": "administrative",
+  "nome_osm": "Vila Sônia, Praia Grande, São Paulo, Região Sudeste, Brasil"
+ },
+ "vila-balnearia": {
+  "lat": -24.0493,
+  "lon": -46.5364,
+  "tipo": "residential",
+  "nome_osm": "Rua Antonio Correa Brasil, Vilamar, Vila Caiçara, Solemar, Praia Grande, São Paulo, Região Sudeste, 13412-221, Brasil"
+ }
+}

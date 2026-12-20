@@ -1,0 +1,39 @@
+---
+// "Buscas populares em Praia Grande" (P8): links internos com contagem VIVA (mesma leitura do /portal, sem chamada nova).
+// Só mostra coleção/bairro com imóvel publicado; os bairros sem imóvel continuam no rodapé (links fixos da orla).
+import type { Portal } from '../lib/modelo';
+import { bairros as listarBairros } from '../lib/dados';
+import { COLECOES } from '../lib/colecoes';
+import { aplicarFiltros, lerFiltros } from '../lib/filtros';
+import { noBairro } from '../lib/formatar';
+
+interface Props {
+  portal: Portal;
+}
+const { portal } = Astro.props;
+const vazio = lerFiltros(new URLSearchParams());
+const colecoes = COLECOES.map((c) => ({ c, n: aplicarFiltros(portal.imoveis, { ...vazio, ...c.filtro }).length })).filter((x) => x.n >= (x.c.minimo ?? 1));
+const bairros = listarBairros(portal);
+const todos: { href: string; rot: string; n?: number }[] = [
+  ...colecoes.map(({ c, n }) => ({ href: `/imoveis/${c.slug}`, rot: c.h1.replace(/ em Praia Grande$/, ''), n })),
+  ...bairros.map((b) => ({ href: `/bairro/${b.slug}`, rot: `Imóveis ${noBairro(b.nome)}`, n: b.ids.length })),
+  { href: '/predios', rot: 'Prédios de Praia Grande' },
+  { href: '/blog', rot: 'Guias do comprador' },
+];
+---
+{(colecoes.length > 0 || bairros.length > 0) && (
+  <nav class="conteiner buscas-populares" aria-labelledby="buscas-titulo">
+    <h2 id="buscas-titulo">Buscas populares em Praia Grande</h2>
+    <ul>
+      {todos.slice(0, 8).map((l) => (<li><a href={l.href}>{l.rot}</a>{l.n !== undefined && <> <span>({l.n})</span></>}</li>))}
+    </ul>
+    {todos.length > 8 && (
+      <details class="buscas-mais">
+        <summary>Ver mais buscas</summary>
+        <ul>
+          {todos.slice(8).map((l) => (<li><a href={l.href}>{l.rot}</a>{l.n !== undefined && <> <span>({l.n})</span></>}</li>))}
+        </ul>
+      </details>
+    )}
+  </nav>
+)}

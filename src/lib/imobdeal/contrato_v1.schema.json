@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://laupp.com.br/contrato/imovel-card-v1.json",
+  "title": "Contrato Laupp v1 — ImovelCard (o que sai do servidor)",
+  "type": "object",
+  "required": ["id", "codigo", "slug", "titulo", "categoria", "categoriaRotulo", "venda", "aluguel", "preco", "precoAluguel", "sobConsulta", "corretor"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$" },
+    "codigo": { "type": "integer", "minimum": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]*$" },
+    "titulo": { "type": "string", "minLength": 1 },
+    "categoria": { "type": "string" },
+    "categoriaRotulo": { "type": "string" },
+    "bairro": { "type": "string" }, "cidade": { "type": "string" }, "uf": { "type": "string" },
+    "venda": { "type": "boolean" }, "aluguel": { "type": "boolean" },
+    "preco": { "type": ["number", "null"] }, "precoAluguel": { "type": ["number", "null"] }, "sobConsulta": { "type": "boolean" },
+    "quartos": { "type": "integer" }, "banheiros": { "type": "integer" }, "suites": { "type": "integer" }, "vagas": { "type": "integer" },
+    "areaPrivativa": { "type": "number" }, "status": { "type": "string" }, "atualizadoEm": { "type": "string" },
+    "foto": { "type": "string", "pattern": "^https://" },
+    "empreendimento": { "type": "boolean" }, "naPlanta": { "type": "boolean" }, "grupoLancamento": { "type": "string", "pattern": "^[a-z0-9-]{1,60}$" }, "mobiliado": { "type": "boolean" },
+    "semiMobiliado": { "type": "boolean" }, "decorado": { "type": "boolean" }, "vistaMar": { "type": "boolean" },
+    "frenteMar": { "type": "boolean" }, "quadraMar": { "type": "boolean" }, "aceitaPet": { "type": "boolean" },
+    "aceitaFinanciamento": { "type": "boolean" }, "aceitaPermuta": { "type": "boolean" }, "aceitaParcelamento": { "type": "boolean" },
+    "criadoEm": { "type": "string" },
+    "corretor": {
+      "type": "object", "required": ["nome"], "additionalProperties": false,
+      "properties": { "nome": { "type": "string" }, "creci": { "type": "string" }, "foto": { "type": "string", "pattern": "^https://" }, "whatsapp": { "type": "string", "pattern": "^[0-9]{10,13}$" } }
+    }
+  }
+}

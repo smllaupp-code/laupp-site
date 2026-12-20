@@ -1,0 +1,572 @@
+---
+// Lista de imóveis (usada por /imoveis, /bairro/{slug} e coleções). Onda A, item A5.
+// Filtros pela query string, processados no servidor em memória sobre a MESMA leitura do /portal (guia, item 4).
+// Painel lateral com acordeões, chips dos filtros ativos, contagem ao vivo (/api/contagem), "Carregar mais",
+// modos Grade | Lista | Mapa (pins por BAIRRO, nunca o ponto do imóvel) e barra inferior no celular.
+import Base from '../layouts/Base.astro';
+import CardImovel from './CardImovel.astro';
+import ErroAmigavel from './ErroAmigavel.astro';
+import BuscasPopulares from './BuscasPopulares.astro';
+import Icone from './Icone.astro';
+import FormLead from './FormLead.astro';
+import '../styles/busca_frase.css';
+import '../styles/correcoes_0911b.css';
+import coords from '../lib/bairros_coord.json';
+import type { Portal } from '../lib/modelo';
+import { bairros as listarBairros, urlImovel } from '../lib/dados';
+import {
+  aplicarFiltros,
+  CARACTERISTICAS,
+  GRUPO_DA_CARAC,
+  contarCaracteristicas,
+  contarOpcoes,
+  DISTANCIAS_PRAIA,
+  lerFiltros,
+  listaDe,
+  opcoesTipos,
+  paginar,
+  queryDe,
+  semGrupo,
+  temFiltroAtivo,
+  type Filtros,
+} from '../lib/filtros';
+import { noBairro, plural, reais } from '../lib/formatar';
+import { imagemLargura, linkWhatsapp } from '../lib/apoio';
+import { aplicarFrase, descreverFiltros, ehCodigo, mensagemAvisoBusca, removerItem } from '../lib/busca_frase';
+import { MARCA } from '../lib/config';
+import { completarDescricao, cortar, escolherDescricao, ORIGEM_CANONICA, schemaColecao, schemaTrilha } from '../lib/seo';
+
+interface Props {
+  portal?: Portal;
+  /** slug do bairro quando a página é /bairro/{slug} */
+  bairroFixo?: string;
+  /** Nome do bairro vindo da lista fixa (página pilar existe mesmo sem imóvel). */
+  nomeBairroFixo?: string;
+  /** Página de coleção (/imoveis/frente-mar ou /bairro/{b}/{filtro}): filtros fixos + textos próprios. */
+  colecao?: { caminho: string; filtro: Partial<Filtros>; h1: string; titulo: string; descricao: string; canonicoOutra?: string };
+  /** Força noindex (ex.: bairro sem texto próprio e sem imóvel). */
+  noindexForcado?: boolean;
+  esquemasExtras?: Record<string, unknown>[];
+  /** Imagem de compartilhamento (1200×630). */
+  imagemOg?: string;
+}
+const { portal, bairroFixo, nomeBairroFixo, colecao, noindexForcado = false, esquemasExtras = [], imagemOg } = Astro.props;
+const lidos = lerFiltros(Astro.url.searchParams);
+// V (09/11): q que não é código é lido como FRASE ("apto 2 dorm frente mar até 500 mil no Forte") e vira filtros.
+const { filtros: comFrase, frase } = aplicarFrase(lidos);
+const f: Filtros = { ...comFrase, ...(colecao?.filtro ?? {}), ...(bairroFixo ? { bairro: bairroFixo } : {}) };
+const visao = ['lista', 'mapa'].includes(Astro.url.searchParams.get('visao') ?? '') ? (Astro.url.searchParams.get('visao') as string) : 'grade';
+
+const imoveis = portal?.imoveis ?? [];
+const filtrados = aplicarFiltros(imoveis, f);
+const resultado = paginar(filtrados, f.pagina);
+const bairros = portal ? listarBairros(portal) : [];
+const tipos = opcoesTipos(imoveis);
+const corretorGeral = portal?.corretoresDaImobiliaria[0] ?? imoveis[0]?.corretor;
+const tiposSel = listaDe(f.tipo);
+const bairrosSel = listaDe(f.bairro);
+const nomeBairro = nomeBairroFixo ?? (bairrosSel.length === 1 ? bairros.find((b) => b.slug === bairrosSel[0])?.nome : undefined);
+const nomeTipo = tiposSel.length === 1 ? tipos.find((t) => t.slug === tiposSel[0])?.nome : undefined;
+const caminhoBase = colecao?.caminho ?? (bairroFixo ? `/bairro/${bairroFixo}` : '/imoveis');
+const numAtivos = [f.banheiros, f.vagas, f.suites].filter((v) => v).length;
+const totalAtivos = numAtivos + [f.quartos, f.min, f.max, f.amin, f.amax, f.praia].filter((v) => v).length + (f.bairros?.length ?? 0) + (f.tipos?.length ?? 0);
+// Indexável só a página "limpa" (sem filtro além do fixo, só paginação). Combinações = noindex, follow, sem canonical.
+const semFixos = { ...f, ...(bairroFixo ? { bairro: '' } : {}) };
+for (const k of Object.keys(colecao?.filtro ?? {}) as (keyof Filtros)[]) (semFixos as Record<string, unknown>)[k] = k === 'ordem' ? 'recentes' : k === 'pagina' ? 1 : typeof f[k] === 'number' ? 0 : '';
+const filtrosExtras = temFiltroAtivo(semFixos) || f.ordem !== 'recentes';
+const canonicoIndexavel = filtrosExtras ? undefined : colecao?.canonicoOutra && f.pagina <= 1 ? colecao.canonicoOutra : `${caminhoBase}${f.pagina > 1 ? `?pagina=${f.pagina}` : ''}`;
+// REV23 (04/12/2026, Samuel): filtro e parâmetro (ordem, visão, q, utm...) declaram canonical para a versão LIMPA (sem parâmetros), mas seguem noindex,follow.
+const canonico = canonicoIndexavel ?? caminhoBase;
+const linkPagina = (p: number): string => `${caminhoBase}${queryDe(semFixos, { pagina: p })}${visao !== 'grade' ? `${queryDe(semFixos, { pagina: p }) ? '&' : '?'}visao=${visao}` : ''}`;
+
+const partesTitulo = [
+  nomeTipo ? `${nomeTipo}s` : 'Imóveis',
+  f.negocio === 'alugar' ? 'para alugar' : 'à venda',
+  f.mar === 'frente' ? 'frente mar' : f.mar === 'vista' ? 'com vista mar' : '',
+  nomeBairro ? `${noBairro(nomeBairro)}, Praia Grande` : 'em Praia Grande',
+].filter(Boolean);
+const h1 = colecao && !filtrosExtras ? colecao.h1 : partesTitulo.join(' ');
+// H1 visível: contagem DINÂMICA ("3 apartamentos à venda em Guilhermina, Praia Grande"). Coleções e bairros sem filtro
+// extra mantêm o H1 editorial (SEO); o número aparece na barra de resultados.
+const total = resultado.total;
+const substantivo = nomeTipo ? (total === 1 ? nomeTipo : `${nomeTipo}s`) : total === 1 ? 'Imóvel' : 'Imóveis';
+// Reauditoria 09/11: resultado zero não vira "0 Apartamentos…", e sim "Nenhum apartamento…" / "Nenhuma kitnet…".
+const FEMININOS = /^(kitnet|casa|cobertura|sala|loja|chácara)/i;
+const nenhum = nomeTipo ? `${FEMININOS.test(nomeTipo) ? 'Nenhuma' : 'Nenhum'} ${nomeTipo.toLowerCase()}` : 'Nenhum imóvel';
+const h1Visivel =
+  (colecao || bairroFixo) && !filtrosExtras
+    ? h1
+    : total === 0
+      ? `${nenhum} ${partesTitulo.slice(1).join(' ')}`.trim()
+      : `${total} ${substantivo} ${partesTitulo.slice(1).join(' ')}`.trim();
+// P7: números reais no título e na descrição (contagem, faixa de preço e de área), só com 2+ imóveis e na página limpa.
+const precosVenda = filtrados.filter((i) => i.venda && !i.sobConsulta && typeof i.preco === 'number').map((i) => i.preco as number).sort((a, b) => a - b);
+const areas = filtrados.map((i) => i.areaPrivativa).filter((a): a is number => typeof a === 'number' && a > 0).sort((a, b) => a - b);
+const faixaPreco = precosVenda.length >= 2 && precosVenda[0] !== precosVenda[precosVenda.length - 1] ? `de ${reais(precosVenda[0])} a ${reais(precosVenda[precosVenda.length - 1])}` : '';
+const faixaArea = areas.length >= 2 && Math.round(areas[0]) !== Math.round(areas[areas.length - 1]) ? `de ${Math.round(areas[0])} a ${Math.round(areas[areas.length - 1])} m²` : '';
+const comNumeros = !filtrosExtras && (!!colecao || !!bairroFixo) && filtrados.length >= 2;
+const minusc = (t: string): string => t.charAt(0).toLowerCase() + t.slice(1);
+const tituloNumerado = comNumeros ? `${filtrados.length} ${minusc(colecao ? colecao.h1 : h1)}` : '';
+const tituloBase = tituloNumerado && tituloNumerado.length <= 60 ? tituloNumerado : colecao && !filtrosExtras ? colecao.titulo : h1;
+const tituloPagina = `${tituloBase}${f.pagina > 1 ? ` — página ${f.pagina}` : ''}`;
+const rotuloValor = (v: number): string => (v >= 1000000 ? `R$ ${String(v / 1000000).replace('.', ',')} mi` : `R$ ${Math.round(v / 1000)} mil`);
+const origem = ORIGEM_CANONICA;
+const trilha = [
+  { nome: 'Início', url: `${origem}/` },
+  { nome: 'Imóveis', url: `${origem}/imoveis` },
+  ...(bairroFixo && nomeBairro ? [{ nome: nomeBairro, url: `${origem}/bairro/${bairroFixo}` }] : []),
+  ...(colecao ? [{ nome: colecao.h1, url: `${origem}${colecao.caminho}` }] : []),
+];
+const descricaoPadrao = resultado.total > 0
+  ? escolherDescricao([
+      `${h1}: ${plural(resultado.total, 'imóvel disponível', 'imóveis disponíveis')}, com fotos reais, preço e ficha completa. Fale direto com o corretor Samuel Laupp no WhatsApp.`,
+      `${h1}: ${plural(resultado.total, 'imóvel disponível', 'imóveis disponíveis')}, com fotos reais, preço e ficha completa. Atendimento direto com o corretor Samuel Laupp.`,
+      `${h1}: ${plural(resultado.total, 'imóvel disponível', 'imóveis disponíveis')}, com fotos reais e preço. Corretor Samuel Laupp.`,
+    ])
+  : escolherDescricao([
+      `${h1}: chame o corretor Samuel Laupp no WhatsApp e seja avisado quando entrar um imóvel no perfil que você procura.`,
+      `${h1}: fale com o corretor Samuel Laupp e seja avisado quando entrar um imóvel no perfil que você procura, direto pelo WhatsApp.`,
+      `${h1}: seja avisado pelo corretor Samuel Laupp quando entrar um imóvel no perfil que você procura.`,
+    ]);
+const baseNum = comNumeros ? `${filtrados.length} ${minusc(colecao ? colecao.h1 : h1)}` : '';
+const descricaoNumerada = comNumeros
+  ? escolherDescricao([
+      `${baseNum}${faixaPreco ? `, ${faixaPreco}` : ''}${faixaArea ? `, ${faixaArea}` : ''}. Fotos reais, preço e visita com o corretor Samuel Laupp pelo WhatsApp.`,
+      `${baseNum}${faixaPreco ? `, ${faixaPreco}` : ''}${faixaArea ? `, ${faixaArea}` : ''}. Fotos reais, preço e visita com o corretor Samuel Laupp.`,
+      `${baseNum}${faixaPreco ? `, ${faixaPreco}` : ''}. Fotos reais, preço, ficha completa e visita com o corretor Samuel Laupp pelo WhatsApp.`,
+      `${baseNum}${faixaPreco ? `, ${faixaPreco}` : ''}. Fotos reais, preço e visita com o corretor Samuel Laupp.`,
+      `${baseNum}. Fotos reais, preço e ficha completa. Visita com o corretor Samuel Laupp, é só chamar no WhatsApp.`,
+    ])
+  : undefined;
+const descricao = descricaoNumerada ?? completarDescricao(cortar(colecao && !filtrosExtras ? colecao.descricao : descricaoPadrao, 160));
+const esquemaLista = resultado.itens.length
+  ? [schemaColecao(resultado.itens.map((c) => ({ nome: c.titulo, url: `${origem}${urlImovel(c)}` })), h1, canonico, descricao)]
+  : [];
+
+// ---------- opções do painel (contagens respeitam os OUTROS filtros)
+const contBairro = contarOpcoes(imoveis, f, 'bairro');
+const contTipo = contarOpcoes(imoveis, f, 'tipo');
+const contCarac = contarCaracteristicas(imoveis, f);
+const quartosOpc = [1, 2, 3, 4];
+const GRUPOS_CARAC = [
+  { ids: ['imovel'], nome: 'Imóvel' },
+  { ids: ['lazer'], nome: 'Lazer' },
+  { ids: ['condominio', 'negocio'], nome: 'Extras' },
+] as const;
+const VALORES_RAPIDOS = f.negocio === 'alugar'
+  ? [{ r: 'Até R$ 2 mil', min: 0, max: 2000 }, { r: 'R$ 2 a 4 mil', min: 2000, max: 4000 }, { r: 'Acima de R$ 4 mil', min: 4000, max: 0 }]
+  : [{ r: 'Até R$ 300 mil', min: 0, max: 300000 }, { r: 'R$ 300 a 500 mil', min: 300000, max: 500000 }, { r: 'R$ 500 a 800 mil', min: 500000, max: 800000 }, { r: 'Acima de R$ 800 mil', min: 800000, max: 0 }];
+
+// ---------- chips dos filtros ativos (cada × remove só aquele filtro)
+interface Chip { rotulo: string; href: string }
+const hrefSem = (mudar: Partial<Filtros>): string => `${caminhoBase}${queryDe(semFixos, { ...mudar, pagina: 1 })}`;
+const chips: Chip[] = [];
+if (semFixos.negocio) chips.push({ rotulo: semFixos.negocio === 'alugar' ? 'Alugar' : 'Comprar', href: hrefSem({ negocio: '' }) });
+for (const t of listaDe(semFixos.tipo)) chips.push({ rotulo: tipos.find((x) => x.slug === t)?.nome ?? t, href: hrefSem({ tipo: listaDe(semFixos.tipo).filter((x) => x !== t).join(',') }) });
+for (const b of listaDe(semFixos.bairro)) chips.push({ rotulo: bairros.find((x) => x.slug === b)?.nome ?? b, href: hrefSem({ bairro: listaDe(semFixos.bairro).filter((x) => x !== b).join(',') }) });
+if (semFixos.quartos) chips.push({ rotulo: `${semFixos.quartos}+ quartos`, href: hrefSem({ quartos: 0 }) });
+if (semFixos.banheiros) chips.push({ rotulo: `${semFixos.banheiros}+ banheiros`, href: hrefSem({ banheiros: 0 }) });
+if (semFixos.suites) chips.push({ rotulo: `${semFixos.suites}+ suítes`, href: hrefSem({ suites: 0 }) });
+if (semFixos.cmax) chips.push({ rotulo: `Condomínio até ${reais(semFixos.cmax)}`, href: hrefSem({ cmax: 0 }) });
+if (semFixos.vagas) chips.push({ rotulo: `${semFixos.vagas}+ vagas`, href: hrefSem({ vagas: 0 }) });
+if (semFixos.min || semFixos.max) chips.push({ rotulo: semFixos.min && semFixos.max ? `${rotuloValor(semFixos.min)} a ${rotuloValor(semFixos.max)}` : semFixos.min ? `A partir de ${rotuloValor(semFixos.min)}` : `Até ${rotuloValor(semFixos.max)}`, href: hrefSem({ min: 0, max: 0 }) });
+if (semFixos.amin || semFixos.amax) chips.push({ rotulo: semFixos.amin && semFixos.amax ? `${semFixos.amin} a ${semFixos.amax} m²` : semFixos.amin ? `Mín. ${semFixos.amin} m²` : `Máx. ${semFixos.amax} m²`, href: hrefSem({ amin: 0, amax: 0 }) });
+if (semFixos.praia) chips.push({ rotulo: `Até ${semFixos.praia >= 1000 ? `${semFixos.praia / 1000} km` : `${semFixos.praia} m`} da praia`, href: hrefSem({ praia: 0 }) });
+if (semFixos.mar) chips.push({ rotulo: semFixos.mar === 'frente' ? 'Frente mar' : 'Vista mar', href: hrefSem({ mar: '' }) });
+for (const c of listaDe(semFixos.caract)) chips.push({ rotulo: CARACTERISTICAS.find((x) => x.chave === c)?.rotulo ?? c, href: hrefSem({ caract: listaDe(semFixos.caract).filter((x) => x !== c).join(',') }) });
+if (semFixos.q) chips.push({ rotulo: `“${semFixos.q}”`, href: hrefSem({ q: '' }) });
+const nFiltros = chips.length;
+// "Entendi: …" da busca por frase: cada item com link que tira só ele.
+const entendi = frase ? frase.itens.map((it) => ({ rotulo: it.rotulo, href: hrefSem(removerItem(semFixos, it)) })) : [];
+// U (09/11): sem resultado → "Me avise quando entrar" com os filtros em texto (formulário → ImobDeal; WhatsApp pronto).
+const buscaLegivel = descreverFiltros(f);
+const mensagemAviso = mensagemAvisoBusca(buscaLegivel);
+const zapAviso = linkWhatsapp(corretorGeral, mensagemAviso) ?? `https://wa.me/${MARCA.whatsappPadrao}?text=${encodeURIComponent(mensagemAviso)}`;
+const usarSlotVazio = !filtrosExtras && Astro.slots.has('vazio');
+
+// ---------- estado vazio: sugestões "tire X (+N)" (cada uma remove um filtro e mostra quantos imóveis voltam)
+interface Sugestao { rotulo: string; href: string; ganho: number }
+const sugestoes: Sugestao[] = [];
+if (portal && resultado.total === 0 && nFiltros > 0) {
+  for (const c of chips) {
+    const qs = new URL(c.href, 'https://x.invalid').search;
+    const fx = lerFiltros(new URLSearchParams(qs));
+    const novo = aplicarFiltros(imoveis, { ...f, ...fx, ...(colecao?.filtro ?? {}), ...(bairroFixo ? { bairro: bairroFixo } : {}), pagina: 1 }).length;
+    if (novo > 0) sugestoes.push({ rotulo: c.rotulo, href: c.href, ganho: novo });
+  }
+  sugestoes.sort((a, b) => b.ganho - a.ganho);
+}
+
+// ---------- pins por bairro (modo Mapa): centro do bairro, nunca o ponto do imóvel
+const porBairro = new Map<string, number>();
+for (const i of filtrados) {
+  const slug = (bairros.find((b) => b.ids.includes(i.id)) ?? { slug: '' }).slug;
+  if (slug) porBairro.set(slug, (porBairro.get(slug) ?? 0) + 1);
+}
+const pins = [...porBairro.entries()]
+  .map(([slug, n]) => {
+    const c = (coords as Record<string, { lat: number; lon: number }>)[slug];
+    const nome = bairros.find((b) => b.slug === slug)?.nome ?? slug;
+    return c ? { slug, nome, n, lat: c.lat, lon: c.lon, href: `/imoveis${queryDe({ ...semFixos, bairro: slug }, { pagina: 1 })}` } : undefined;
+  })
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const ORDENS = [
+  // Release 1 (27/11/2026): o 1º rótulo dizia "relevantes" mas ordenava por data, e repetia a opção "relevancia" (mar primeiro).
+  // Fica "Mais recentes" (o que de fato faz); ?ordem=relevancia continua aceito na URL, só sai do menu.
+  ['recentes', 'Mais recentes'],
+  ['menor-preco', 'Menor preço'],
+  ['maior-preco', 'Maior preço'],
+  ['mais-perto-praia', 'Mais perto da praia'],
+  ['maior-area', 'Maior área'],
+  ['menor-preco-m2', 'Menor preço por m²'],
+] as const;
+const proxima = resultado.pagina < resultado.totalPaginas ? linkPagina(resultado.pagina + 1) : '';
+---
+<Base
+  titulo={tituloPagina}
+  descricao={descricao}
+  canonico={canonico}
+  noindex={!canonicoIndexavel || noindexForcado || (!!colecao && resultado.total < (colecao.minimo ?? 1))}
+  esquemas={[schemaTrilha(trilha), ...esquemaLista, ...(canonicoIndexavel ? esquemasExtras : [])]}
+  corretorGeral={corretorGeral}
+  imagem={imagemOg ?? (bairroFixo && filtrados[0]?.foto ? imagemLargura(filtrados[0].foto, 1200, 630) : undefined)}
+  ativo={f.negocio === 'alugar' ? 'alugar' : f.negocio === 'comprar' ? 'comprar' : undefined}
+  barraInferior={!!portal}
+>
+  {resultado.pagina > 1 && <link slot="head" rel="prev" href={linkPagina(resultado.pagina - 1)} />}
+  {proxima && <link slot="head" rel="next" href={proxima} />}
+  {
+    !portal && (
+  <div class="conteiner pagina-topo">
+    <nav aria-label="Você está em">
+      <ol class="trilha">
+        <li><a href="/">Início</a></li>
+        <li aria-hidden="true">/</li>
+        {bairroFixo && nomeBairro && colecao ? (
+          <>
+            <li><a href="/imoveis">Imóveis</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href={`/bairro/${bairroFixo}`}>{nomeBairro}</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{colecao.h1}</li>
+          </>
+        ) : bairroFixo && nomeBairro ? (
+          <>
+            <li><a href="/imoveis">Imóveis</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{nomeBairro}</li>
+          </>
+        ) : colecao ? (
+          <>
+            <li><a href="/imoveis">Imóveis</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{colecao.h1}</li>
+          </>
+        ) : (
+          <li aria-current="page">Imóveis {f.negocio === 'alugar' ? 'para alugar' : 'à venda'}</li>
+        )}
+      </ol>
+    </nav>
+    <h1 data-h1-lista data-search={filtrosExtras ? [f.q, f.tipo, f.bairro, f.quartos ? `${f.quartos}q` : '', f.mar, f.negocio, f.min ? `min${f.min}` : '', f.max ? `max${f.max}` : ''].filter(Boolean).join(' ') : undefined}>{h1Visivel}</h1>
+    <slot name="intro" />
+    {chips.length > 0 && (
+      <ul class="chips-ativos" aria-label="Filtros ativos">
+        {chips.map((c) => <li><a class="chip-ativo" href={c.href} aria-label={`Remover filtro ${c.rotulo}`}>{c.rotulo} <span aria-hidden="true">×</span></a></li>)}
+        <li><a class="chips-limpar" href="/imoveis">Limpar filtros</a></li>
+      </ul>
+    )}
+  </div>
+    )
+  }
+
+  {!portal && <ErroAmigavel />}
+
+  {
+    portal && (
+      <div class="lista-wrap" data-lista data-visao={visao} data-total={resultado.total}>
+        <section class="painel" id="painel-filtros" data-painel aria-label="Filtros da busca">
+          <form class="filtros" id="form-filtros" action="/imoveis" method="get" data-form-filtros>
+            <div class="painel-topo">
+              <p class="painel-tit" role="heading" aria-level="2">Filtros{totalAtivos > 0 ? ` (${totalAtivos})` : ''}{totalAtivos > 0 && <a class="painel-limpar" href={caminhoBase}>Limpar</a>}</p>
+              <button type="button" class="painel-fechar" data-fechar-painel aria-label="Fechar filtros"><Icone nome="fechar" tamanho={24} traco={1.8} /></button>
+            </div>
+            {f.mar && <input type="hidden" name="mar" value={f.mar} />}
+            <input type="hidden" name="visao" value={visao === 'grade' ? '' : visao} disabled={visao === 'grade'} data-campo-visao />
+
+            <div class="grupo grupo--negocio" hidden={!imoveis.some((i) => i.aluguel) && f.negocio !== 'alugar'}>
+              <div class="seg seg--negocio" role="radiogroup" aria-label="Negócio">
+                <label><input type="radio" name="negocio" value="comprar" checked={f.negocio !== 'alugar'} /><span>Comprar</span></label>
+                <label><input type="radio" name="negocio" value="alugar" checked={f.negocio === 'alugar'} /><span>Alugar</span></label>
+              </div>
+            </div>
+
+            <div class="grupo">
+              <span class="grupo-tit" id="rot-bairros">Bairros</span>
+              <details class="combo" data-combo>
+                <summary aria-labelledby="rot-bairros val-bairros"><span class="combo-val" id="val-bairros" data-combo-val><b>0</b> Selecionados</span><Icone nome="baixo" tamanho={16} traco={1.8} /></summary>
+                <div class="combo-painel">
+                  {bairros.length > 6 && (
+                    <label class="combo-busca"><span class="sr-only">Buscar bairro</span><input type="search" data-combo-busca placeholder="Buscar bairro" autocomplete="off" /></label>
+                  )}
+                  <ul class="chk-lista" aria-label="Bairros">
+                    {bairros.map((b) => (
+                      <li data-nome={b.nome.toLowerCase()}>
+                        <label class="chk">
+                          <input type="checkbox" name="bairro" value={b.slug} checked={bairrosSel.includes(b.slug)} disabled={!!bairroFixo} />
+                          <span class="chk-nome">{b.nome}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+              {bairroFixo && <input type="hidden" name="bairro" value={bairroFixo} />}
+            </div>
+
+            <fieldset class="grupo grupo--campos">
+              <legend class="grupo-tit">Tipo de imóvel</legend>
+              <div class="pilulas">
+                {tipos.map((t) => (
+                  <label class="pilula">
+                    <input type="checkbox" name="tipo" value={t.slug} checked={tiposSel.includes(t.slug)} />
+                    <span>{t.nome}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {[['quartos', 'Quartos', f.quartos]].map(([nome, rotulo, atual]) => (
+              <div class="grupo">
+                <span class="grupo-tit">{rotulo}</span>
+                <div class="seg seg--num" role="radiogroup" aria-label={`${rotulo} (mínimo)`} data-seg-limpavel>
+                  {[1, 2, 3, 4].map((q) => <label><input type="radio" name={nome as string} value={q} checked={atual === q} /><span>{q === 4 ? '4+' : q}</span></label>)}
+                </div>
+              </div>
+            ))}
+
+            <details class="filtros-mais" open={numAtivos > 0}>
+              <summary>Banheiros, vagas e suítes{numAtivos > 0 ? ` (${numAtivos})` : ''}</summary>
+            {[['banheiros', 'Banheiros', f.banheiros], ['vagas', 'Vagas', f.vagas], ['suites', 'Suítes', f.suites]].map(([nome, rotulo, atual]) => (
+              <div class="grupo">
+                <span class="grupo-tit">{rotulo}</span>
+                <div class="seg seg--num" role="radiogroup" aria-label={`${rotulo} (mínimo)`} data-seg-limpavel>
+                  {[1, 2, 3, 4].map((q) => <label><input type="radio" name={nome as string} value={q} checked={atual === q} /><span>{q === 4 ? '4+' : q}</span></label>)}
+                </div>
+              </div>
+            ))}
+            </details>
+
+            <div class="grupo">
+              <span class="grupo-tit">Valor</span>
+              <div class="par-minmax">
+                <input type="text" name="min" inputmode="numeric" placeholder="Mín." value={f.min || ''} autocomplete="off" data-moeda aria-label="Valor mínimo" />
+                <input type="text" name="max" inputmode="numeric" placeholder="Máx." value={f.max || ''} autocomplete="off" data-moeda aria-label="Valor máximo" />
+              </div>
+            </div>
+
+            <div class="grupo">
+              <span class="grupo-tit">Área</span>
+              <div class="par-minmax">
+                <input type="text" name="amin" inputmode="numeric" placeholder="Mín." value={f.amin || ''} autocomplete="off" aria-label="Área mínima (m²)" />
+                <input type="text" name="amax" inputmode="numeric" placeholder="Máx." value={f.amax || ''} autocomplete="off" aria-label="Área máxima (m²)" />
+              </div>
+            </div>
+
+            {(imoveis.some((x) => (x.distanciaMar ?? 0) >= 10) || f.praia > 0) && (
+              <div class="grupo">
+                <span class="grupo-tit">Distância da praia</span>
+                <div class="seg seg--praia" role="radiogroup" aria-label="Distância máxima da praia" data-seg-limpavel>
+                  {DISTANCIAS_PRAIA.map((d) => <label><input type="radio" name="praia" value={d} checked={f.praia === d} /><span>{d >= 1000 ? `${d / 1000} km` : `${d} m`}</span></label>)}
+                </div>
+                <p class="praia-nota">Só imóveis com a distância cadastrada.</p>
+              </div>
+            )}
+
+            <div class="grupo">
+              <label class="grupo-tit" for="filtro-codigo">Código ou o que você procura</label>
+              <div class="campo-lupa">
+                <input id="filtro-codigo" type="search" name="q" value={f.q} maxlength="80" autocomplete="off" placeholder="Ex.: 1068 ou 2 quartos frente mar" />
+                <Icone nome="busca" tamanho={18} traco={1.6} />
+              </div>
+            </div>
+
+            {GRUPOS_CARAC.map((g) => {
+              const itens = CARACTERISTICAS.filter((c) => (g.ids as readonly string[]).includes(GRUPO_DA_CARAC.get(c.chave) ?? 'imovel')).filter((c) => imoveis.some(c.teste) || listaDe(f.caract).includes(c.chave));
+              if (itens.length === 0) return null;
+              return (
+                <div class="grupo">
+                  <span class="grupo-tit">{g.nome}</span>
+                  <ul class="chk-lista chk-lista--fixa">
+                    {itens.map((c) => (
+                      <li>
+                        <label class="chk">
+                          <input type="checkbox" name="caract" value={c.chave} checked={listaDe(f.caract).includes(c.chave)} />
+                          <span class="chk-nome">{c.rotulo}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+
+            <div class="painel-pe">
+              <button type="submit" class="btn btn-ouro painel-ver" data-ver><span data-ver-txt><span class="so-desk">Buscar</span><span class="so-mob">Ver resultados</span></span></button>
+            </div>
+          </form>
+        </section>
+
+        <section class="resultados" aria-labelledby="resultado-titulo">
+          <div class="pagina-topo pagina-topo--lista">
+            <nav aria-label="Você está em">
+              <ol class="trilha">
+                <li><a href="/">Início</a></li>
+                <li aria-hidden="true">/</li>
+                {bairroFixo && nomeBairro && colecao ? (
+                  <>
+                    <li><a href="/imoveis">Imóveis</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li><a href={`/bairro/${bairroFixo}`}>{nomeBairro}</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page">{colecao.h1}</li>
+                  </>
+                ) : bairroFixo && nomeBairro ? (
+                  <>
+                    <li><a href="/imoveis">Imóveis</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page">{nomeBairro}</li>
+                  </>
+                ) : colecao ? (
+                  <>
+                    <li><a href="/imoveis">Imóveis</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page">{colecao.h1}</li>
+                  </>
+                ) : (
+                  <li aria-current="page">Imóveis {f.negocio === 'alugar' ? 'para alugar' : 'à venda'}</li>
+                )}
+              </ol>
+            </nav>
+            <h1 data-h1-lista data-search={filtrosExtras ? [f.q, f.tipo, f.bairro, f.quartos ? `${f.quartos}q` : '', f.mar, f.negocio, f.min ? `min${f.min}` : '', f.max ? `max${f.max}` : ''].filter(Boolean).join(' ') : undefined}>{h1Visivel}</h1>
+            <slot name="intro" />
+          </div>
+          <h2 id="resultado-titulo" class="sr-only">Resultado da busca</h2>
+          <label class="ordenar ordenar--canto">
+            <span class="sr-only">Ordenar por</span>
+            <select name="ordem" form="form-filtros" data-ordenar aria-label="Ordenar por">
+              {ORDENS.map(([v, r]) => <option value={v} selected={f.ordem === v}>{r}</option>)}
+            </select>
+          </label>
+
+          {entendi.length > 0 && (
+            <div class="entendi" role="status">
+              <span class="entendi-rot">Entendi:</span>
+              <ul class="entendi-lista">
+                {entendi.map((e) => (
+                  <li><a class="entendi-item" href={e.href} aria-label={`Tirar “${e.rotulo}” da busca`}>{e.rotulo}<span class="entendi-x" aria-hidden="true">×</span></a></li>
+                ))}
+              </ul>
+              <a class="entendi-limpar" href={caminhoBase}>Limpar</a>
+            </div>
+          )}
+          {!frase && semFixos.q && !ehCodigo(semFixos.q) && (
+            <p class="entendi entendi--nao" role="status">
+              <span class="entendi-rot">Não entendi “{semFixos.q}”.</span> Tente: 2 quartos, frente mar, o nome do bairro ou um valor (ex.: até 500 mil).
+            </p>
+          )}
+
+          {resultado.total === 0 ? (
+            usarSlotVazio ? (
+              <div class="vazio"><slot name="vazio" /></div>
+            ) : (
+              <div class="vazio aviso-busca" id="contato">
+                <p class="vazio-tit">Ainda não temos esse imóvel.</p>
+                {buscaLegivel.length > 0 && <p class="aviso-busca-filtros">Você procurou: <strong>{buscaLegivel.join(' · ')}</strong></p>}
+                {sugestoes.length > 0 && (
+                  <>
+                    <p class="aviso-busca-sub">Tirando um filtro, aparecem:</p>
+                    <ul class="vazio-sug">
+                      {sugestoes.slice(0, 4).map((s) => (
+                        <li><a class="chip" href={s.href}>Sem “{s.rotulo.replace(/^“|”$/g, '')}” <span>({s.ganho})</span></a></li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <p class="aviso-busca-tit">Me avise quando entrar um imóvel assim</p>
+                <p class="aviso-busca-sub">Deixe seu WhatsApp: o corretor Samuel Laupp avisa assim que entrar um no perfil.</p>
+                <div class="aviso-busca-form">
+                  <FormLead contexto="aviso-busca" mensagem={mensagemAviso} botao="Me avise" curto>
+                    <input slot="extras" type="hidden" name="busca" value={buscaLegivel.join(' · ')} />
+                  </FormLead>
+                </div>
+                <div class="aviso-busca-acoes">
+                  <a class="btn btn-whats" href={zapAviso} rel="noopener noreferrer" target="_blank"><Icone nome="zap" tamanho={20} traco={1.6} /> Avisar pelo WhatsApp</a>
+                  <a class="btn btn-borda" href={caminhoBase}>Ver todos os imóveis</a>
+                </div>
+              </div>
+            )
+          ) : (
+            <div class:list={['grade', 'grade--lista-imoveis', { 'grade--horizontal': visao === 'lista' }]} data-resultados>
+              {resultado.itens.map((c, n) => (
+                <CardImovel imovel={c} prioridade={n === 0} variante={visao === 'lista' ? 'horizontal' : 'padrao'} semBairro={!!bairroFixo} />
+              ))}
+            </div>
+          )}
+          <p class="sr-only" role="status" aria-live="polite" data-live></p>
+
+          {resultado.totalPaginas > 1 && (
+            <nav aria-label="Páginas" class="paginas">
+              {proxima && (
+                <p class="mais-wrap">
+                  <a class="btn btn-borda" href={proxima} rel="next" data-carregar-mais>Carregar mais 20 imóveis</a>
+                </p>
+              )}
+              <ul class="paginacao">
+                {resultado.pagina > 1 && (
+                  <li>
+                    <a href={linkPagina(resultado.pagina - 1)} rel="prev" aria-label="Página anterior">‹</a>
+                  </li>
+                )}
+                {Array.from({ length: resultado.totalPaginas }, (_, k) => k + 1)
+                  .filter((p) => Math.abs(p - resultado.pagina) <= 1 || (resultado.pagina === 1 && p === 3) || (resultado.pagina === resultado.totalPaginas && p === resultado.totalPaginas - 2))
+                  .map((p) => (
+                    <li>
+                      {p === resultado.pagina ? (
+                        <span aria-current="page">{p}</span>
+                      ) : (
+                        <a href={linkPagina(p)} aria-label={`Página ${p}`}>{p}</a>
+                      )}
+                    </li>
+                  ))}
+                {resultado.pagina < resultado.totalPaginas && (
+                  <li>
+                    <a href={linkPagina(resultado.pagina + 1)} rel="next" aria-label="Próxima página">›</a>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          )}
+        </section>
+
+        <!-- Barra inferior fixa no celular: Filtros (n) · Ordenar · Mapa (acima do aviso de cookies) -->
+        <div class="barra-lista" data-barra-lista>
+          <button type="button" data-abrir-painel aria-controls="painel-filtros"><Icone nome="filtros" tamanho={20} traco={1.7} /> <span>Filtros{nFiltros > 0 ? ` (${nFiltros})` : ''}</span></button>
+          <button type="button" data-abrir-ordenar aria-haspopup="dialog"><Icone nome="lista" tamanho={20} traco={1.7} /> <span>Ordenar</span></button>
+          <button type="button" data-barra-mapa aria-pressed={visao === 'mapa' ? 'true' : 'false'}><Icone nome="mapa" tamanho={20} traco={1.7} /> <span>Mapa</span></button>
+        </div>
+
+        <dialog class="folha" data-folha-ordenar aria-label="Ordenar imóveis">
+          <form method="dialog" class="folha-in">
+            <p class="folha-tit">Ordenar por</p>
+            {ORDENS.map(([v, r]) => (
+              <button type="submit" value={v} class="folha-op" aria-pressed={f.ordem === v ? 'true' : 'false'}>{r}{f.ordem === v ? ' ✓' : ''}</button>
+            ))}
+          </form>
+        </dialog>
+      </div>
+    )
+  }
+  <slot name="depois" />
+  {portal && <BuscasPopulares portal={portal} />}
+  {portal && <script>import '../scripts/lista.ts'; import '../scripts/lista_ver_mais.ts';</script>}
+</Base>

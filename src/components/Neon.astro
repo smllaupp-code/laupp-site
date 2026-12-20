@@ -1,0 +1,29 @@
+---
+// Assinatura neon "SL imóveis" (decorativa, aria-hidden). Só SVG + CSS; a animação é ligada por scripts/neon.ts depois da
+// 1ª pintura. Cor e modo vêm de lib/curadoria.ts (NEON) e podem ser vistos na prévia com ?neon=gelo|azul&neon_modo=uma.
+import { NEON } from '../lib/curadoria';
+---
+{
+  NEON.modo !== 'desligada' && (
+    <div class="neon" data-neon data-cor={NEON.cor} data-modo={NEON.modo} aria-hidden="true">
+      <svg viewBox="0 0 640 360" role="presentation" focusable="false">
+        <defs>
+          <filter id="brilho-neon" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="b1" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b2" />
+            <feGaussianBlur in="SourceGraphic" stdDeviation="13" result="b3" />
+            <feFlood style="flood-color:var(--neon-brilho)" result="cor" />
+            <feComposite in="cor" in2="b3" operator="in" result="halo" />
+            <feComposite in="cor" in2="b2" operator="in" result="halo2" />
+            <feMerge><feMergeNode in="halo" /><feMergeNode in="halo2" /><feMergeNode in="b1" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g style="filter:url(#brilho-neon)">
+          <text class="tubo grande" x="130" y="215" style="filter:none">SL</text>
+          <text class="tubo pequeno" x="250" y="300" style="filter:none">imóveis</text>
+          <path class="tubo risco" d="M240 325 C 330 345, 470 340, 590 300" style="filter:none" />
+        </g>
+      </svg>
+    </div>
+  )
+}

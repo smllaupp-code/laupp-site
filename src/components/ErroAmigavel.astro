@@ -1,0 +1,20 @@
+---
+// Página de erro amigável quando a API falhou e não há cópia boa (a página que usa este bloco chama marcarDegradado: 503).
+// Onda 1 (A2, 27/11/2026): um único H1 na página. Por padrão o título aqui é H2 (home, listas, comparar, favoritos e
+// seleção já têm H1 próprio); só a ficha do imóvel, que fica sem H1 no erro, passa `h1`.
+import { MARCA } from '../lib/config';
+interface Props {
+  h1?: boolean;
+}
+const { h1 = false } = Astro.props;
+const Titulo = h1 ? 'h1' : 'h2';
+const zap = `https://wa.me/${MARCA.whatsappPadrao}?text=${encodeURIComponent('Olá, Samuel! O site estava fora do ar e quero ajuda para encontrar um imóvel.')}`;
+---
+<section class="conteiner erro-pag">
+  <Titulo>Estamos atualizando os imóveis</Titulo>
+  <p>Não conseguimos carregar a lista agora. Tente de novo em alguns minutos ou fale direto com o {MARCA.corretor} pelo WhatsApp.</p>
+  <div class="erro-acoes">
+    <a class="btn btn-ouro" href={zap} rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a>
+    <a class="btn btn-borda" href="/">Tentar de novo</a>
+  </div>
+</section>

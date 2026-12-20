@@ -1,0 +1,178 @@
+{
+ "lista_390": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": false,
+  "ld": [
+   [
+    "@context",
+    "@type",
+    "itemListElement"
+   ],
+   [
+    "@context",
+    "@type",
+    "name",
+    "numberOfItems",
+    "itemListElement"
+   ]
+  ],
+  "unidades": 0,
+  "tipologias": 0,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ },
+ "mapa_390": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 3,
+  "barra": false,
+  "ld": [
+   [
+    "@context",
+    "@type",
+    "itemListElement"
+   ],
+   [
+    "@context",
+    "@type",
+    "name",
+    "numberOfItems",
+    "itemListElement"
+   ]
+  ],
+  "unidades": 0,
+  "tipologias": 0,
+  "aviso": true,
+  "ri": false,
+  "errosConsole": []
+ },
+ "ficha_390": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": "flex",
+  "ld": [
+   [
+    "@context",
+    "@graph"
+   ]
+  ],
+  "unidades": 1,
+  "tipologias": 4,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ },
+ "ficha_mar_390": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": "flex",
+  "ld": [
+   [
+    "@context",
+    "@graph"
+   ]
+  ],
+  "unidades": 1,
+  "tipologias": 7,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ },
+ "lista_1440": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": false,
+  "ld": [
+   [
+    "@context",
+    "@type",
+    "itemListElement"
+   ],
+   [
+    "@context",
+    "@type",
+    "name",
+    "numberOfItems",
+    "itemListElement"
+   ]
+  ],
+  "unidades": 0,
+  "tipologias": 0,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ },
+ "mapa_1440": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 5,
+  "clusters": 2,
+  "barra": false,
+  "ld": [
+   [
+    "@context",
+    "@type",
+    "itemListElement"
+   ],
+   [
+    "@context",
+    "@type",
+    "name",
+    "numberOfItems",
+    "itemListElement"
+   ]
+  ],
+  "unidades": 0,
+  "tipologias": 0,
+  "aviso": true,
+  "ri": false,
+  "errosConsole": []
+ },
+ "ficha_1440": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": "none",
+  "ld": [
+   [
+    "@context",
+    "@graph"
+   ]
+  ],
+  "unidades": 1,
+  "tipologias": 4,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ },
+ "ficha_mar_1440": {
+  "overflowX": false,
+  "h1": 1,
+  "pins": 0,
+  "clusters": 0,
+  "barra": "none",
+  "ld": [
+   [
+    "@context",
+    "@graph"
+   ]
+  ],
+  "unidades": 1,
+  "tipologias": 7,
+  "aviso": true,
+  "ri": true,
+  "errosConsole": []
+ }
+}

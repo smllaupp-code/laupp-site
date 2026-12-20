@@ -1,0 +1,173 @@
+/* Laupp v6 FICHA + LISTAGEM (sessão Laupp_Core · v1 · 19/12/2026). Importado DEPOIS de laupp_v6.css (Base.astro).
+   Só mexe em: /imovel/[slug] (.imovel-wrap, .galeria, .lateral, .fatos, .nao-achou, .parecidos) e /imoveis (.lista-wrap).
+   Paleta: fundo branco, cartões #fff, azul-petróleo (--v6-tinta) + dourado (--v6-ouro). Sem bege.
+   Reverter: tirar o import em layouts/Base.astro. */
+
+/* ---------- FICHA: galeria no miolo (padrão Casa Paris) ---------- */
+.galeria.conteiner { max-width: 1180px; margin-inline: auto; padding-inline: 24px; padding-top: 20px; }
+.galeria-grade { border-radius: var(--v6-raio); overflow: hidden; gap: 6px; grid-template-rows: 230px 230px; box-shadow: none; }
+.galeria-grade.poucas { grid-template-rows: 460px; }
+.galeria-grade .g-item { background: #fff; }
+.galeria-acoes .btn-claro, .galeria-topo-acoes .btn-claro { background: #fff; color: var(--v6-tinta); border: 1px solid var(--v6-linha); border-radius: 999px; box-shadow: var(--v6-sombra); }
+.galeria-topo-acoes { margin-top: 10px; display: flex; justify-content: flex-end; gap: 8px; }
+
+.imovel-wrap { max-width: 1180px; margin-inline: auto; padding-inline: 24px; gap: 32px; background: #fff; }
+.imovel-cabeca h1, .imovel-cabeca .imovel-titulo { font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); font-weight: 600; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.15; color: var(--v6-tinta); letter-spacing: -0.01em; }
+.ficha-praia { color: var(--v6-ouro); font-weight: 600; }
+
+/* números do imóvel em cartões brancos */
+.fatos { gap: 12px; margin-block: 20px; }
+.fatos li { background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: none; min-height: 88px; }
+.fatos .fato-v { font-size: 1.35rem; font-weight: 700; color: var(--v6-tinta); }
+.fatos .fato-r { font-size: 0.78rem; color: #5c6f72; text-transform: none; }
+.fatos svg { color: var(--v6-ouro); }
+
+.descricao, .carac-grupo { color: var(--v6-tinta); }
+.imovel-principal h2 { font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); color: var(--v6-tinta); font-weight: 600; }
+
+/* cartão de preço/contato: azul-petróleo com texto branco (como o cartão escuro do Casa Paris) */
+.lateral { background: var(--v6-tinta); color: #fff; border: 0; border-radius: var(--v6-raio); box-shadow: var(--v6-sombra-alta); }
+.lateral .rot-valor, .lateral .custos, .lateral .custos dt, .lateral .custos dd, .lateral .corretor-creci, .lateral .compartilhar-cp, .lateral .lateral-ligamos-t { color: rgba(255, 255, 255, 0.78); }
+.lateral [class*='preco'], .lateral .valor { color: #fff; }
+.lateral .corretor-nome, .lateral .corretor-tel { color: #fff; }
+.lateral .lateral-selos li { background: rgba(255, 255, 255, 0.1); color: #fff; border: 0; }
+.lateral .btn-borda { color: #fff; border-color: rgba(255, 255, 255, 0.55); background: transparent; }
+.lateral a:not(.btn) { color: var(--v6-ouro-claro); }
+.lateral .btn-whats { color: #fff; }
+.lateral input, .lateral textarea { background: #fff; color: var(--v6-tinta); border: 1px solid var(--v6-linha); border-radius: 10px; }
+.lateral label { color: rgba(255, 255, 255, 0.85); }
+
+/* "Não achou o que procurava?": faixa petróleo (saiu o dourado cheio) */
+.nao-achou { background: var(--v6-tinta); color: #fff; padding-block: var(--v6-secao); }
+.nao-achou h2, .nao-achou-titulo { color: #fff; font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); }
+.nao-achou p, .nao-achou label { color: rgba(255, 255, 255, 0.85); }
+.nao-achou .btn:not(.btn-borda) { background: var(--v6-ouro); color: #fff; border-color: var(--v6-ouro); }
+
+.parecidos { background: #fff; }
+.parecidos .secao-titulo { font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); color: var(--v6-tinta); }
+
+/* ---------- LISTAGEM /imoveis ---------- */
+.pagina-topo h1 { font-family: var(--fonte-titulo, 'Cormorant Garamond', serif); font-weight: 600; color: var(--v6-tinta); font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.15; }
+.lista-wrap { background: #fff; }
+.lista-wrap .painel { background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: none; }
+.lista-wrap .painel .grupo-tit { color: var(--v6-tinta); }
+.lista-wrap .pilula { border-color: var(--v6-linha); border-radius: 999px; background: #fff; }
+.lista-wrap .pilula:has(input:checked) { background: var(--v6-tinta); color: #fff; border-color: var(--v6-tinta); }
+.lista-wrap .card { background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: var(--v6-sombra); overflow: hidden; }
+.lista-wrap .card-corpo { background: #fff; }
+.lista-wrap .card-foto { border-radius: 0; }
+.lista-wrap .card-praia { color: var(--v6-ouro); font-weight: 600; }
+.lista-wrap .selo { background: #fff; color: var(--v6-tinta); border: 1px solid var(--v6-linha); border-radius: 6px; }
+
+/* ---------- CELULAR ---------- */
+@media (max-width: 720px) {
+  .galeria.conteiner { padding-inline: 0; padding-top: 0; }
+  .galeria-trilho .g-item { border-radius: 0; }
+  .imovel-wrap { padding-inline: 16px; gap: 20px; }
+  .fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .imovel-cabeca h1, .imovel-cabeca .imovel-titulo { font-size: 1.55rem; }
+}
+
+/* v1.1: garantir texto claro em fundo petróleo (títulos e rótulos sumiam) */
+.lateral, .lateral :where(label, legend, span, p, h2, h3, dt, dd, small, strong):not(.btn *):not(.iniciais) { color: #fff; }
+.lateral .corretor-creci, .lateral .custos dt, .lateral .rot-valor { color: rgba(255, 255, 255, 0.72); }
+.lateral .lateral-selos li, .lateral .lateral-selos li * { color: #fff; }
+.nao-achou, .nao-achou :where(h2, h3, p, label, span, legend, small, strong):not(.btn *) { color: #fff; }
+.nao-achou :where(input, textarea, select) { color: var(--v6-tinta); background: #fff; }
+.nao-achou :where(input, textarea)::placeholder { color: #6b7c7f; }
+.lateral :where(input, textarea)::placeholder { color: #6b7c7f; }
+section.nao-achou .nao-achou-in > div > h2, section.nao-achou .nao-achou-in > div > p { color: #fff !important; opacity: 1; }
+
+/* abas de seção (padrão Casa Paris): linha fina, ativa em dourado, rolagem lateral no celular */
+.ficha-abas { display: flex; gap: 4px; margin: 18px 0 0; border-bottom: 1px solid var(--v6-linha); overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--topo-alt, 64px); background: #fff; z-index: 5; }
+.ficha-abas::-webkit-scrollbar { display: none; }
+.ficha-abas a { flex: 0 0 auto; padding: 12px 16px; font-weight: 600; font-size: 0.92rem; color: #5c6f72; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ficha-abas a:hover, .ficha-abas a:focus-visible { color: var(--v6-tinta); border-bottom-color: var(--v6-ouro); }
+html { scroll-padding-top: 130px; }
+
+/* v1.3 celular: 3 pontos que mais derrubavam a nota (foto gigante empurrando o título, faixa de preço pesada, título sem destaque) */
+@media (max-width: 720px) {
+  .galeria-trilho .g-item, .galeria-trilho .g-item img { height: 250px; max-height: 250px; }
+  .galeria-trilho .g-item img { object-fit: cover; width: 100%; }
+  .galeria.conteiner { padding-inline: 12px; padding-top: 12px; }
+  .galeria-trilho { border-radius: var(--v6-raio); overflow-x: auto; }
+  .galeria-trilho .g-item { border-radius: var(--v6-raio); }
+  .preco-topo-cel { padding: 14px 16px 12px; margin: 12px 12px 0; border-radius: var(--v6-raio); }
+  .preco-topo-valor { font-size: 1.75rem; line-height: 1.1; }
+  .imovel-cabeca h1 { font-size: 1.7rem; font-weight: 700; line-height: 1.18; margin-top: 8px; }
+  .trilha { font-size: 0.8rem; }
+  .ficha-abas a { padding: 10px 14px; }
+}
+@media (max-width: 720px) {
+  .galeria-cel, .galeria-trilho { height: 250px; max-height: 250px; aspect-ratio: auto; }
+  .galeria-trilho .g-item { flex: 0 0 100%; }
+  #imovel-titulo { font-weight: 700; font-size: 1.7rem; }
+}
+
+/* v1.4: chip de código, "+N fotos" no mosaico, título mais forte */
+.ficha-chip-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 0.9rem; color: #5c6f72; }
+.ficha-chip-cod { border: 1px solid var(--v6-ouro); color: var(--v6-ouro); border-radius: 999px; padding: 4px 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.78rem; }
+.galeria-grade .g-item { position: relative; }
+.g-mais-n { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 40, 44, 0.55); color: #fff; font-weight: 700; font-size: 1.15rem; }
+#imovel-titulo { font-weight: 700; letter-spacing: -0.015em; }
+
+/* v1.5 listagem: chips dos filtros ativos (cada × remove só aquele filtro) */
+.chips-ativos { list-style: none; margin: 14px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip-ativo { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--v6-ouro); color: var(--v6-tinta); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; }
+.chip-ativo:hover { background: var(--v6-ouro); color: #fff; }
+.chips-limpar { font-size: 0.85rem; color: var(--v6-tinta); text-decoration: underline; padding: 6px 4px; }
+
+/* v1.6 FAQ da ficha */
+.ficha-faq { margin-top: 36px; }
+.ficha-faq h2 { margin-bottom: 12px; }
+.ficha-faq-lista details { border-bottom: 1px solid var(--v6-linha); }
+.ficha-faq-lista summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; font-weight: 600; color: var(--v6-tinta); position: relative; }
+.ficha-faq-lista summary::-webkit-details-marker { display: none; }
+.ficha-faq-lista summary::after { content: '+'; position: absolute; right: 4px; top: 12px; font-size: 1.4rem; color: var(--v6-ouro); }
+.ficha-faq-lista details[open] summary::after { content: '–'; }
+.ficha-faq-lista details p { margin: 0 0 16px; color: #3d5256; line-height: 1.6; }
+
+/* v1.7 home/cartões (ordem imob8 19/12): título do herói no celular maior e legível; um só campo de código; R$/m² no cartão */
+.card-m2 { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--v6-ouro); }
+.card-linha { display: flex; align-items: center; gap: 8px; }
+html body .v7-codigo { display: none !important; }
+@media (max-width: 720px) {
+  html body.redesign-home .hero3[data-hero-titulo] .hero3-titulo, html body.redesign-home .hero3 .hero3-titulo, html body .hero3[data-hero-titulo] .hero3-titulo.imp-titulo { font-size: clamp(2.5rem, 12vw, 3.1rem) !important; line-height: 1.05; font-weight: 700; color: #fff !important; text-shadow: 0 2px 18px rgba(6, 18, 22, 0.85), 0 1px 3px rgba(6, 18, 22, 0.9) !important; }
+  html body .hero3::after { background: linear-gradient(180deg, rgba(8, 20, 24, 0.72) 0%, rgba(8, 20, 24, 0.45) 40%, rgba(8, 20, 24, 0.12) 75%, transparent 100%) !important; }
+}
+
+/* v1.8: vence site.css:568 (nowrap + 6,4vw): título do herói no celular maior (relação título/corpo ≥ 2,1) */
+@media (max-width: 720px) {
+  html body.redesign-home section.hero3.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo.imp-titulo, html body.redesign-home .hero3 .hero3-bloco .hero3-titulo--digita.hero3-titulo.imp-titulo.imp-titulo { font-size: clamp(2.5rem, 12.2vw, 3.1rem) !important; line-height: 1.04 !important; white-space: normal !important; text-wrap: balance; font-weight: 600 !important; }
+}
+
+/* v1.9: WhatsApp flutuante sempre visível, inclusive com a busca na tela (auditoria: "sem botão flutuante"). Só sai quando recuado (--recuado). */
+html body.busca-na-tela .zap-flut:not(.zap-flut--recuado) { opacity: 1; pointer-events: auto; transform: none; }
+.zap-flut-btn { background: #1d8a45; color: #fff; box-shadow: 0 6px 18px rgba(20, 40, 44, 0.28); }
+
+/* v1.10 (auditoria Explorador): alvos de toque ≥44px no celular e faixa de cookies menor */
+@media (max-width: 720px) {
+  html body a.btn, html body button.btn, html body .chip-ativo, html body .chips-limpar, html body .ficha-abas a, html body .pilula, html body .seg label, html body .rodape a, html body .menu a { min-height: 44px; display: inline-flex; align-items: center; }
+  html body .combo-painel { max-height: min(60vh, 420px); overflow-y: auto; }
+}
+
+/* v1.11 bloco do bairro na ficha e página /bairros */
+.ficha-bairro { margin-top: 36px; }
+.ficha-bairro-kicker { color: var(--v6-ouro); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 4px; }
+.ficha-bairro p { color: #3d5256; line-height: 1.6; }
+.bairros-grade { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.bairro-cartao { background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: var(--v6-sombra); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.bairro-cartao h2 { margin: 0; font-size: 1.35rem; }
+.bairro-cartao h2 a { color: var(--v6-tinta); text-decoration: none; }
+.bairro-qtd { color: var(--v6-ouro); font-weight: 600; margin: 0; }
+.bairro-cartao .btn { margin-top: auto; align-self: flex-start; }
+
+/* v1.12 página /simulador-de-financiamento: campos em 2 colunas, sem o cabeçalho recolhível (já está aberto) */
+.sim-pagina .simulador { max-width: 820px; background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: var(--v6-sombra); padding: 8px 24px 20px; }
+.sim-pagina .sim-resumo { display: none; }
+.sim-pagina .sim-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin: 14px 0; }
+.sim-pagina .sim-moeda { display: flex; align-items: center; gap: 8px; }
+.sim-pagina .sim-moeda input { flex: 1 1 auto; min-width: 0; }
+.sim-pagina .sim-estimativa { max-width: 820px; padding: 12px 16px; border-left: 3px solid var(--v6-ouro); background: #fff; }
+.sim-pagina .sim-explica { max-width: 820px; margin-top: 28px; }
+@media (max-width: 720px) { .sim-pagina .sim-campos { grid-template-columns: 1fr; } .sim-pagina .simulador { padding: 4px 14px 16px; } }

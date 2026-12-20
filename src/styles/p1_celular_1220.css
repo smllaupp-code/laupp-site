@@ -1,0 +1,29 @@
+/* P1 da auditoria Muse (20/12/2026, sessão Laupp_Core): no celular (390x844) o primeiro imóvel aparece SEM rolar.
+   Busca mais curta: título menor, campos mais baixos, faixa "# Código" sai da primeira tela (a busca por código segue em /imoveis),
+   respiro menor antes de "Imóveis em destaque". Só vale em telas até 720 px; desktop não muda. */
+@media (max-width: 720px) {
+  html body .hero3 { padding-top: 8px !important; padding-bottom: 14px !important; min-height: 0 !important; }
+  html body.redesign-home section.hero3.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo.imp-titulo.imp-titulo { font-size: clamp(1.6rem, 6.6vw, 1.95rem) !important; line-height: 1.12 !important; margin: 0 0 10px !important; }
+  html body .hero3-in { padding-top: 74px !important; padding-bottom: 12px !important; }
+  html body .hero3 .b4-codigo { display: none !important; }
+  html body .hero3 .b4-campo { min-height: 0 !important; }
+  html body .hero3 .b4-rot { font-size: 0.6875rem !important; letter-spacing: 0.04em !important; margin: 0 0 2px !important; }
+  html body .hero3 .b4-sel-wrap select, html body .hero3 .b4-campo select { min-height: 44px !important; height: 44px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  html body .hero3 .b4-ver { min-height: 46px !important; height: 46px !important; margin-top: 10px !important; }
+  html body .hero3 form[role="search"]:not(.b4-codigo) { padding-bottom: 12px !important; }
+  html body .hero3 + section, html body .hero3 ~ .secao:first-of-type { padding-top: 20px !important; }
+}
+
+/* Telefone no topo (P1 Muse): botão redondo de ligar ao lado do WhatsApp, 44 px de alvo, em todas as larguras. */
+html body .topo .topo-acoes .topo-tel { border: 1.5px solid rgba(250, 245, 242, 0.55); border-radius: 999px; width: 44px; height: 44px; flex: none; }
+html body .topo .topo-acoes .topo-tel:hover { background: rgba(250, 245, 242, 0.14); }
+@media (max-width: 380px) { html body .topo .topo-acoes .topo-tel { width: 40px; height: 40px; } }
+
+/* Números do bairro (P1 Muse): no celular os 3 números não cabem lado a lado (a faixa de preço passava por cima do preço médio por m²).
+   Passam a empilhar em 1 coluna, número à esquerda e legenda ao lado; sem sobreposição em 320 px. */
+@media (max-width: 720px) {
+  html body ul.bairro-fatos { display: grid !important; grid-template-columns: 1fr !important; gap: 8px !important; padding: 0 !important; margin: 12px 0 !important; list-style: none !important; }
+  html body ul.bairro-fatos > li { display: flex !important; flex-direction: row !important; align-items: baseline !important; gap: 10px 12px !important; flex-wrap: wrap !important; min-width: 0 !important; width: auto !important; padding: 8px 0 8px 12px !important; }
+  html body ul.bairro-fatos > li > strong { font-size: 1.25rem !important; line-height: 1.2 !important; white-space: nowrap !important; flex: none !important; }
+  html body ul.bairro-fatos > li > span { font-size: 0.875rem !important; line-height: 1.3 !important; flex: 1 1 140px !important; min-width: 0 !important; }
+}

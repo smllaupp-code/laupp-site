@@ -1,0 +1,195 @@
+---
+// /bairro/{slug} — página PILAR do bairro (indexável, URL limpa). Existe SEMPRE para os bairros da lista fixa
+// (lib/bairros.ts), mesmo sem imóvel: texto do bairro + FAQ + "avise-me" + imóveis de bairros vizinhos.
+// Bairro que não está na lista fixa e não tem imóvel na API → 404.
+import PaginaLista from '../../../components/PaginaLista.astro';
+import CardImovel from '../../../components/CardImovel.astro';
+import FormLead from '../../../components/FormLead.astro';
+import MapaBairro from '../../../components/MapaBairro.astro';
+import ArredoresBairro from '../../../components/ArredoresBairro.astro';
+import { getCollection } from 'astro:content';
+import type { ImovelCard, Portal } from '../../../lib/modelo';
+import { obterPortal, bairros as listarBairros, recentes } from '../../../lib/dados';
+import { bairroFixo, bairroIndexavel, slugBairro, BAIRROS_FIXOS } from '../../../lib/bairros';
+import { prediosDoBairro } from '../../../lib/predios';
+import { colecoesUnicasDoBairro } from '../../../lib/colecoes';
+import { bairrosCitados } from '../../../lib/blog';
+import { arredoresDoBairro, respostaComercio, respostaDistanciaPraia } from '../../../lib/arredores';
+import { noBairro, plural, reais, slugificar } from '../../../lib/formatar';
+import { aplicarFiltros, lerFiltros } from '../../../lib/filtros';
+import { schemaBairro, schemaFaq } from '../../../lib/seo';
+import { marcarDegradado } from '../../../lib/degradado';
+
+const pedido = slugificar(Astro.params.slug ?? '');
+const fixo = bairroFixo(pedido);
+const slug = fixo?.slug ?? slugBairro(pedido);
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+const daApi = portal ? listarBairros(portal).find((b) => b.slug === slug) : undefined;
+if (!fixo && portal && !daApi) return Astro.rewrite('/404');
+if (slug !== Astro.params.slug) return Astro.redirect(`/bairro/${slug}`, 301);
+
+const nome = fixo?.nome ?? daApi?.nome ?? slug;
+const no = noBairro(nome);
+const doBairro: ImovelCard[] = portal && daApi ? portal.imoveis.filter((i) => daApi.ids.includes(i.id)) : [];
+const precos = (portal ? aplicarFiltros(portal.imoveis, { ...lerFiltros(new URLSearchParams()), bairro: slug }) : doBairro).map((i) => (i.venda ? i.preco : null)).filter((p): p is number => typeof p === 'number').sort((a, b) => a - b);
+const comMar = doBairro.filter((i) => i.vistaMar || i.frenteMar).length;
+// Vizinhos: imóveis dos bairros vizinhos na orla; sem vizinho com imóvel → os mais recentes da cidade.
+const idsVizinhos = new Set((fixo?.vizinhos ?? []).flatMap((v) => (portal ? listarBairros(portal).find((b) => b.slug === v)?.ids ?? [] : [])));
+const vizinhos = portal ? portal.imoveis.filter((i) => idsVizinhos.has(i.id)).slice(0, 3) : [];
+const sugestoes = vizinhos.length ? vizinhos : portal ? recentes(portal, 3).filter((i) => !doBairro.includes(i)) : [];
+const nomesVizinhos = (fixo?.vizinhos ?? []).map((v) => BAIRROS_FIXOS.find((b) => b.slug === v)).filter((b) => !!b);
+const nomesVizinhosTexto = nomesVizinhos.length === 2 ? `${nomesVizinhos[0]!.nome} e ${nomesVizinhos[1]!.nome}` : nomesVizinhos.length === 1 ? `o bairro de ${nomesVizinhos[0]!.nome} e a divisa da cidade` : '';
+
+const artigo = no.startsWith('na ') ? 'a ' : no.startsWith('no ') ? 'o ' : '';
+const ORLA = BAIRROS_FIXOS.filter((b) => b.orla);
+const iOrla = ORLA.findIndex((b) => b.slug === slug);
+const posicao = iOrla < 0 ? '' : iOrla < 4 ? 'no lado leste da orla, mais perto de São Vicente' : iOrla < 8 ? 'no meio da orla' : 'no lado oeste da orla, mais perto de Mongaguá';
+const predios = prediosDoBairro(slug);
+// P12: bairro × tipo só com 3+ imóveis (abaixo disso a página existe, mas com noindex e fora do sitemap).
+// SEO local 09/11 (item 3): só as combinações com conjunto PRÓPRIO (as repetidas têm canonical para outra página).
+const combinacoes = portal && doBairro.length ? colecoesUnicasDoBairro(doBairro, slug, 3) : [];
+// SEO local 09/11 (item 1): posts do blog que citam o bairro (o que tem o bairro no título vem primeiro).
+const postsBairro = (await getCollection('blog'))
+  .filter((p) => bairrosCitados(`${p.data.titulo} ${p.body ?? ''}`).some((b) => b.slug === slug))
+  .sort((a, b) => Number(bairrosCitados(b.data.titulo).some((x) => x.slug === slug)) - Number(bairrosCitados(a.data.titulo).some((x) => x.slug === slug)) || b.data.atualizado.getTime() - a.data.atualizado.getTime())
+  .slice(0, 4);
+// Pedido do Samuel (09/11): comércio perto e distância da praia, pré-calculados do OpenStreetMap.
+const arredores = arredoresDoBairro(slug);
+const rDistancia = respostaDistanciaPraia(arredores, no);
+const rComercio = respostaComercio(arredores, no);
+// P10: perguntas tiradas do Search Console ("praia vila tupi", "bairro real praia grande", "boqueirão praia grande").
+const faq = [
+  ...(fixo?.orla
+    ? [
+        {
+          p: `Onde fica ${artigo}${nome}, em Praia Grande?`,
+          r: `${(artigo + nome).charAt(0).toUpperCase()}${(artigo + nome).slice(1)} é um dos 12 bairros de frente para o mar de Praia Grande, ${posicao}${nomesVizinhosTexto ? `, entre ${nomesVizinhosTexto}` : ''}. A praia do bairro faz parte da orla contínua da cidade, com calçadão e ciclovia.`,
+        },
+      ]
+    : []),
+  ...(rDistancia ? [{ p: `Qual a distância até a praia ${no}?`, r: rDistancia }] : []),
+  ...(rComercio ? [{ p: `Que comércio e serviços há perto ${no}?`, r: rComercio }] : []),
+  {
+    p: `Tem apartamento frente mar ou vista mar ${no}?`,
+    r: comMar > 0
+      ? `Sim. Hoje há ${plural(comMar, 'imóvel', 'imóveis')} com vista ou frente para o mar ${no} no site, com fotos reais e preço. Os imóveis frente mar são os mais disputados: peça para ser avisado quando entrar um novo.`
+      : fixo?.orla
+        ? `${nome} é bairro de orla, então há prédios frente e vista mar. No momento não há um assim publicado no site: deixe seu contato e o corretor avisa quando entrar.`
+        : `No momento não há imóvel com vista para o mar ${no} publicado no site. Deixe seu contato e o corretor avisa quando entrar um no perfil que você procura.`,
+  },
+  {
+    p: `Quanto custa um apartamento ${no}, em Praia Grande?`,
+    r: precos.length >= 2
+      ? `Entre os imóveis à venda ${no} no site hoje, os preços vão de ${reais(precos[0])} a ${reais(precos[precos.length - 1])}. O valor muda com o tamanho, o andar, a vista e a distância da praia.`
+      : precos.length === 1
+        ? `Hoje há um imóvel à venda ${no} no site, por ${reais(precos[0])}. O valor muda com o tamanho, o andar, a vista e a distância da praia.`
+        : `O preço muda com o tamanho, o andar, a vista e a distância da praia. Peça a faixa atual pelo WhatsApp: o corretor conhece os prédios do bairro.`,
+  },
+  {
+    p: `Como visitar um imóvel ${no}?`,
+    r: 'Chame no WhatsApp ou envie o formulário com o código do imóvel. O corretor Samuel Laupp marca o dia e o horário e passa o endereço exato no agendamento; o site mostra só o bairro, para proteger proprietários e moradores.',
+  },
+];
+// B3: sem imóvel e com menos de 300 palavras próprias → noindex, follow (continua 200 para o visitante e os 301).
+const noindex = !bairroIndexavel(fixo, doBairro.length);
+// Mesma contagem que a lista da pagina mostra (evita texto dizer 89 e a lista 46).
+const curto = (v: number): string => (v >= 1_000_000 ? `R$ ${(v / 1_000_000).toFixed(2).replace('.', ',').replace(/,?0+$/, '')} mi` : `R$ ${Math.round(v / 1000)} mil`);
+const daLista = portal ? aplicarFiltros(portal.imoveis, { ...lerFiltros(new URLSearchParams()), bairro: slug }) : [];
+const vendasComArea = portal ? daLista.filter((i) => i.venda && !i.sobConsulta && i.preco && i.areaPrivativa) : [];
+const m2Medio = vendasComArea.length >= 2 ? Math.round(vendasComArea.reduce((t, i) => t + (i.preco as number) / (i.areaPrivativa as number), 0) / vendasComArea.length) : undefined;
+---
+<PaginaLista portal={portal} bairroFixo={slug} nomeBairroFixo={nome} noindexForcado={noindex} esquemasExtras={[schemaFaq(faq), schemaBairro({ nome, slug, total: doBairro.length, m2Medio, distanciaOrlaM: arredores?.distancia_orla_m })]}>
+  <div slot="intro" class="bairro-intro">
+    <div class="bairro-intro-texto">
+    {daLista.length > 0 && (
+      <ul class="bairro-fatos" aria-label={`Números ${no}`}>
+        <li><strong>{daLista.length}</strong><span>{daLista.length === 1 ? 'imóvel à venda' : 'imóveis à venda'}</span></li>
+        {precos.length >= 2 && <li><strong class="fato-faixa">{curto(precos[0])} – {curto(precos[precos.length - 1]).replace('R$ ', '')}</strong><span>faixa de preço</span></li>}
+        {m2Medio && <li><strong>{reais(m2Medio)}</strong><span>preço médio por m² ({vendasComArea.length} anúncios com área)</span></li>}
+      </ul>
+    )}
+    {fixo?.texto.slice(0, 1).map((t) => <p>{t}</p>)}
+    {fixo && fixo.texto.length > 1 && (
+      <details class="bairro-mais">
+        <summary>Sobre {artigo}{nome}</summary>
+        {fixo.texto.slice(1).map((t) => <p>{t}</p>)}
+      </details>
+    )}
+    </div>
+    <div class="bairro-mapa-topo"><MapaBairro bairro={nome} /></div>
+  </div>
+  <div slot="vazio">
+    <p>Não há imóvel publicado {no} agora. Deixe seu contato: o corretor avisa quando entrar um no perfil que você procura.</p>
+    <div class="avise-me" id="contato">
+      <FormLead contexto={`bairro:${slug}`} mensagem={`Quero ser avisado quando entrar imóvel ${no}.`} botao="Avise-me" />
+    </div>
+  </div>
+  <div slot="depois">
+    {sugestoes.length > 0 && (
+      <section class="conteiner secao" aria-labelledby="viz-titulo">
+        <h2 class="secao-titulo" id="viz-titulo">{vizinhos.length ? 'Imóveis em bairros vizinhos' : 'Outros imóveis em Praia Grande'}</h2>
+        <hr class="filete" />
+        <div class="grade">
+          {sugestoes.map((s) => (
+            <CardImovel imovel={s} />
+          ))}
+        </div>
+      </section>
+    )}
+    {(predios.length > 0 || combinacoes.length > 0) && (
+      <section class="conteiner secao" aria-labelledby="predios-bairro-titulo">
+        <h2 class="secao-titulo" id="predios-bairro-titulo">{predios.length ? `Prédios ${no}` : `Buscas ${no}`}</h2>
+        <hr class="filete" />
+        {predios.length > 0 && (
+          <ul class="predios-lista predios-lista-centro">
+            {predios.map((p) => <li><a href={`/predio/${p.slug}`}>{p.nome}</a></li>)}
+          </ul>
+        )}
+        {combinacoes.length > 0 && (
+          <ul class="predios-lista predios-lista-centro">
+            {combinacoes.map((c) => <li><a href={`/bairro/${slug}/${c.colecao.slug}`}>{c.colecao.h1.replace(/ em Praia Grande$/, '')} {no}</a> <span>({c.total})</span></li>)}
+          </ul>
+        )}
+      </section>
+    )}
+    {arredores && <ArredoresBairro arredores={arredores} no={no} />}
+    <section class="conteiner secao bairro-mapa-fim" aria-label={`Mapa da região ${no}`}>
+      <MapaBairro bairro={nome} />
+    </section>
+    {postsBairro.length > 0 && (
+      <section class="conteiner secao" aria-labelledby="blog-bairro-titulo">
+        <h2 class="secao-titulo" id="blog-bairro-titulo">Guias do blog sobre {artigo}{nome}</h2>
+        <hr class="filete" />
+        <ul class="predios-lista predios-lista-centro">
+          {postsBairro.map((p) => <li><a href={`/blog/${p.id}`}>{p.data.titulo}</a></li>)}
+        </ul>
+      </section>
+    )}
+    <section class="conteiner secao faq" aria-labelledby="faq-titulo">
+      <h2 class="secao-titulo" id="faq-titulo">Perguntas sobre {artigo}{nome}</h2>
+      <hr class="filete" />
+      {faq.map((q) => (
+        <details class="faq-item">
+          <summary>{q.p}</summary>
+          <p>{q.r}</p>
+        </details>
+      ))}
+      {nomesVizinhos.length > 0 && (
+        <p class="bairro-vizinhos">
+          Bairros vizinhos:{' '}
+          {nomesVizinhos.map((b, n) => (
+            <>
+              {n > 0 ? ' · ' : ''}
+              <a href={`/bairro/${b!.slug}`}>Imóveis {noBairro(b!.nome)}</a>
+            </>
+          ))}
+        </p>
+      )}
+    </section>
+  </div>
+</PaginaLista>

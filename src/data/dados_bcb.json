@@ -1,0 +1,243 @@
+{
+ "coletadoEm": "2026-11-10T00:42:33+00:00",
+ "fonte": "Banco Central do Brasil (dados abertos)",
+ "taxasPorBanco": {
+  "mes": "2026-09",
+  "modalidades": {
+   "Financiamento imobiliário com taxas de mercado - Prefixado": [
+    {
+     "banco": "CAIXA ECONOMICA FEDERAL",
+     "mensal": 0.87,
+     "anual": 10.94
+    },
+    {
+     "banco": "BCO XP S.A.",
+     "mensal": 1.14,
+     "anual": 14.57
+    },
+    {
+     "banco": "BCO SANTANDER (BRASIL) S.A.",
+     "mensal": 1.17,
+     "anual": 15.04
+    },
+    {
+     "banco": "APE POUPEX",
+     "mensal": 1.43,
+     "anual": 18.62
+    }
+   ],
+   "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em TR": [
+    {
+     "banco": "BCO DO ESTADO DO RS S.A.",
+     "mensal": 0.75,
+     "anual": 9.39
+    },
+    {
+     "banco": "BANCO BARI S.A.",
+     "mensal": 0.76,
+     "anual": 9.53
+    },
+    {
+     "banco": "BCO BANESTES S.A.",
+     "mensal": 0.85,
+     "anual": 10.72
+    },
+    {
+     "banco": "BANCO SICOOB S.A.",
+     "mensal": 0.86,
+     "anual": 10.79
+    },
+    {
+     "banco": "BCO DO EST. DO PA S.A.",
+     "mensal": 0.87,
+     "anual": 10.92
+    },
+    {
+     "banco": "BCO DO EST. DE SE S.A.",
+     "mensal": 0.88,
+     "anual": 11.12
+    },
+    {
+     "banco": "BANCO COOPERATIVO SICREDI",
+     "mensal": 0.92,
+     "anual": 11.56
+    },
+    {
+     "banco": "CAIXA ECONOMICA FEDERAL",
+     "mensal": 0.95,
+     "anual": 12.05
+    },
+    {
+     "banco": "ITAÚ UNIBANCO S.A.",
+     "mensal": 0.96,
+     "anual": 12.14
+    },
+    {
+     "banco": "BCO BRADESCO S.A.",
+     "mensal": 0.97,
+     "anual": 12.24
+    },
+    {
+     "banco": "BCO SANTANDER (BRASIL) S.A.",
+     "mensal": 0.97,
+     "anual": 12.31
+    },
+    {
+     "banco": "BANCO INTER",
+     "mensal": 1.02,
+     "anual": 12.91
+    },
+    {
+     "banco": "BCO DO BRASIL S.A.",
+     "mensal": 1.13,
+     "anual": 14.49
+    }
+   ],
+   "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em IPCA": [
+    {
+     "banco": "BANCO SEMEAR",
+     "mensal": 0.74,
+     "anual": 9.19
+    },
+    {
+     "banco": "BANCO BARI S.A.",
+     "mensal": 1.15,
+     "anual": 14.69
+    },
+    {
+     "banco": "BCO DAYCOVAL S.A",
+     "mensal": 1.21,
+     "anual": 15.48
+    }
+   ],
+   "Financiamento imobiliário com taxas reguladas - Prefixado": [
+    {
+     "banco": "CAIXA ECONOMICA FEDERAL",
+     "mensal": 0.87,
+     "anual": 10.94
+    },
+    {
+     "banco": "APE POUPEX",
+     "mensal": 1.12,
+     "anual": 14.27
+    }
+   ],
+   "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em TR": [
+    {
+     "banco": "CAIXA ECONOMICA FEDERAL",
+     "mensal": 0.64,
+     "anual": 7.98
+    },
+    {
+     "banco": "BANCO INTER",
+     "mensal": 0.77,
+     "anual": 9.66
+    },
+    {
+     "banco": "BANCO SICOOB S.A.",
+     "mensal": 0.8,
+     "anual": 10.01
+    },
+    {
+     "banco": "BCO DO EST. DO PA S.A.",
+     "mensal": 0.81,
+     "anual": 10.21
+    },
+    {
+     "banco": "BCO DO ESTADO DO RS S.A.",
+     "mensal": 0.82,
+     "anual": 10.35
+    },
+    {
+     "banco": "BANCO COOPERATIVO SICREDI",
+     "mensal": 0.84,
+     "anual": 10.5
+    },
+    {
+     "banco": "BCO DO EST. DE SE S.A.",
+     "mensal": 0.84,
+     "anual": 10.54
+    },
+    {
+     "banco": "APE POUPEX",
+     "mensal": 0.84,
+     "anual": 10.61
+    },
+    {
+     "banco": "BCO DO BRASIL S.A.",
+     "mensal": 0.84,
+     "anual": 10.61
+    },
+    {
+     "banco": "BCO BANESTES S.A.",
+     "mensal": 0.84,
+     "anual": 10.62
+    },
+    {
+     "banco": "BRB - BCO DE BRASILIA S.A.",
+     "mensal": 0.85,
+     "anual": 10.65
+    },
+    {
+     "banco": "BCO BRADESCO S.A.",
+     "mensal": 0.93,
+     "anual": 11.77
+    },
+    {
+     "banco": "BCO SANTANDER (BRASIL) S.A.",
+     "mensal": 0.94,
+     "anual": 11.85
+    },
+    {
+     "banco": "ITAÚ UNIBANCO S.A.",
+     "mensal": 0.94,
+     "anual": 11.87
+    }
+   ],
+   "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em IPCA": [
+    {
+     "banco": "CAIXA ECONOMICA FEDERAL",
+     "mensal": 0.39,
+     "anual": 4.84
+    },
+    {
+     "banco": "BCO DO EST. DO PA S.A.",
+     "mensal": 0.5,
+     "anual": 6.18
+    },
+    {
+     "banco": "BANCO SICOOB S.A.",
+     "mensal": 0.71,
+     "anual": 8.85
+    },
+    {
+     "banco": "BCO DO BRASIL S.A.",
+     "mensal": 0.88,
+     "anual": 11.03
+    }
+   ]
+  }
+ },
+ "indicadores": {
+  "selic_meta": {
+   "serie": 432,
+   "data": "09/12/2026",
+   "valor": 13.75
+  },
+  "ipca_12m": {
+   "serie": 13522,
+   "data": "01/09/2026",
+   "valor": 4.58
+  },
+  "incc_m": {
+   "serie": 7456,
+   "data": "01/10/2026",
+   "valor": 0.35
+  },
+  "financ_imob_media": {
+   "serie": 20772,
+   "data": "01/09/2026",
+   "valor": 14.2
+  }
+ }
+}

@@ -1,0 +1,347 @@
+---
+import '../styles/site.css';
+import '../styles/ondaA.css';
+import '../styles/v5.css';
+import '../styles/v5cp.css';
+import '../styles/v5cp2.css';
+import '../styles/tipografia.css';
+import '../styles/mobile_cp.css';
+import '../styles/crossbrowser.css';
+import '../styles/links_home.css';
+import '../styles/lote1_funcoes.css';
+import '../styles/lote2_hero.css';
+import '../styles/tokens_0911.css';
+import '../styles/auditoria_0911.css';
+import '../styles/correcoes_1114.css';
+import '../styles/cookies_barra.css';
+import '../styles/casaparis_1120.css';
+import '../styles/visual_cp2.css';
+import '../styles/marca_1218.css';
+import '../styles/laupp_v6.css';
+import '../styles/laupp_v6_ficha.css';
+import '../styles/laupp_v7_busca.css';
+import '../styles/laupp_v7_recursos.css';
+import '../styles/laupp_v8_celular.css';
+import '../styles/cp_nivel.css';
+import '../styles/p1_celular_1220.css';
+import Icone from '../components/Icone.astro';
+// import TemaSeletor (removido 09/11: site só claro)
+import type { Corretor } from '../lib/modelo';
+import { config, MARCA, PERFIL_GOOGLE_SAMEAS, vendaVisivel } from '../lib/config';
+import { REGRAS_ESPECULACAO, SCRIPT_TEMA } from '../lib/seguranca';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { IMAGEM_BLOG } from '../lib/curadoria';
+import { OG_MARCA, ORIGEM_CANONICA, jsonLd, tituloComMarca } from '../lib/seo';
+import { linkWhatsapp, mensagemWhatsapp } from '../lib/apoio';
+import { cabecaPagina } from '../lib/degradado';
+import { obterPortal } from '../lib/dados';
+import { COLECOES } from '../lib/colecoes';
+import { aplicarFiltros, lerFiltros } from '../lib/filtros';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  /** Caminho canônico (ex.: "/imoveis"). Sem ele, a página não declara canonical. */
+  canonico?: string;
+  imagem?: string;
+  /** Dimensão real da imagem og (só quando conhecida, ex.: 1200x630 do redimensionador). */
+  imagemW?: number;
+  imagemH?: number;
+  /** Título da prévia do link (WhatsApp/Facebook/X). Sem ele, usa o título da página. */
+  tituloOg?: string;
+  tipoOg?: 'website' | 'article';
+  noindex?: boolean;
+  esquemas?: Record<string, unknown>[];
+  corretorGeral?: Corretor;
+  ativo?: 'inicio' | 'comprar' | 'alugar' | 'bairros' | 'sobre' | 'blog';
+  /** Cabeçalho transparente com logo claro sobre o hero (só a home) e sólido ao rolar. */
+  sobreHero?: boolean;
+  /** Redesign da 1ª tela da home (flag REDESIGN_HOME_APROVADO): liga o CSS home_primeira_tela.css via classe no body. */
+  redesignHome?: boolean;
+  /** WhatsApp flutuante (A2): desligado na ficha do imóvel, que tem barra de contato própria. */
+  zapFlutuante?: boolean;
+  /** Link do WhatsApp flutuante já pronto (ficha: regra Samy/Samuel por preço, lib/contato.ts). */
+  zapLink?: string;
+  /** A lista tem barra fixa inferior no celular (Filtros · Ordenar · Mapa): os elementos fixos sobem. */
+  barraInferior?: boolean;
+  /** Faixa de título com foto (páginas internas, padrão Casa Paris): vira o H1 da página. */
+  faixa?: string;
+}
+const { titulo, descricao, canonico, imagem, imagemW, imagemH, tituloOg, tipoOg = 'website', noindex = false, esquemas: esquemasPagina = [], corretorGeral, ativo, sobreHero = false, redesignHome = false, zapFlutuante = true, zapLink, barraInferior = false, faixa } = Astro.props;
+const cfg = config();
+if (noindex) Astro.locals.noindex = true;
+const indexavel = Astro.locals.indexavel === true;
+// Em produção o canonical aponta SEMPRE para laupp.com.br (também no espelho *.pages.dev, que fica noindex);
+// em teste/dev, para o próprio endereço.
+const origem = cfg.ambiente === 'producao' ? ORIGEM_CANONICA : Astro.url.origin;
+const urlCanonica = canonico ? new URL(canonico, origem).toString() : undefined;
+// Onda 1 (A2): estado degradado (marcarDegradado) = noindex, nofollow e nenhum JSON-LD de página comercial.
+const { robots, esquemas } = cabecaPagina({ indexavel, noindex, degradado: Astro.locals.degradado === true, esquemas: esquemasPagina });
+// Cloudflare Web Analytics: sem cookie e sem dado pessoal (liberado sem consentimento), só no site oficial.
+const cfBeacon = indexavel && cfg.cfWebAnalytics ? JSON.stringify({ token: cfg.cfWebAnalytics }) : '';
+// GA4 só no site oficial e só depois do consentimento (src/scripts/metricas.ts lê data-ga4).
+const ga4 = indexavel && cfg.ga4Id ? cfg.ga4Id : undefined;
+// Prévia: mostra o aviso de cookies SEM carregar medição nenhuma (COOKIE_DEMO=1; nunca em produção).
+const cookieDemo = !ga4 && cfg.cookieDemo ? '1' : undefined;
+// Meta Pixel: produção = site oficial indexável; prévia = só em modo teste (?pixel_teste=1).
+const metaPixel = cfg.metaPixelId && (indexavel || cfg.metaPixelTeste) ? cfg.metaPixelId : undefined;
+const metaTeste = cfg.metaPixelTeste && !indexavel ? '1' : undefined;
+const zapGeral = linkWhatsapp(corretorGeral, mensagemWhatsapp());
+const tituloCompleto = titulo.includes('Laupp') ? titulo : tituloComMarca(titulo);
+const numeroZap = corretorGeral?.whatsapp ?? MARCA.whatsappPadrao;
+const zapFlut = zapLink ?? `https://wa.me/${numeroZap}?text=${encodeURIComponent(`Olá, Samuel! Vim pelo site (${tituloCompleto}) e quero ajuda para encontrar um imóvel em Praia Grande.`)}`;
+const ano = new Date().getFullYear();
+// Menu (Samuel, 09/11): "Alugar" só aparece se houver imóvel para alugar no ImobDeal (lista em cache, sem chamada extra).
+let temAluguel = false;
+// 20/11/2026: chips de SEO no rodapé = coleções que JÁ existem (/imoveis/<slug>) e têm imóvel publicado (mesmo critério da página).
+let chipsSeo: { slug: string; rotulo: string }[] = [];
+try {
+  const portalRodape = await obterPortal();
+  temAluguel = portalRodape.imoveis.some((i) => i.aluguel);
+  const vazio = lerFiltros(new URLSearchParams());
+  chipsSeo = COLECOES.map((c) => ({ c, n: aplicarFiltros(portalRodape.imoveis, { ...vazio, ...c.filtro }).length }))
+    .filter((x) => x.n >= (x.c.minimo ?? 1) && x.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 18)
+    .map(({ c }) => ({ slug: c.slug, rotulo: c.h1.replace(/ em Praia Grande$/, '') }));
+} catch {
+  temAluguel = false;
+  chipsSeo = [];
+}
+// Links fixos para os 12 bairros da orla (P8): toda página aponta para as páginas pilar, com ou sem imóvel.
+const ORLA_RODAPE = BAIRROS_FIXOS.filter((b) => b.orla);
+---
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-ga4={ga4} data-cookie-demo={cookieDemo} data-meta-pixel={metaPixel} data-meta-teste={metaTeste}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <meta name="robots" content={robots} />
+    {urlCanonica && <link rel="canonical" href={urlCanonica} />}
+    {urlCanonica && <link rel="alternate" hreflang="pt-BR" href={urlCanonica} />}
+    {urlCanonica && <link rel="alternate" hreflang="x-default" href={urlCanonica} />}
+    <meta name="theme-color" content="#0E2A38" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Imóveis novos — Samuel Laupp" href="https://laupp.com.br/feed.xml" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={MARCA.nome} />
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:title" content={tituloOg ?? tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    {urlCanonica && <meta property="og:url" content={urlCanonica} />}
+    <!-- B6: sem foto própria, a página usa a imagem FIXA da marca (1200×630), nunca a foto de um imóvel do estoque. -->
+    <meta property="og:image" content={imagem ?? OG_MARCA} />
+    {(!imagem || imagem.endsWith('-1200x630.jpg')) && <meta property="og:image:width" content="1200" />}
+    {(!imagem || imagem.endsWith('-1200x630.jpg')) && <meta property="og:image:height" content="630" />}
+    {imagem && !imagem.endsWith('-1200x630.jpg') && imagemW && imagemH && <meta property="og:image:width" content={String(imagemW)} />}
+    {imagem && !imagem.endsWith('-1200x630.jpg') && imagemW && imagemH && <meta property="og:image:height" content={String(imagemH)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloOg ?? tituloCompleto} />
+    <meta name="twitter:description" content={descricao} />
+    <meta property="og:image:alt" content={imagem ? tituloCompleto : 'Samuel Laupp, corretor de imóveis em Praia Grande: apartamento, casa, vista mar e frente mar'} />
+    <link rel="preconnect" href="https://imagedelivery.net" />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline set:html={SCRIPT_TEMA}></script>
+    <script is:inline type="speculationrules" set:html={REGRAS_ESPECULACAO}></script>
+    <!-- Comparação de skills de design: SÓ na prévia (laupp-site-preview). ?v=<nome> carrega /variantes/<nome>.css; ?v=0 volta ao original. Produção ignora. -->
+    {cfg.ambiente !== 'producao' && <script is:inline src="/variantes/carregar.js"></script>}
+
+    <slot name="head" />
+    {esquemas.map((e) => <script type="application/ld+json" set:html={jsonLd(e)} />)}
+  </head>
+  <body class:list={{ 'tem-barra-inf': barraInferior, 'redesign-home': redesignHome }}>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class:list={['topo', { 'topo--sobre-hero': sobreHero }]} data-topo>
+      <div class="conteiner topo-in">
+        <a class="logo" href="/" aria-label="Samuel Laupp, corretor de imóveis — página inicial">
+          <!-- Logo oficial do Samuel (monograma SL + nome), o mesmo do lauppimovel.com.br. Versão areia no tema escuro e sobre o hero. -->
+          <!-- 09/11 (Samuel): no topo, logo SEM o "corretor de imóveis"; isso e o CRECI ficam só no rodapé. -->
+          <img class="logo-img logo-claro" src="/v/logo-navy-sem-tag.1a865a3965.webp" width="670" height="123" alt="Samuel Laupp" />
+          <img class="logo-img logo-escuro" src="/v/logo-areia-sem-tag.a631e4a12f.webp" width="670" height="123" alt="Samuel Laupp" aria-hidden="true" />
+        </a>
+        <nav class="menu menu-desk" aria-label="Principal">
+          <a href="/imoveis" aria-current={ativo === 'comprar' ? 'page' : undefined}>Imóveis</a>
+          {temAluguel && <a href="/imoveis/aluguel" aria-current={ativo === 'alugar' ? 'page' : undefined}>Alugar</a>}
+          <a href="/lancamentos" aria-current={Astro.url.pathname.startsWith('/lancamentos') ? 'page' : undefined}>Lançamentos</a>
+          <a href="/predios">Prédios</a>
+          {vendaVisivel() && <a href="/vender-imovel-praia-grande" aria-current={Astro.url.pathname === '/vender-imovel-praia-grande' ? 'page' : undefined}>Vender</a>}
+          <a href="/blog" aria-current={ativo === 'blog' ? 'page' : undefined}>Blog</a>
+          <a href="/sobre" aria-current={Astro.url.pathname === '/sobre' ? 'page' : undefined}>Sobre</a>
+          <a href="/contato">Contato</a>
+        </nav>
+        <div class="topo-acoes">
+          <a class="btn topo-zap topo-fale" href={zapFlut} rel="noopener noreferrer" target="_blank"><Icone nome="zap" tamanho={20} traco={1.6} /> Fale comigo</a>
+          <a class="topo-ico topo-tel" href={MARCA.telefoneLink} aria-label={`Ligar para ${MARCA.telefoneVisivel}`} title={MARCA.telefoneVisivel}><Icone nome="telefone" tamanho={22} traco={1.6} /></a>
+          <button type="button" class="topo-ico topo-menu" data-abrir-gaveta aria-label="Abrir menu: bairros, frente mar, blog, sobre, favoritos e tema" aria-haspopup="dialog">
+            <Icone nome="menu" tamanho={30} traco={1.4} />
+            <span class="contador-fav" data-fav-count hidden>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Gaveta do celular (A2): diálogo nativo = foco preso, Esc fecha, fundo travado. -->
+    <dialog class="gaveta" data-gaveta aria-label="Menu do site">
+      <div class="gaveta-in">
+        <div class="gaveta-topo">
+          <span class="gaveta-marca">Menu</span>
+          <button type="button" class="gaveta-fechar" data-fechar-gaveta aria-label="Fechar menu"><Icone nome="fechar" tamanho={24} traco={1.8} /></button>
+        </div>
+        <form class="gaveta-busca" action="/imoveis" method="get" role="search" aria-label="Buscar no site">
+          <label class="sr-only" for="gaveta-q">Buscar por código ou palavra</label>
+          <input id="gaveta-q" name="q" type="search" inputmode="search" placeholder="Buscar por código" autocomplete="off" maxlength="80" />
+          <button type="submit" aria-label="Buscar"><Icone nome="busca" tamanho={20} traco={1.8} /></button>
+        </form>
+        <nav class="gaveta-nav" aria-label="Menu (celular)">
+          <p class="gaveta-grupo">Imóveis</p>
+          <a href="/imoveis">Todos os imóveis</a>
+          {temAluguel && <a href="/imoveis/aluguel">Alugar</a>}
+          <a href="/imoveis/frente-mar">Frente mar</a>
+          <a href="/imoveis/vista-mar">Vista mar</a>
+          <a href="/lancamentos">Lançamentos</a>
+          <details class="gaveta-bairros">
+            <summary>Bairros</summary>
+            {ORLA_RODAPE.map((b) => <a href={`/bairro/${b.slug}`}>{b.nome}</a>)}
+            <a href="/mapa-de-praia-grande">Mapa: praia e comércio por bairro</a>
+          </details>
+          <a href="/predios">Prédios</a>
+          <p class="gaveta-grupo">Cliente</p>
+          {cfg.areaCliente && <a href="/area-do-cliente">Área do cliente</a>}
+          <a href="/favoritos" data-link-favoritos>Favoritos e comparar</a>
+          {vendaVisivel() && <a href="/vender-imovel-praia-grande">Vender: calcule o valor</a>}
+          <a href="/anunciar">Anunciar meu imóvel</a>
+          <a href="/blog">Blog e guias</a>
+          <p class="gaveta-grupo">Sobre o corretor</p>
+          <a href="/sobre">Sobre</a>
+          <a href={MARCA.perfilGoogle} rel="noopener noreferrer" target="_blank">Avaliações no Google</a>
+          <p class="gaveta-grupo">Contatos</p>
+          <a href="/contato">Fale comigo</a>
+        </nav>
+        <div class="gaveta-pe">
+          {zapGeral && (
+            <a class="btn btn-ouro gaveta-zap" href={zapGeral} rel="noopener noreferrer" target="_blank">
+              <Icone nome="zap" tamanho={22} traco={1.6} /> Falar no WhatsApp
+            </a>
+          )}
+          <a class="gaveta-tel" href={MARCA.telefoneLink}><Icone nome="telefone" tamanho={18} traco={1.6} /> {MARCA.telefoneVisivel}</a>
+          <p class="gaveta-hor">{MARCA.horario}</p>
+          <a class="gaveta-ig" href={MARCA.instagram} rel="noopener noreferrer" target="_blank">Instagram @samuellaupp</a>
+          {/* 09/11: seletor de tema removido (site só claro, pedido do Samuel) */}
+        </div>
+      </div>
+    </dialog>
+
+    <main id="conteudo" tabindex="-1">
+      {faixa && (
+        <section class="faixa-titulo" aria-label="Título da página">
+          <img src={IMAGEM_BLOG['Praia Grande'].src} alt={IMAGEM_BLOG['Praia Grande'].alt} width="1600" height="400" decoding="async" fetchpriority="low" />
+          <h1>{faixa}</h1>
+        </section>
+      )}
+      <slot />
+    </main>
+    <footer class="rodape">
+      {/* 20/11 (Samuel): faixa de fatos saiu do topo da home e veio para o rodapé (todas as páginas). */}
+      <ul class="conteiner rodape-fatos" aria-label="Sobre o corretor">
+        <li><strong>Desde {MARCA.desde}</strong><span>corretor em Praia Grande</span></li>
+        <li><a href={MARCA.perfilGoogle} rel="noopener"><strong>{MARCA.notaGoogle} de 5</strong><span>{MARCA.avaliacoesGoogle} avaliações no Google</span></a></li>
+      </ul>
+      <div class="conteiner rodape-in">
+        <div class="rodape-col rodape-marca">
+          <img class="rodape-logo" src="/v/logo-areia.a4ffb4aade.webp" width="670" height="123" alt="Samuel Laupp, corretor de imóveis" loading="lazy" />
+          <span>Corretor especialista em imóveis à venda em Praia Grande, SP.</span>
+        </div>
+        <nav class="rodape-col" aria-label="Institucional"><details class="rodape-acc">
+          <summary class="rodape-tit">INSTITUCIONAL</summary>
+          <a href="/sobre">Quem sou</a>
+          <a href="/contato">Fale comigo</a>
+          <a href="/privacidade">Política de privacidade</a>
+          <a href="/privacidade" data-abrir-consentimento>Preferências de cookies</a>
+          <a href="/blog">Blog</a>
+        </details></nav>
+        <nav class="rodape-col" aria-label="Imóveis"><details class="rodape-acc">
+          <summary class="rodape-tit">IMÓVEIS</summary>
+          <a href="/imoveis">Imóveis para comprar</a>
+          <a href="/imoveis/frente-mar">Frente mar</a>
+          <a href="/imoveis/vista-mar">Vista mar</a>
+          <a href="/mapa-de-praia-grande">Mapa dos bairros</a>
+          <a href="/dados-praia-grande">Juros por banco</a>
+        </details></nav>
+        <nav class="rodape-col" aria-label="Cliente"><details class="rodape-acc">
+          <summary class="rodape-tit">CLIENTE</summary>
+          {vendaVisivel() && <a href="/vender-imovel-praia-grande">Vender: calcule o valor</a>}
+          <a href="/anunciar">Anunciar seu imóvel</a>
+          {cfg.areaCliente && <a href="/area-do-cliente">Área do cliente</a>}
+          <a href="/favoritos">Favoritos</a>
+        </details></nav>
+        <div class="rodape-col"><details class="rodape-acc">
+          <summary class="rodape-tit">ATENDIMENTO</summary>
+          {zapGeral && <a href={zapGeral} rel="noopener noreferrer" target="_blank">WhatsApp</a>}
+          <a href={MARCA.telefoneLink}>{MARCA.telefoneVisivel}</a>
+          <a href={MARCA.telefone2Link}>{MARCA.telefone2Visivel}</a>
+          <span>{MARCA.horario} · Praia Grande/SP</span>
+          {PERFIL_GOOGLE_SAMEAS && <a href={PERFIL_GOOGLE_SAMEAS} rel="noopener noreferrer" target="_blank">Perfil no Google</a>}
+          <span class="rodape-tit rodape-redes-tit">REDES SOCIAIS</span>
+          <ul class="rodape-redes">
+            <li><a href={MARCA.instagram} rel="noopener noreferrer" target="_blank" aria-label="Instagram @samuellaupp"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/></svg></a></li>
+            <li><a href={MARCA.facebook} rel="noopener noreferrer" target="_blank" aria-label="Facebook"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a></li>
+            <li><a href={MARCA.tiktok} rel="noopener noreferrer" target="_blank" aria-label="TikTok"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.6 2 4 4.5 4.2"/></svg></a></li>
+            <li><a href={MARCA.youtube} rel="noopener noreferrer" target="_blank" aria-label="YouTube"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4.2-2.5z"/></svg></a></li>
+          </ul>
+        </details></div>
+      </div>
+      {chipsSeo.length > 0 && (
+        <nav class="conteiner chips-seo" aria-label="Buscas populares">
+          <span class="rodape-tit">BUSCAS POPULARES</span>
+          <ul>
+            {chipsSeo.slice(0, 8).map((c) => <li><a href={`/imoveis/${c.slug}`}>{c.rotulo}</a></li>)}
+            <li><a href="/predios">Prédios de Praia Grande</a></li>
+          </ul>
+          {chipsSeo.length > 8 && (
+            <details class="chips-mais">
+              <summary>Ver mais buscas</summary>
+              <ul>{chipsSeo.slice(8).map((c) => <li><a href={`/imoveis/${c.slug}`}>{c.rotulo}</a></li>)}</ul>
+            </details>
+          )}
+        </nav>
+      )}
+      <div class="conteiner">
+        {redesignHome && <p class="rodape-credito rodape-credito--home">Fotos da página inicial: MTur Destinos (domínio público) · Jacinto Alves de Souza (CC BY-SA 3.0).</p>}
+        <p class="rodape-base">© {ano} | {MARCA.nome} | Corretor de Imóveis · CRECI-SP {MARCA.creci} · <a class="rodape-by" href="/by">By</a></p>
+        <p class="rodape-base rodape-credito"><strong>Agência KZ - Desenvolvimento Real Estate</strong></p>
+      </div>
+    </footer>
+
+    {
+      zapFlutuante && (
+        <aside class="zap-flut" data-zap-flut aria-label="Contato rápido pelo WhatsApp">
+          <a class="zap-flut-btn" href={zapFlut} rel="noopener noreferrer" target="_blank" aria-label="Falar no WhatsApp">
+            <Icone nome="zap" tamanho={30} traco={1.5} />
+          </a>
+          <span class="zap-dica" data-zap-dica hidden>Falar no WhatsApp</span>
+        </aside>
+      )
+    }
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+    <script is:inline src="/js/site.js?v=20261127r1" defer></script>
+    {cfBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={cfBeacon}></script>}
+    <nav class="barra-cmp" data-barra-cmp aria-label="Favoritos e comparação" hidden>
+      <a href="/favoritos" data-link-fav hidden>Favoritos</a>
+      <a href="/comparar" data-link-cmp hidden>Comparar</a>
+    </nav>
+    <script>
+      import '../scripts/metricas.ts';
+      import '../scripts/favoritos.ts';
+      import '../scripts/interface.ts';
+      import '../scripts/cards.ts';
+      import '../scripts/zap_recuo.ts';
+    </script>
+  </body>
+</html>

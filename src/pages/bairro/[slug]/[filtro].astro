@@ -1,0 +1,58 @@
+---
+// /bairro/{bairro}/{coleção} — bairro × tipo/quartos/mar/preço (P12). Indexável SÓ com 3+ imóveis; abaixo disso a
+// página responde 200 com `noindex, follow` (e fica fora do sitemap). Um slug por bairro (apelidos → 301 para o canônico).
+import PaginaLista from '../../../components/PaginaLista.astro';
+import type { Portal } from '../../../lib/modelo';
+import { obterPortal, bairros as listarBairros } from '../../../lib/dados';
+import { bairroFixo, slugBairro } from '../../../lib/bairros';
+import { canonicaNoBairro, colecaoPorSlug, minimoNoBairro } from '../../../lib/colecoes';
+import { aplicarFiltros, lerFiltros } from '../../../lib/filtros';
+import { noBairro, slugificar } from '../../../lib/formatar';
+import { escolherDescricao } from '../../../lib/seo';
+import { marcarDegradado } from '../../../lib/degradado';
+
+const MINIMO_INDEXAVEL = 3;
+
+const pedido = slugificar(Astro.params.slug ?? '');
+const colecao = colecaoPorSlug(Astro.params.filtro ?? '');
+const fixo = bairroFixo(pedido);
+const slug = fixo?.slug ?? slugBairro(pedido);
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+const daApi = portal ? listarBairros(portal).find((b) => b.slug === slug) : undefined;
+if (!colecao || (!fixo && portal && !daApi)) return Astro.rewrite('/404');
+if (slug !== Astro.params.slug) return Astro.redirect(`/bairro/${slug}/${colecao.slug}`, 301);
+
+const nome = fixo?.nome ?? daApi?.nome ?? slug;
+const no = noBairro(nome);
+const base = colecao.h1.replace(/ em Praia Grande$/, '');
+const h1 = `${base} ${no}, Praia Grande`;
+const total = portal ? aplicarFiltros(portal.imoveis, { ...lerFiltros(new URLSearchParams()), ...colecao.filtro, bairro: slug }).length : 0;
+// SEO local 09/11 (item 3): conjunto igual ao do bairro inteiro ou ao de outra coleção do bairro → canonical para a preferida.
+const doBairro = portal && daApi ? portal.imoveis.filter((i) => daApi.ids.includes(i.id)) : [];
+const canonicoOutra = canonicaNoBairro(colecao, doBairro, slug);
+const titulo = [h1, `${base} ${no}`].find((t) => t.length <= 60) ?? `${base} ${no}`.slice(0, 60);
+const descricao = escolherDescricao([
+  `${h1}: imóveis com fotos reais, preço e ficha completa, conferidos pelo corretor Samuel Laupp. Peça para ser avisado quando entrar um novo.`,
+  `${h1}: imóveis com fotos reais, preço e ficha completa, e atendimento direto com o corretor Samuel Laupp.`,
+  `${h1}: imóveis com fotos reais e preço, e atendimento direto com o corretor Samuel Laupp no WhatsApp.`,
+  `${h1}: fotos reais, preço e ficha de cada imóvel, conferidos pelo corretor Samuel Laupp. Peça aviso de novos no WhatsApp.`,
+  `${h1}: fotos reais, preço e ficha completa. Atendimento com o corretor Samuel Laupp.`,
+  `${h1}: fotos reais e preço. Corretor Samuel Laupp.`,
+]);
+---
+<PaginaLista
+  portal={portal}
+  bairroFixo={slug}
+  nomeBairroFixo={nome}
+  colecao={{ caminho: `/bairro/${slug}/${colecao.slug}`, filtro: colecao.filtro, h1, titulo, descricao, canonicoOutra }}
+  noindexForcado={total < (colecao ? minimoNoBairro(colecao) : MINIMO_INDEXAVEL)}
+>
+  <div slot="intro" class="bairro-intro">
+    <p>{colecao.texto} <a href={`/bairro/${slug}`}>Ver todos os imóveis {no}</a>.</p>
+  </div>
+</PaginaLista>

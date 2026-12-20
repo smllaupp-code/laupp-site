@@ -1,0 +1,117 @@
+/* Laupp v6 (Engenheiro, 19/12/2026): camada final que unifica o visual. Carrega por ÚLTIMO (Base.astro).
+   Regras: 2 famílias (Montserrat + Cormorant só em títulos), 1 destaque (ouro), tinta única, respiro constante.
+   Reverter: tirar o import de laupp_v6.css em layouts/Base.astro. Feito pela sessão Engenheiro · v6 · 19/12/2026. */
+:root {
+  --v6-tinta: #14282c;
+  --v6-tinta-2: #1d3a40;
+  --v6-ouro: #a8844c;
+  --v6-ouro-claro: #d9c39a;
+  --v6-fundo: #f6f8f8;
+  --v6-fundo-2: #f1f4f4;
+  --v6-linha: #e2e8e8;
+  --v6-raio: 14px;
+  --v6-sombra: 0 1px 2px rgba(20, 40, 44, 0.05), 0 8px 24px rgba(20, 40, 44, 0.07);
+  --v6-sombra-alta: 0 4px 10px rgba(20, 40, 44, 0.08), 0 22px 44px rgba(20, 40, 44, 0.14);
+  --v6-secao: clamp(56px, 7vw, 104px);
+  --tx-1: var(--v6-tinta);
+  --cor-titulo: var(--v6-tinta);
+  --cor-texto: var(--v6-tinta);
+}
+
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) { --cor-fundo-alt: #f6f8f8; --areia: #f6f8f8; } }
+:root[data-theme='light'] { --cor-fundo-alt: #f6f8f8; --areia: #f6f8f8; }
+
+/* ---------- Herói e busca ---------- */
+.hero3 { min-height: clamp(560px, 82vh, 780px); display: grid; align-items: center; }
+html body .hero3::after, html body.redesign-home .hero3::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 24, 28, 0.38) 0%, rgba(10, 24, 28, 0.04) 34%, rgba(10, 24, 28, 0.04) 62%, rgba(10, 24, 28, 0.34) 100%) !important; }
+html body .hero3 { background: #cfd8da; }
+.hero3-foto { filter: none !important; opacity: 1 !important; }
+.hero3-in { position: relative; z-index: 2; }
+.hero3 .hero3-titulo.imp-titulo, .hero3-titulo { font-family: 'Cormorant Garamond', Georgia, serif !important; font-weight: 500 !important; letter-spacing: -0.01em;
+  font-size: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem); line-height: 1.05; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35); margin-bottom: clamp(20px, 3vw, 36px); }
+.busca4, .hero3 .busca4-bloco { border-radius: 18px; box-shadow: var(--v6-sombra-alta); }
+.busca4 { background: #fff; padding: clamp(10px, 1.4vw, 16px); }
+.busca4 :is(select, input) { font-size: 1rem; }
+.busca4 :is(button[type='submit'], .btn) { background: var(--v6-tinta); border-radius: 12px; min-height: 52px; font-weight: 600; letter-spacing: 0.02em; }
+.busca4 :is(button[type='submit'], .btn):hover { background: var(--v6-tinta-2); }
+
+/* ---------- Seções: respiro e títulos únicos ---------- */
+.secao { padding-block: var(--v6-secao); }
+.secao-titulo, .atalhos-home__titulo, .bairros-home h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500;
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem); line-height: 1.1; letter-spacing: -0.01em; color: var(--v6-tinta); margin: 0 0 12px; }
+.secao-sub { color: #55646a; font-size: 1.0625rem; max-width: 60ch; margin: 0 0 clamp(24px, 3vw, 40px); }
+.filete { width: 56px; height: 2px; border: 0; background: var(--v6-ouro); margin: 0 0 20px; }
+.faixa-cinza { background: var(--v6-fundo-2); }
+.centro-acao { margin-top: clamp(28px, 3vw, 44px); text-align: center; }
+.btn-borda { border: 1.5px solid var(--v6-tinta); color: var(--v6-tinta); border-radius: 12px; background: transparent; }
+.btn-borda:hover { background: var(--v6-tinta); color: #fff; }
+.btn-ouro { background: var(--v6-ouro); color: #fff; border-radius: 12px; }
+.btn-ouro:hover { background: #8f6f3c; }
+
+/* ---------- Cartões de imóvel ---------- */
+.card, .card--destaque, .carrossel-item .card { background: #fff !important; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: var(--v6-sombra); overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: var(--v6-sombra-alta); }
+.card-foto { border-radius: 0; }
+.card-preco, .card-preco--corpo { font-size: 1.5rem; font-weight: 700; color: var(--v6-tinta); letter-spacing: -0.01em; }
+.card-local { color: #55646a; font-size: 0.9375rem; }
+.card-praia { color: #1e6f54; background: #e6f3ed; border-radius: 999px; padding: 3px 10px; font-size: 0.8125rem; font-weight: 600; }
+.card-icones, html body .card .card-icones { background: #fff !important; border-top: 1px solid var(--v6-linha); padding-top: 14px; color: #3e4f55; }
+
+/* ---------- Atalhos, lançamentos, guias, bairros ---------- */
+.atalhos-home { padding-block: var(--v6-secao); background: var(--v6-fundo); }
+.atalho-cartao { border-radius: var(--v6-raio); overflow: hidden; box-shadow: var(--v6-sombra); }
+.hl-card { border-radius: calc(var(--v6-raio) + 4px); overflow: hidden; box-shadow: var(--v6-sombra); }
+.hl-cartao { border-radius: var(--v6-raio); box-shadow: var(--v6-sombra-alta); }
+.hl-entrada { color: var(--v6-ouro); }
+.post3 { background: #fff; border: 1px solid var(--v6-linha); border-radius: var(--v6-raio); box-shadow: var(--v6-sombra); overflow: hidden; }
+.post3-sec { color: var(--v6-ouro); }
+.bairros-home { padding-block: var(--v6-secao); }
+.bairros-capa, .bairros-lista { border-radius: calc(var(--v6-raio) + 2px); }
+
+/* ---------- Faixa final única ---------- */
+.v6-faixa { background: linear-gradient(120deg, var(--v6-tinta) 0%, var(--v6-tinta-2) 100%); color: #fff; padding-block: clamp(48px, 6vw, 84px); }
+.v6-faixa__in { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: center; }
+.v6-faixa h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(1.9rem, 1.3rem + 2vw, 2.75rem); line-height: 1.1; margin: 0 0 12px; color: #fff; }
+.v6-faixa p { color: #d6dfe1; font-size: 1.0625rem; max-width: 52ch; margin: 0; }
+.v6-faixa__acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
+.v6-faixa .btn-borda-clara { border: 1.5px solid rgba(255, 255, 255, 0.55); color: #fff; border-radius: 12px; background: transparent; }
+.v6-faixa .btn-borda-clara:hover { background: #fff; color: var(--v6-tinta); }
+.v6-faixa__link { flex-basis: 100%; text-align: right; color: var(--v6-ouro-claro); text-decoration: underline; text-underline-offset: 4px; font-size: 0.9375rem; }
+@media (max-width: 800px) {
+  .v6-faixa__in { grid-template-columns: 1fr; }
+  .v6-faixa__acoes { justify-content: flex-start; }
+  .v6-faixa__acoes .btn { flex: 1 1 100%; text-align: center; min-height: 48px; }
+  .v6-faixa__link { text-align: left; }
+}
+
+/* ---------- Rodapé mais leve ---------- */
+.rodape { background: var(--v6-tinta); }
+.rodape-fatos { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.rodape a:focus-visible, .btn:focus-visible { outline: 2px solid var(--v6-ouro-claro); outline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .hero3 { min-height: 560px; }
+  .card-preco, .card-preco--corpo { font-size: 1.375rem; }
+}
+
+.busca4 select { text-overflow: clip; font-size: 0.96rem; }
+html body .hero3 { min-height: clamp(600px, 84vh, 760px); }
+html body .hero3 .hero3-titulo { text-shadow: 0 2px 4px rgba(10, 24, 28, 0.55), 0 8px 36px rgba(10, 24, 28, 0.55); }
+.busca4 select, .busca4 .busca-tipo { min-width: 9.5ch; }
+@media (max-width: 720px) { html body .hero3 { min-height: 620px; } }
+@media (max-width: 720px) {
+  html body .hero3-in { padding-top: 96px; padding-bottom: 28px; }
+  html body .hero3 .hero3-titulo.imp-titulo, html body .hero3 .hero3-titulo { font-size: 2.6rem !important; line-height: 1.05; color: #fff !important; margin-bottom: 18px;
+    text-shadow: 0 2px 6px rgba(10, 24, 28, 0.7), 0 10px 40px rgba(10, 24, 28, 0.7); }
+  html body .hero3::after { background: linear-gradient(180deg, rgba(10, 24, 28, 0.55) 0%, rgba(10, 24, 28, 0.25) 45%, rgba(10, 24, 28, 0.15) 100%) !important; }
+}
+
+/* v7: painéis sem bege */
+html body.redesign-home .atalhos-home { background: var(--v6-fundo); }
+html body .links-home .bairros-lista { background: #fff; border-color: var(--v6-linha); }
+/* v7 (19/12): "Por onde começar" repetia Bairros e Lançamentos; vira só a faixa fina de buscas rápidas */
+html body.redesign-home .atalhos-home { padding-block: 20px; background: #fff; border-block: 1px solid var(--v6-linha); }
+html body.redesign-home .atalhos-home__titulo, html body.redesign-home .atalhos-home__lista { display: none; }
+html body.redesign-home .atalhos-home__rapidos { margin: 0; }

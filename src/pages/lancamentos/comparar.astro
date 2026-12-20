@@ -1,0 +1,96 @@
+---
+// /lancamentos/comparar?s=slug1,slug2,slug3 — comparação lado a lado (até 3). Sem armazenamento: a seleção vem na URL.
+// noindex (combinações infinitas); canonical para /lancamentos.
+import Base from '../../layouts/Base.astro';
+import Migalha from '../../components/Migalha.astro';
+import '../../components/lanc/lanc.css';
+import { LANCS, brl, dormsTexto, lancPorSlug, metrosTexto, modTexto, msgLanc, rotuloAtualizado, unidadesOrdenadas, urlLanc, vagasTexto, zap, riTexto, type Lancamento } from '../../lib/lanc';
+import { carregarGruposCrm } from '../../lib/lanc_crm';
+import { construtoraTexto, grupoDaUrl, type GrupoLanc } from '../../lib/lanc_grupos';
+import { resumoUnidades } from '../../lib/lanc_ficha_crm';
+
+// 20/11/2026: mesma fonte combinada da lista: o grupo do CRM (com R.I.) SUBSTITUI o fixo de mesmo slug/nome; sem dado antigo do fixo.
+const grupos = await carregarGruposCrm(LANCS);
+const slugs = (Astro.url.searchParams.get('s') ?? '')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter((s) => /^[a-z0-9-]{1,60}$/.test(s));
+type Coluna = { href: string; nome: string; thumb?: { src: string; w: number; h: number }; foto?: string; valores: Record<string, string>; zapHref: string };
+const area = (l: Lancamento) => (l.areaMin === l.areaMax ? `${l.areaMin.toLocaleString('pt-BR')} m²` : `${l.areaMin.toLocaleString('pt-BR')} a ${l.areaMax.toLocaleString('pt-BR')} m²`);
+const colFixo = (l: Lancamento): Coluna => ({
+  href: urlLanc(l), nome: l.nome, thumb: l.img.thumb, zapHref: zap(msgLanc(l)),
+  valores: {
+    Bairro: l.bairro, Construtora: l.construtora, Fase: l.fase, Entrega: l.entrega.toLowerCase(), Quartos: dormsTexto(l.dorms).replace(/ quartos?$/, ''), Vagas: vagasTexto(l.vagas) || '—', 'Área': area(l),
+    'Distância do mar': metrosTexto(l) ?? '—', 'A partir de': `${brl(l.total)} (apto ${l.apto})`, Entrada: brl(l.entrada), Parcelas: l.parcelas.join(' + ') || '—',
+    Chaves: l.chaves ? brl(l.chaves.valor) : '—', 'O que falta': l.saldo?.valor ? `${brl(l.saldo.valor)} (${l.saldo.tipo || modTexto(l.mod)})` : '—',
+    'Renda necessária': brl(l.renda), 'Apartamentos disponíveis': String(unidadesOrdenadas(l).length), 'Registro de incorporação (R.I.)': l.ri ?? 'não impresso na tabela', Tabela: rotuloAtualizado(l),
+  },
+});
+const colGrupo = (g: GrupoLanc): Coluna => {
+  const f = g.fluxo;
+  return {
+    href: `/lancamentos/${g.slugPublico}`, nome: g.nome, foto: g.foto,
+    zapHref: zap(`Olá, Samuel! Vi o ${g.nome} no site e quero saber as condições.`),
+    valores: {
+      Bairro: g.bairro ?? '—', Construtora: construtoraTexto(g.construtora)?.replace(/^Construtora\s+/i, '') ?? '—', Fase: 'Na planta', Entrega: g.entrega ?? '—', Quartos: (resumoUnidades(g).split(',')[0] || '—').replace(/ quartos?$/, ''), Vagas: '—',
+      'Área': resumoUnidades(g).split(', ').slice(1).join(', ') || '—', 'Distância do mar': '—', 'A partir de': g.totalMin !== null ? brl(g.totalMin) : '—',
+      Entrada: g.entradaMin !== null ? brl(g.entradaMin) : '—',
+      Parcelas: [f?.mensais && `${f.mensais.n} x ${brl(f.mensais.valor)}`, f?.anuais && `${f.anuais.n} anual x ${brl(f.anuais.valor)}`].filter(Boolean).join(' + ') || '—',
+      Chaves: f?.chaves ? brl(f.chaves) : '—', 'O que falta': f?.saldo ? `${brl(f.saldo)} (você financia no banco)` : '—',
+      'Renda necessária': '—', 'Apartamentos disponíveis': String(g.unidades.length), 'Registro de incorporação (R.I.)': riTexto(g.ri).replace(/^R\.I\.\s*/, ''), Tabela: 'cadastro do ImobDeal',
+    },
+  };
+};
+const itens: Coluna[] = [];
+for (const sl of [...new Set(slugs)]) {
+  const g = grupoDaUrl(grupos, sl);
+  const c = g ? colGrupo(g) : (() => { const l = lancPorSlug(sl); return l ? colFixo(l) : undefined; })();
+  if (c && !itens.some((x) => x.href === c.href)) itens.push(c);
+}
+itens.splice(3);
+const linhas = ['Bairro', 'Construtora', 'Fase', 'Entrega', 'Quartos', 'Vagas', 'Área', 'Distância do mar', 'A partir de', 'Entrada', 'Parcelas', 'Chaves', 'O que falta', 'Renda necessária', 'Apartamentos disponíveis', 'Registro de incorporação (R.I.)', 'Tabela'];
+---
+<Base titulo="Comparar lançamentos em Praia Grande" descricao="Compare lado a lado entrada, parcelas, chaves, renda e entrega dos lançamentos de Praia Grande." canonico="/lancamentos" noindex>
+  <Migalha itens={[{ nome: 'Lançamentos', href: '/lancamentos' }, { nome: 'Comparar' }]} />
+  <div class="conteiner">
+    <header class="lc-topo">
+      <h1>Comparar lançamentos</h1>
+      <p class="lc-sub">Valores do apartamento mais em conta de cada um. Para trocar, volte à <a href="/lancamentos">lista</a> e marque até 3.</p>
+    </header>
+    {itens.length < 2 ? (
+      <p class="lc-vazio">Escolha pelo menos 2 lançamentos na <a href="/lancamentos">lista</a> e toque em "Comparar".</p>
+    ) : (
+      <section class="lc-sec">
+        <div class="lc-tab-wrap" tabindex="0" role="region" aria-label="Tabela de comparação">
+          <table class="lc-cmp-tab">
+            <thead>
+              <tr>
+                <td></td>
+                {itens.map((l) => (
+                  <th scope="col">
+                    {l.thumb && <a href={l.href} tabindex="-1" aria-hidden="true"><img src={l.thumb.src} width={l.thumb.w} height={l.thumb.h} alt={`${l.nome}, lançamento em Praia Grande`} loading="lazy" decoding="async" /></a>}
+                    {!l.thumb && l.foto && <a href={l.href} tabindex="-1" aria-hidden="true"><img src={l.foto} width="160" height="120" alt={`${l.nome}, lançamento em Praia Grande`} loading="lazy" decoding="async" /></a>}
+                    <a href={l.href}>{l.nome}</a>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {linhas.map((rot) => (
+                <tr>
+                  <th scope="row">{rot}</th>
+                  {itens.map((l) => <td class:list={{ 'lc-p': rot === 'A partir de' }}>{l.valores[rot]}</td>)}
+                </tr>
+              ))}
+              <tr>
+                <th scope="row"><span class="sr-only">WhatsApp</span></th>
+                {itens.map((l) => <td><a class="btn btn-ouro" href={l.zapHref} rel="noopener noreferrer" target="_blank">Quero este</a></td>)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lc-aviso">Valores podem mudar. A renda é uma estimativa: a parcela deve caber em 30% dela.</p>
+      </section>
+    )}
+  </div>
+</Base>

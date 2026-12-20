@@ -1,0 +1,19 @@
+/* v7 (19/12/2026, Engenheiro): código, simulador, FAQ e R$/m² da home. Paleta: branco, #14282c, #a8844c, #f6f8f8. */
+.v7-codigo { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem 1.5rem; margin:0 0 1.5rem; padding:.9rem 1.1rem; background:#f6f8f8; border:1px solid #dfe5e6; border-left:3px solid #a8844c; border-radius:6px; color:#14282c; }
+.v7-codigo strong { color:#14282c; }
+.v7-codigo__campo { display:flex; gap:.5rem; flex:0 1 22rem; }
+.v7-codigo input { flex:1; min-width:0; height:2.6rem; padding:0 .8rem; border:1px solid #c9d2d4; border-radius:6px; background:#fff; color:#14282c; font:inherit; }
+.v7-codigo input:focus-visible { outline:2px solid #a8844c; outline-offset:1px; }
+.v7-bloco { padding-block:2.5rem; }
+.v7-sim { display:grid; gap:1.5rem; grid-template-columns:1fr; padding-block:2.5rem; }
+.v7-sim .simulador { background:#fff; border:1px solid #dfe5e6; border-radius:8px; padding:1rem 1.25rem; }
+.v7-sim .sim-cta { margin:1rem 0 0; }
+@media (min-width:900px) { .v7-sim { grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; } }
+.v7-faq { display:grid; gap:.6rem; max-width:52rem; margin-inline:auto; }
+.v7-faq details { background:#fff; border:1px solid #dfe5e6; border-radius:6px; }
+.v7-faq summary { cursor:pointer; padding:.9rem 1.1rem; font-weight:600; color:#14282c; list-style-position:inside; }
+.v7-faq summary:focus-visible { outline:2px solid #a8844c; outline-offset:2px; }
+.v7-faq details[open] { border-color:#a8844c; }
+.v7-faq details p { margin:0; padding:0 1.1rem 1rem; color:#33474b; line-height:1.55; }
+.bairros-m2 { color:#7a5f31; font-weight:600; white-space:nowrap; }
+@media (max-width: 720px) { .v7-codigo { padding: .8rem; } .v7-codigo__campo { flex: 1 1 100%; width: 100%; box-sizing: border-box; } .v7-codigo__campo button { flex: 0 0 auto; } }

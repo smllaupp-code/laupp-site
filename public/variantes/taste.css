@@ -1,0 +1,369 @@
+/* =====================================================================================================
+   VARIANTE "taste" (skill taste-skill / design-taste-frontend) — 09/11/2026
+   Direção: "o lugar carrega" — a orla fotografada pelo Samuel é o argumento; o resto do site fica quieto,
+   em papel areia, com tipografia editorial (Cormorant Garamond nos títulos, Inter no texto), campos de cor
+   inteiros por capítulo (areia / branco / navy), sem caixas, sem sombras, sem rótulos em caixa-alta.
+   Só CSS. Todo seletor começa com html[data-variante="taste"]. Carrega por último (?v=taste).
+   ===================================================================================================== */
+
+/* ---------- 1. Tokens (claro) ---------- */
+html[data-variante="taste"] {
+  --tt-chao: #F5F1E8;        /* areia: fundo principal */
+  --tt-papel: #FFFFFF;       /* branco: campos e formulários */
+  --tt-passo: #EDE7DA;       /* um passo de tom acima da areia */
+  --tt-tinta: #0E2A38;       /* navy: texto e títulos */
+  --tt-suave: #42555F;       /* texto secundário (7,0:1 sobre areia) */
+  --tt-ouro: #7A5C22;        /* preço sobre claro (5,2:1 sobre areia) */
+  --tt-ouro-navy: #D9C09A;   /* detalhe dourado sobre navy (8,3:1) */
+  --tt-navy: #0E2A38;
+  --tt-navy-2: #16384A;
+  --tt-sobre-navy: #F5F1E8;
+  --tt-campo: #8C857A;       /* borda de campo de formulário (3:1) */
+  --tt-foco: #9A6F1F;        /* anel de foco dourado (3,6:1 sobre areia) */
+  --tt-raio: 2px;
+  --tt-secao: clamp(72px, 3rem + 5vw, 144px);
+  --tt-titulo: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --tt-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tt-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* tokens do site, no tema claro */
+  --fonte-titulo: var(--tt-titulo);
+  --escala-serifa: 1.12;
+  --raio: 2px;
+  --raio-card: 2px;
+  --sombra: none;
+  --sombra-1: none;
+  --sombra-2: none;
+}
+@media (prefers-color-scheme: light) {
+  html[data-variante="taste"]:not([data-theme="dark"]) {
+    --cor-fundo: var(--tt-chao); --cor-fundo-alt: var(--tt-passo); --areia: var(--tt-chao); --areia-2: var(--tt-passo);
+    --cp-cinza: var(--tt-passo); --cp-filtro: var(--tt-passo); --cor-card: var(--tt-papel); --cor-superficie: var(--tt-papel);
+    --cor-texto: var(--tt-tinta); --cor-titulo: var(--tt-tinta); --cor-suave: var(--tt-suave);
+    --cor-preco: var(--tt-ouro); --cp-ouro-texto: var(--tt-ouro); --cor-link-menu: var(--tt-tinta);
+    --cor-botao: var(--tt-navy); --cor-botao-texto: #FFFFFF; --cor-borda: #E2DACB; --cor-borda-campo: var(--tt-campo);
+    --cor-foco: var(--tt-foco);
+  }
+}
+html[data-variante="taste"][data-theme="light"] {
+  --cor-fundo: var(--tt-chao); --cor-fundo-alt: var(--tt-passo); --areia: var(--tt-chao); --areia-2: var(--tt-passo);
+  --cp-cinza: var(--tt-passo); --cp-filtro: var(--tt-passo); --cor-card: var(--tt-papel); --cor-superficie: var(--tt-papel);
+  --cor-texto: var(--tt-tinta); --cor-titulo: var(--tt-tinta); --cor-suave: var(--tt-suave);
+  --cor-preco: var(--tt-ouro); --cp-ouro-texto: var(--tt-ouro); --cor-link-menu: var(--tt-tinta);
+  --cor-botao: var(--tt-navy); --cor-botao-texto: #FFFFFF; --cor-borda: #E2DACB; --cor-borda-campo: var(--tt-campo);
+  --cor-foco: var(--tt-foco);
+}
+/* tema escuro: os mesmos papéis, em navy profundo */
+@media (prefers-color-scheme: dark) {
+  html[data-variante="taste"]:not([data-theme="light"]) {
+    --tt-chao: #0B1A22; --tt-papel: #12293A; --tt-passo: #163247; --tt-tinta: #EDE7DA; --tt-suave: #B4BEC3;
+    --tt-ouro: #D4B88C; --tt-navy: #07121A; --tt-navy-2: #12293A; --tt-campo: #6F8A9A; --tt-foco: #D4B88C;
+  }
+}
+html[data-variante="taste"][data-theme="dark"] {
+  --tt-chao: #0B1A22; --tt-papel: #12293A; --tt-passo: #163247; --tt-tinta: #EDE7DA; --tt-suave: #B4BEC3;
+  --tt-ouro: #D4B88C; --tt-navy: #07121A; --tt-navy-2: #12293A; --tt-campo: #6F8A9A; --tt-foco: #D4B88C;
+}
+
+/* ---------- 2. Base: chão, tipografia, foco ---------- */
+html[data-variante="taste"] body { background: var(--tt-chao); color: var(--tt-tinta); font-family: var(--tt-texto); }
+html[data-variante="taste"] main { background: var(--tt-chao); }
+/* Cormorant usa algarismos antigos por padrão (o "11" vira "ıı"): forçar algarismos alinhados */
+html[data-variante="taste"] h1, html[data-variante="taste"] h2, html[data-variante="taste"] h3, html[data-variante="taste"] .card-preco, html[data-variante="taste"] .dest-card-preco, html[data-variante="taste"] .oport3-preco, html[data-variante="taste"] .preco-lateral, html[data-variante="taste"] .fato-v, html[data-variante="taste"] .barra-fixa-preco strong, html[data-variante="taste"] .preco-cel { font-variant-numeric: lining-nums !important; font-feature-settings: "lnum" 1 !important; }
+html[data-variante="taste"] h1, html[data-variante="taste"] h2 { font-family: var(--tt-titulo); font-weight: 600; letter-spacing: -0.01em; color: var(--tt-tinta); }
+html[data-variante="taste"] :focus-visible { outline: 2px solid var(--tt-foco) !important; outline-offset: 3px !important; box-shadow: none !important; }
+html[data-variante="taste"] ::selection { background: var(--tt-navy); color: var(--tt-sobre-navy); }
+html[data-variante="taste"] .filete { display: none !important; } /* fio dourado decorativo sob cada título */
+
+/* botões: um formato só (canto 2 px), caixa normal, navy chapado */
+html[data-variante="taste"] .btn, html[data-variante="taste"] .btn-cp {
+  border-radius: var(--tt-raio) !important; text-transform: none !important; letter-spacing: 0.01em !important;
+  font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.2 !important; box-shadow: none !important;
+  transition: background-color 160ms var(--tt-ease), color 160ms var(--tt-ease), border-color 160ms var(--tt-ease), transform 120ms var(--tt-ease);
+}
+html[data-variante="taste"] .btn:active, html[data-variante="taste"] .btn-cp:active { transform: translateY(1px); }
+html[data-variante="taste"] .btn-ouro { background: var(--tt-navy) !important; border-color: var(--tt-navy) !important; color: #FFFFFF !important; }
+html[data-variante="taste"] .btn-ouro:hover { background: var(--tt-navy-2) !important; border-color: var(--tt-navy-2) !important; filter: none !important; }
+html[data-variante="taste"] .btn-borda, html[data-variante="taste"] .btn-cp { background: transparent !important; border: 1.5px solid var(--tt-tinta) !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .btn-borda:hover, html[data-variante="taste"] .btn-cp:hover { background: var(--tt-tinta) !important; color: var(--tt-chao) !important; }
+
+/* ---------- 3. Cabeçalho: barra simples, sem vidro, menu em caixa normal ---------- */
+html[data-variante="taste"] .topo { background: var(--tt-chao); border-bottom: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-variante="taste"] .topo--solido { background: var(--tt-chao) !important; }
+html[data-variante="taste"] .menu-desk > a { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 15px !important; line-height: 1 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--tt-tinta); }
+html[data-variante="taste"] .menu-desk > a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+html[data-variante="taste"] .topo .topo-fale { border-radius: var(--tt-raio) !important; font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1 !important; border-width: 1.5px !important; }
+html[data-variante="taste"].js .topo--sobre-hero:not(.topo--solido) { background: transparent; }
+html[data-variante="taste"].js .topo--sobre-hero:not(.topo--solido) .menu > a { color: #FFFFFF; text-shadow: 0 1px 10px rgba(8, 24, 34, 0.45); }
+html[data-variante="taste"].js .topo--sobre-hero:not(.topo--solido) .topo-fale { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: #FFFFFF !important; color: #FFFFFF !important; }
+html[data-variante="taste"].js .topo--sobre-hero:not(.topo--solido) .topo-fale:hover { background: #FFFFFF !important; color: var(--tt-navy) !important; border-color: #FFFFFF !important; }
+
+/* ---------- 4. Topo com foto: a orla emoldurada em areia, título e busca no céu ---------- */
+html[data-variante="taste"] .hero3 { margin: 0 14px; border-radius: var(--tt-raio); overflow: hidden; min-height: clamp(640px, calc(100svh - 14px), 920px) !important; justify-content: flex-start !important; }
+/* véu navy só na faixa do céu, até 40 % (regra da marca) */
+html[data-variante="taste"] .hero3::after { /* taste-skill-ignore: véu neutro sobre foto (exceção da regra) */ background: linear-gradient(180deg, rgba(14, 42, 56, 0.40) 0%, rgba(14, 42, 56, 0.40) 30%, rgba(14, 42, 56, 0.12) 52%, rgba(14, 42, 56, 0) 72%, rgba(14, 42, 56, 0.18) 100%) !important; }
+html[data-variante="taste"] .hero3 .hero3-foto { filter: brightness(0.93); } /* leve, para o menu branco passar de 4,5:1 sobre o céu */
+html[data-variante="taste"] .hero3-in { align-items: center !important; padding-top: calc(var(--topo-alt) + clamp(56px, 7vh, 96px)) !important; padding-bottom: 48px !important; }
+html[data-variante="taste"] .hero3-bloco { align-items: center !important; text-align: center !important; width: min(1120px, 100%) !important; }
+html[data-variante="taste"] .hero3 .hero3-titulo {
+  font-family: var(--tt-titulo) !important; font-weight: 500 !important; font-size: clamp(2.3rem, 0.6rem + 6.1vw, 6.5rem) !important;
+  line-height: 1 !important; letter-spacing: -0.02em !important; white-space: nowrap !important; text-align: center !important;
+  color: #FFFFFF !important; text-shadow: none !important;
+}
+html[data-variante="taste"] .hero3-acento { display: inline !important; color: inherit !important; }
+
+/* busca: uma régua branca chapada, cantos retos, rótulos em caixa normal */
+html[data-variante="taste"] .busca4-bloco { max-width: 1120px !important; margin-top: clamp(28px, 4vh, 44px) !important; padding: 0 !important; border-radius: var(--tt-raio) !important; box-shadow: none !important; background: var(--tt-papel) !important; overflow: hidden; }
+html[data-variante="taste"] .busca4 { align-items: stretch !important; }
+html[data-variante="taste"] .b4-campo { /* taste-skill-ignore: divisão entre campos de formulário */ border-left: 1px solid var(--tt-passo) !important; padding-top: 14px !important; padding-bottom: 14px !important; min-height: 84px !important; }
+html[data-variante="taste"] .b4-campo:first-child { border-left: 0 !important; }
+html[data-variante="taste"] .busca4 .b4-rot { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 13px !important; line-height: 1.2 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--tt-suave) !important; margin-bottom: 6px !important; }
+html[data-variante="taste"] .b4-ico { color: var(--tt-tinta) !important; opacity: 0.55; }
+html[data-variante="taste"] .b4-campo select, html[data-variante="taste"] .b4-campo input, html[data-variante="taste"] .busca4 .combo summary, html[data-variante="taste"] .b4-minmax input { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 17px !important; line-height: 1.3 !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .busca4 .b4-ver { margin: 0 !important; align-self: stretch !important; min-height: 84px !important; min-width: 208px !important; border-radius: 0 !important; font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 16px !important; line-height: 1 !important; letter-spacing: 0.01em !important; text-transform: none !important; }
+html[data-variante="taste"] .b4-codigo { /* taste-skill-ignore: campo de formulário */ border-top: 1px solid var(--tt-passo) !important; background: var(--tt-papel) !important; padding: 8px 16px 8px 54px !important; }
+html[data-variante="taste"] .b4-codigo input { font-size: 15px !important; color: var(--tt-tinta); }
+html[data-variante="taste"] .b4-cod-btn { border-radius: var(--tt-raio) !important; border-color: var(--tt-campo) !important; }
+html[data-variante="taste"] .b4-cod-btn:hover { background: var(--tt-chao) !important; }
+
+/* PC: a régua de busca fica branca; a busca por código vira uma tira curta logo abaixo, sem faixa vazia */
+@media (min-width: 900px) {
+  html[data-variante="taste"] .busca4-bloco { background: transparent !important; box-shadow: none !important; overflow: visible; }
+  html[data-variante="taste"] .busca4 { background: var(--tt-papel); border-radius: var(--tt-raio); overflow: hidden; }
+  html[data-variante="taste"] .b4-codigo { width: fit-content !important; margin: 10px 0 0 !important; padding: 6px 6px 6px 20px !important; border-top: 0 !important; border-radius: var(--tt-raio) !important; }
+  html[data-variante="taste"] .b4-codigo input { flex: 0 0 300px !important; }
+}
+
+/* ---------- 5. Títulos de seção: serifa grande, à esquerda, sem fio ---------- */
+html[data-variante="taste"] .secao { padding-block: var(--tt-secao) !important; }
+html[data-variante="taste"] .secao-titulo, html[data-variante="taste"] .conteiner h2.secao-titulo, html[data-variante="taste"] .dest-hero-cab h2 {
+  font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2.25rem, 1.3rem + 2.6vw, 3.75rem) !important;
+  line-height: 1.02 !important; letter-spacing: -0.015em !important; text-align: left !important; color: var(--tt-tinta) !important; margin: 0 !important;
+}
+html[data-variante="taste"] .secao-sub { text-align: left !important; margin: 14px 0 0 !important; max-width: 56ch; font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 17px !important; line-height: 1.55 !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .secao > .carrossel, html[data-variante="taste"] .secao > .abas, html[data-variante="taste"] .secao > .bairros-grade, html[data-variante="taste"] .secao > .buscas-home { margin-top: clamp(32px, 3vw, 48px) !important; }
+
+/* campos de cor por capítulo (fundo de borda a borda) */
+html[data-variante="taste"] .conteiner--home.secao { position: relative; }
+html[data-variante="taste"] section[aria-labelledby="atalhos-titulo"],
+html[data-variante="taste"] .links-home:not(.links-home-buscas) { background: var(--tt-papel); box-shadow: 0 0 0 100vmax var(--tt-papel); clip-path: inset(0 -100vmax); }
+html[data-variante="taste"] section[aria-labelledby="destaques-titulo"],
+html[data-variante="taste"] section[aria-labelledby="blog-titulo"],
+html[data-variante="taste"] .links-home-buscas { background: var(--tt-chao); }
+
+/* ---------- 6. "Selecionados para você": fotos grandes, texto direto no papel ---------- */
+html[data-variante="taste"] .dest-hero { background: var(--tt-chao) !important; padding-block: var(--tt-secao) !important; }
+html[data-variante="taste"] .dest-hero-cab { align-items: flex-end !important; margin-bottom: clamp(28px, 3vw, 44px) !important; }
+html[data-variante="taste"] .dest-hero-todos { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 15px !important; line-height: 1.3 !important; color: var(--tt-tinta) !important; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; border: 0 !important; box-shadow: none !important; }
+html[data-variante="taste"] .dest-hero-lista { gap: clamp(16px, 2vw, 28px) !important; }
+html[data-variante="taste"] .dest-card { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+html[data-variante="taste"] .dest-card img { border-radius: var(--tt-raio) !important; aspect-ratio: 4 / 3; object-fit: cover; width: 100%; height: auto !important; transition: transform 500ms var(--tt-ease), filter 300ms var(--tt-ease); }
+html[data-variante="taste"] .dest-card:hover img { filter: brightness(1.04); }
+html[data-variante="taste"] .dest-card-corpo { padding: 16px 0 0 !important; background: transparent !important; gap: 4px; }
+html[data-variante="taste"] .dest-card-bairro { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .dest-card-preco { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: 30px !important; line-height: 1.1 !important; color: var(--tt-ouro) !important; }
+html[data-variante="taste"] .dest-card-titulo { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 16px !important; line-height: 1.4 !important; color: var(--tt-tinta) !important; }
+
+/* ---------- 7. Atalhos (frente mar, vista mar...): índice tipográfico, sem caixas ---------- */
+html[data-variante="taste"] .icone6 { gap: 14px !important; color: var(--tt-tinta) !important; border-radius: var(--tt-raio); padding: 12px 8px !important; transition: background-color 160ms var(--tt-ease); }
+html[data-variante="taste"] .icone6:hover { background: var(--tt-chao) !important; }
+html[data-variante="taste"] .icone6 svg { color: var(--tt-tinta) !important; opacity: 0.8; }
+html[data-variante="taste"] .icone6 span { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: 22px !important; line-height: 1.15 !important; color: var(--tt-tinta) !important; letter-spacing: 0 !important; }
+
+/* ---------- 8. Cartão de imóvel (destaques, lista, parecidos) ---------- */
+html[data-variante="taste"] .card { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; }
+html[data-variante="taste"] .card:hover { box-shadow: none !important; transform: none !important; }
+html[data-variante="taste"] .card-foto { border-radius: var(--tt-raio) !important; overflow: hidden !important; }
+html[data-variante="taste"] .card-foto img { transition: transform 600ms var(--tt-ease); }
+html[data-variante="taste"] .card:hover .card-foto img { transform: scale(1.025); }
+html[data-variante="taste"] .card-corpo { padding: 16px 0 0 !important; background: transparent !important; }
+html[data-variante="taste"] .card-local { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; color: var(--tt-suave) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-variante="taste"] .card h2, html[data-variante="taste"] .card h3 { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 17px !important; line-height: 1.35 !important; color: var(--tt-tinta) !important; margin: 6px 0 0 !important; }
+html[data-variante="taste"] .card h2 a, html[data-variante="taste"] .card h3 a { color: inherit !important; }
+html[data-variante="taste"] .card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+html[data-variante="taste"] .card-linha { margin-top: 10px !important; align-items: baseline !important; }
+html[data-variante="taste"] .card-preco { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: 28px !important; line-height: 1.05 !important; color: var(--tt-ouro) !important; }
+html[data-variante="taste"] .card .codigo { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 13px !important; line-height: 1.2 !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .card-icones { background: transparent !important; border: 0 !important; padding: 12px 0 0 !important; margin: 0 !important; justify-content: flex-start !important; gap: 0 !important; }
+html[data-variante="taste"] .card-icones li { border: 0 !important; background: transparent !important; flex: 0 0 auto !important; align-items: flex-start !important; text-align: left !important; padding: 0 20px 0 0 !important; }
+html[data-variante="taste"] .card-icones svg { display: none !important; }
+html[data-variante="taste"] .card-icones b { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.2 !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .card-icones small { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 13px !important; line-height: 1.3 !important; color: var(--tt-suave) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-variante="taste"] .selo { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 13px !important; line-height: 1.2 !important; letter-spacing: 0.01em !important; text-transform: lowercase !important; padding: 6px 10px !important; border-radius: var(--tt-raio) !important; background: var(--tt-chao) !important; color: var(--tt-tinta) !important; display: inline-block; }
+html[data-variante="taste"] .selo::first-letter { text-transform: uppercase; }
+html[data-variante="taste"] .card-conta { border-radius: var(--tt-raio) !important; font-size: 13px !important; }
+
+/* carrossel: setas e pontos discretos */
+html[data-variante="taste"] .carrossel-btn { box-shadow: none !important; background: var(--tt-papel) !important; color: var(--tt-tinta) !important; border: 1.5px solid var(--tt-tinta) !important; transition: background-color 160ms var(--tt-ease), color 160ms var(--tt-ease); }
+html[data-variante="taste"] .carrossel-btn:hover:not(:disabled) { background: var(--tt-tinta) !important; color: var(--tt-chao) !important; }
+html[data-variante="taste"] .carrossel-btn:disabled { opacity: 0.35; }
+html[data-variante="taste"] .carrossel-ponto { background: var(--tt-campo) !important; }
+html[data-variante="taste"] .carrossel-ponto.on { background: var(--tt-tinta) !important; }
+
+/* abas Comprar / Super destaque: texto sublinhado, não pílulas */
+html[data-variante="taste"] .abas-lista { gap: 28px !important; justify-content: flex-start !important; margin-bottom: 28px !important; }
+html[data-variante="taste"] .abas-lista button { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 8px 0 !important; min-height: 44px; font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 16px !important; line-height: 1 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--tt-suave) !important; box-shadow: inset 0 -2px 0 transparent !important; }
+html[data-variante="taste"] .abas-lista button[aria-selected="true"] { color: var(--tt-tinta) !important; box-shadow: inset 0 -2px 0 var(--tt-tinta) !important; }
+
+/* ---------- 9. Oportunidades: capítulo navy ---------- */
+html[data-variante="taste"] .faixa-cinza { background: var(--tt-navy) !important; }
+html[data-variante="taste"] .faixa-cinza .secao-titulo, html[data-variante="taste"] .faixa-cinza .conteiner h2.secao-titulo { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .faixa-cinza .secao-sub { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .faixa-cinza .carrossel-btn { background: transparent !important; border-color: var(--tt-sobre-navy) !important; color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .faixa-cinza .carrossel-btn:hover:not(:disabled) { background: var(--tt-sobre-navy) !important; color: var(--tt-navy) !important; }
+html[data-variante="taste"] .faixa-cinza .carrossel-ponto { background: rgba(245, 241, 232, 0.45) !important; }
+html[data-variante="taste"] .faixa-cinza .carrossel-ponto.on { background: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .faixa-cinza :focus-visible { outline-color: var(--tt-ouro-navy) !important; }
+html[data-variante="taste"] .oport3 { border-radius: var(--tt-raio) !important; box-shadow: none !important; }
+html[data-variante="taste"] .oport3 > img { border-radius: var(--tt-raio) !important; }
+html[data-variante="taste"] .oport3-cartao { border-radius: var(--tt-raio) !important; box-shadow: none !important; padding: clamp(24px, 2.4vw, 36px) !important; background: var(--tt-papel) !important; }
+html[data-variante="taste"] .oport3-tag { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .oport3-cartao h3 { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(1.5rem, 1.2rem + 0.6vw, 1.875rem) !important; line-height: 1.12 !important; letter-spacing: -0.005em !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .oport3-cartao h3 a { color: inherit !important; }
+html[data-variante="taste"] .oport3-dados { color: var(--tt-tinta) !important; font-size: 15px !important; }
+html[data-variante="taste"] .oport3-dados svg { opacity: 0.6; }
+html[data-variante="taste"] .oport3-preco { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.6rem + 1vw, 2.5rem) !important; line-height: 1 !important; color: var(--tt-ouro) !important; }
+html[data-variante="taste"] .oport3-m2 { font-size: 14px !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .oport3-cartao .btn { min-height: 48px !important; }
+
+/* ---------- 10. Conteúdos (blog): imagem + manchete, sem caixa ---------- */
+html[data-variante="taste"] .post3 { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; overflow: visible !important; }
+html[data-variante="taste"] .post3 img { border-radius: var(--tt-raio) !important; transition: filter 300ms var(--tt-ease); }
+html[data-variante="taste"] .post3:hover img { filter: brightness(1.05); }
+html[data-variante="taste"] .post3 > * { padding-left: 0 !important; padding-right: 0 !important; }
+html[data-variante="taste"] .post3-sec { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-ouro) !important; margin-top: 16px !important; }
+html[data-variante="taste"] .post3 strong { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(1.375rem, 1.2rem + 0.4vw, 1.625rem) !important; line-height: 1.12 !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .post3:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+html[data-variante="taste"] .post3-resumo { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 15px !important; line-height: 1.55 !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .post3 small { font-size: 13px !important; color: var(--tt-suave) !important; }
+
+/* ---------- 11. Bairros ---------- */
+html[data-variante="taste"] .bairros-grade { gap: clamp(20px, 3vw, 48px) !important; }
+html[data-variante="taste"] .bairros-capa { border-radius: var(--tt-raio) !important; box-shadow: none !important; }
+html[data-variante="taste"] .bairros-capa-eyebrow { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-variante="taste"] .bairros-capa-txt strong { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3.25rem) !important; line-height: 1 !important; }
+html[data-variante="taste"] .bairros-capa-btn { border-radius: var(--tt-raio) !important; text-transform: none !important; letter-spacing: 0.01em !important; font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1 !important; background: #FFFFFF !important; color: var(--tt-navy) !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-variante="taste"] .bairros-lista { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; column-gap: clamp(24px, 3vw, 48px) !important; }
+html[data-variante="taste"] .bairros-lista li { border: 0 !important; }
+html[data-variante="taste"] .bairros-lista a { border: 0 !important; border-radius: var(--tt-raio) !important; padding-inline: 12px !important; box-shadow: none !important; transition: background-color 160ms var(--tt-ease); }
+html[data-variante="taste"] .bairros-lista a:hover { background: var(--tt-chao) !important; }
+html[data-variante="taste"] .bairros-lista strong { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: 21px !important; line-height: 1.2 !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .bairros-lista svg { color: var(--tt-tinta) !important; opacity: 0.55; }
+html[data-variante="taste"] .bairros-n { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 14px !important; line-height: 1.2 !important; color: var(--tt-suave) !important; }
+
+/* ---------- 12. Buscas populares: lista em colunas, à esquerda ---------- */
+html[data-variante="taste"] .buscas-home { display: block !important; columns: 3 280px; column-gap: clamp(24px, 3vw, 56px); text-align: left !important; padding: 0 !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+html[data-variante="taste"] .buscas-home li { break-inside: avoid; margin: 0 !important; padding: 0 !important; text-align: left !important; }
+html[data-variante="taste"] .buscas-home a { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 16px !important; line-height: 1.35 !important; color: var(--tt-tinta) !important; text-decoration: none !important; }
+html[data-variante="taste"] .buscas-home a:hover { text-decoration: underline !important; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+/* ---------- 13. Rodapé: navy, sem fio, títulos em caixa normal ---------- */
+html[data-variante="taste"] .rodape { background: var(--tt-navy) !important; border-top: 0 !important; padding-top: clamp(64px, 6vw, 104px) !important; }
+html[data-variante="taste"] .rodape-tit { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.3 !important; letter-spacing: 0.01em !important; text-transform: lowercase !important; color: var(--tt-ouro-navy) !important; display: inline-block; }
+html[data-variante="taste"] .rodape-tit::first-letter { text-transform: uppercase; }
+html[data-variante="taste"] .rodape-col a, html[data-variante="taste"] .rodape-col span:not(.rodape-tit) { font-size: 15px !important; color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .rodape-col a:hover { color: var(--tt-ouro-navy) !important; text-decoration: underline; text-underline-offset: 4px; }
+html[data-variante="taste"] .rodape-marca span { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 16px !important; line-height: 1.55 !important; max-width: 30ch; }
+html[data-variante="taste"] .rodape-redes a { border-radius: 50% !important; border-color: rgba(245, 241, 232, 0.6) !important; color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .rodape-base { border-top: 0 !important; font-size: 13px !important; line-height: 1.6 !important; color: rgba(245, 241, 232, 0.82) !important; }
+html[data-variante="taste"] .rodape-base a { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .rodape :focus-visible { outline-color: var(--tt-ouro-navy) !important; }
+
+/* ---------- 14. Lista /imoveis: painel em tom de areia, controles retos ---------- */
+html[data-variante="taste"] .lista-wrap { background: var(--tt-chao); }
+html[data-variante="taste"] .painel-pe { background: var(--tt-passo) !important; border-top: 0 !important; box-shadow: none !important; }
+html[data-variante="taste"] .painel { background: var(--tt-passo) !important; border: 0 !important; box-shadow: none !important; }
+html[data-variante="taste"] .grupo-tit { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .painel .select-cp, html[data-variante="taste"] .painel .combo summary, html[data-variante="taste"] .par-minmax input, html[data-variante="taste"] .campo-lupa input, html[data-variante="taste"] .ordenar--canto select {
+  border-radius: var(--tt-raio) !important; background-color: var(--tt-papel) !important; border-color: var(--tt-campo) !important; color: var(--tt-tinta) !important; font-size: 15px;
+}
+html[data-variante="taste"] .pilula span, html[data-variante="taste"] .seg span { border-radius: var(--tt-raio) !important; background: var(--tt-papel) !important; border-color: var(--tt-campo) !important; color: var(--tt-tinta) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; }
+html[data-variante="taste"] .pilula input:checked + span, html[data-variante="taste"] .seg input:checked + span { background: var(--tt-navy) !important; border-color: var(--tt-navy) !important; color: #FFFFFF !important; }
+html[data-variante="taste"] .chk { font-size: 15px !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .chk input { accent-color: var(--tt-navy); }
+html[data-variante="taste"] .resultados h1, html[data-variante="taste"] .pagina-topo h1 { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem) !important; line-height: 1.05 !important; letter-spacing: -0.015em !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .grade--lista-imoveis { column-gap: clamp(16px, 2vw, 28px) !important; row-gap: clamp(36px, 3.4vw, 52px) !important; }
+html[data-variante="taste"] .trilha, html[data-variante="taste"] .trilha a { font-size: 14px !important; color: var(--tt-suave) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-variante="taste"] .paginacao a, html[data-variante="taste"] .paginacao span { border-radius: var(--tt-raio) !important; }
+html[data-variante="taste"] .paginacao [aria-current="page"] { background: var(--tt-navy) !important; color: #FFFFFF !important; border-color: var(--tt-navy) !important; }
+
+/* ---------- 15. Ficha do imóvel ---------- */
+html[data-variante="taste"] .galeria-grade { gap: 6px !important; }
+html[data-variante="taste"] .galeria-grade .g-item, html[data-variante="taste"] .galeria-grade img { border-radius: var(--tt-raio) !important; }
+html[data-variante="taste"] .btn-claro { border-radius: var(--tt-raio) !important; box-shadow: none !important; font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 14px !important; line-height: 1 !important; }
+html[data-variante="taste"] #imovel-titulo { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.4rem + 1.6vw, 2.875rem) !important; line-height: 1.06 !important; letter-spacing: -0.015em !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .fatos { gap: 0 !important; background: var(--tt-papel); border-radius: var(--tt-raio); padding: 20px 8px !important; }
+html[data-variante="taste"] .fatos li { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 16px !important; }
+html[data-variante="taste"] .fatos svg { display: none !important; }
+html[data-variante="taste"] .fato-v { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: 28px !important; line-height: 1.05 !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .fato-r { font-family: var(--tt-texto) !important; font-weight: 400 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .descricao h2, html[data-variante="taste"] #carac-titulo, html[data-variante="taste"] #sim-titulo, html[data-variante="taste"] #parecidos-titulo, html[data-variante="taste"] #nao-achou-titulo {
+  font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(1.75rem, 1.4rem + 0.9vw, 2.25rem) !important; line-height: 1.1 !important;
+  letter-spacing: -0.01em !important; text-transform: none !important; color: var(--tt-tinta) !important;
+}
+html[data-variante="taste"] .desc-texto p { font-size: 17px !important; line-height: 1.65 !important; color: var(--tt-tinta) !important; max-width: 68ch; }
+html[data-variante="taste"] .ler-mais { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1 !important; color: var(--tt-tinta) !important; text-decoration: underline; text-underline-offset: 5px; }
+html[data-variante="taste"] .carac-grupo h3 { font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.3 !important; letter-spacing: 0.01em !important; text-transform: none !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .caracs li { font-size: 15px !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .simulador { background: var(--tt-papel) !important; border: 0 !important; box-shadow: none !important; border-radius: var(--tt-raio) !important; padding: clamp(24px, 3vw, 40px) !important; }
+html[data-variante="taste"] .simulador .campo > span, html[data-variante="taste"] .simulador label > span:first-child { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .sim-resultado { background: var(--tt-chao) !important; border: 0 !important; border-radius: var(--tt-raio) !important; }
+html[data-variante="taste"] .lateral { background: var(--tt-papel) !important; border: 0 !important; box-shadow: none !important; border-radius: var(--tt-raio) !important; }
+html[data-variante="taste"] .lateral-topo { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .lateral-topo span { color: var(--tt-suave) !important; }
+html[data-variante="taste"] .preco-lateral .rot-valor { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-suave) !important; }
+html[data-variante="taste"] .preco-lateral span:last-child { font-family: var(--tt-titulo) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.6rem + 0.8vw, 2.375rem) !important; line-height: 1 !important; color: var(--tt-ouro) !important; }
+html[data-variante="taste"] .custos dt, html[data-variante="taste"] .custos dd { font-size: 15px !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .form-lead .campo, html[data-variante="taste"] .simulador .campo { font-size: 14px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .form-lead .campo input, html[data-variante="taste"] .form-lead .campo textarea, html[data-variante="taste"] .simulador .campo input { font-size: 16px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html[data-variante="taste"] .form-lead .campo > span, html[data-variante="taste"] .form-lead label > span:first-child { font-family: var(--tt-texto) !important; font-weight: 500 !important; font-size: 14px !important; line-height: 1.3 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tt-tinta) !important; }
+html[data-variante="taste"] .form-lead input, html[data-variante="taste"] .form-lead textarea, html[data-variante="taste"] .simulador input:not([type="range"]) { border-radius: var(--tt-raio) !important; border-color: var(--tt-campo) !important; background: var(--tt-papel) !important; color: var(--tt-tinta) !important; box-shadow: none !important; }
+html[data-variante="taste"] .btn-whats { border-radius: var(--tt-raio) !important; text-transform: none !important; letter-spacing: 0.01em !important; font-family: var(--tt-texto) !important; font-weight: 600 !important; font-size: 15px !important; line-height: 1.2 !important; box-shadow: none !important; }
+html[data-variante="taste"] .parecidos { background: var(--tt-papel) !important; }
+html[data-variante="taste"] .parecidos .carrossel-btn { background: var(--tt-papel) !important; }
+
+/* "Encontrar imóvel ideal?": de faixa dourada para capítulo navy (dourado só como detalhe) */
+html[data-variante="taste"] .nao-achou { background: var(--tt-navy) !important; }
+html[data-variante="taste"] .nao-achou h2, html[data-variante="taste"] .nao-achou #nao-achou-titulo, html[data-variante="taste"] .nao-achou p { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .nao-achou .nao-achou-in > div p { font-size: 17px !important; line-height: 1.55 !important; }
+html[data-variante="taste"] .nao-achou .form-lead .campo > span, html[data-variante="taste"] .nao-achou .form-lead label > span:first-child { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .nao-achou .form-lead .campo { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .nao-achou .lgpd, html[data-variante="taste"] .nao-achou .aviso-form { color: var(--tt-sobre-navy) !important; }
+html[data-variante="taste"] .nao-achou .lgpd a { color: var(--tt-ouro-navy) !important; }
+html[data-variante="taste"] .nao-achou .btn-ouro { background: var(--tt-sobre-navy) !important; border-color: var(--tt-sobre-navy) !important; color: #0E2A38 !important; }
+html[data-variante="taste"] .nao-achou .btn-ouro:hover { background: #FFFFFF !important; border-color: #FFFFFF !important; }
+html[data-variante="taste"] .nao-achou :focus-visible { outline-color: var(--tt-ouro-navy) !important; }
+
+/* ---------- 16. Celular ---------- */
+@media (max-width: 899px) {
+  html[data-variante="taste"] .hero3 { margin: 0 8px; min-height: auto !important; }
+  html[data-variante="taste"] .hero3-in { padding: calc(var(--topo-alt) + 20px) 14px 20px !important; align-items: center !important; }
+  html[data-variante="taste"] .hero3 .hero3-titulo { font-size: clamp(1.75rem, 9.4vw, 2.6rem) !important; font-weight: 600 !important; letter-spacing: -0.02em !important; }
+  html[data-variante="taste"] .busca4-bloco { margin-top: 18px !important; padding: 18px 16px 16px !important; box-shadow: none !important; }
+  html[data-variante="taste"] .b4-campo { border-left: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  html[data-variante="taste"] .busca4 .b4-rot { font-size: 14px !important; color: var(--tt-tinta) !important; }
+  html[data-variante="taste"] .b4-campo select, html[data-variante="taste"] .b4-campo input, html[data-variante="taste"] .busca4 .combo summary, html[data-variante="taste"] .b4-minmax input { min-height: 50px !important; border-radius: var(--tt-raio) !important; border-color: var(--tt-campo) !important; font-size: 17px !important; }
+  html[data-variante="taste"] .b4-minmax input:first-child { border-radius: var(--tt-raio) 0 0 var(--tt-raio) !important; }
+  html[data-variante="taste"] .b4-minmax input:last-child { border-radius: 0 var(--tt-raio) var(--tt-raio) 0 !important; }
+  html[data-variante="taste"] .busca4 .b4-ver { min-height: 54px !important; margin-top: 16px !important; border-radius: var(--tt-raio) !important; width: 100% !important; }
+  html[data-variante="taste"] .b4-codigo { padding: 14px 0 0 !important; margin-top: 14px !important; }
+  html[data-variante="taste"] .b4-codigo input { border-radius: var(--tt-raio) !important; border-color: var(--tt-campo) !important; min-height: 50px !important; }
+  html[data-variante="taste"] .b4-cod-btn { width: 50px !important; height: 50px !important; }
+  html[data-variante="taste"] .secao-titulo, html[data-variante="taste"] .conteiner h2.secao-titulo, html[data-variante="taste"] .dest-hero-cab h2 { font-size: clamp(2rem, 8.6vw, 2.4rem) !important; }
+  html[data-variante="taste"] .secao-sub { font-size: 16px !important; }
+  html[data-variante="taste"] .dest-hero-cab { flex-wrap: wrap; gap: 8px 16px; }
+  html[data-variante="taste"] .icone6 span { font-size: 19px !important; }
+  html[data-variante="taste"] .fatos { padding: 16px 4px !important; row-gap: 16px !important; }
+  html[data-variante="taste"] .buscas-home { columns: 1; }
+}
+
+/* ---------- 17. Movimento: só retorno a toque/hover; nada entra ao rolar (DESIGN.md §6) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-variante="taste"] *, html[data-variante="taste"] *::before, html[data-variante="taste"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  html[data-variante="taste"] .card:hover .card-foto img { transform: none; }
+}
+
+/* lista no celular: botão flutuante "Filtros" em navy, canto reto, caixa normal */
+html[data-variante="taste"] .barra-lista { background: var(--tt-navy) !important; border-radius: var(--tt-raio) !important; box-shadow: 0 6px 18px rgba(8, 24, 34, 0.25) !important; /* taste-skill-ignore: botão flutuante real */ }
+html[data-variante="taste"] .barra-lista, html[data-variante="taste"] .barra-lista button, html[data-variante="taste"] .barra-lista span { color: #FFFFFF !important; text-transform: none !important; letter-spacing: 0.01em !important; font-weight: 600 !important; font-size: 15px !important; }
+html[data-variante="taste"] .barra-lista button { background: transparent !important; }

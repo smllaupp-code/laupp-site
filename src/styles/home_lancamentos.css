@@ -1,0 +1,86 @@
+/* Home: seção "Lançamentos" (10/11/2026, Samuel). Substitui "Oportunidades únicas".
+   Um cartão com o lançamento de MENOR ENTRADA + botão "Ver todos os lançamentos".
+   PC: foto larga com o cartão por cima à direita. Celular: foto em cima, cartão embaixo (nada sobre a foto). */
+.hl-card { position: relative; border-radius: var(--r-2); overflow: hidden; min-height: clamp(380px, 31vw, 560px); background: var(--navy); }
+.hl-foto { position: absolute; inset: 0; display: block; }
+.hl-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hl-credito { position: absolute; left: 12px; bottom: 10px; font-size: 11px; color: rgba(255, 255, 255, 0.85); background: rgba(14, 42, 56, 0.55); padding: 2px 8px; border-radius: 4px; }
+.hl-cartao { position: absolute; right: clamp(16px, 3vw, 56px); top: 50%; transform: translateY(-50%); width: clamp(300px, 26vw, 400px); background: var(--cor-superficie); color: var(--cor-texto); border-radius: var(--r-2); padding: 28px; display: flex; flex-direction: column; gap: 8px; }
+.hl-tag { margin: 0; font-size: var(--fs-1); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cor-suave); }
+.hl-cartao h3 { margin: 0; font-family: var(--fonte-titulo); font-size: var(--fs-4); line-height: 1.3; }
+.hl-cartao h3 a { color: var(--cor-titulo); text-decoration: none; }
+.hl-cartao h3 a:hover { text-decoration: underline; }
+.hl-dados { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: var(--fs-2); color: var(--cor-texto); }
+.hl-dados li + li::before { content: '·'; margin: 0 10px; color: var(--cor-suave); }
+.hl-entrada { margin: 6px 0 0; font-family: var(--fonte-titulo); font-size: var(--fs-5); font-weight: 600; line-height: 1.15; color: var(--cor-preco); }
+.hl-entrada span { display: block; font-family: var(--fonte-texto); font-size: var(--fs-2); font-weight: 500; color: var(--cor-texto); margin-bottom: 2px; }
+.hl-legal { margin: 0; font-size: var(--fs-1); line-height: 1.4; color: var(--cor-suave); }
+.hl-cartao .btn { margin-top: 8px; align-self: flex-start; }
+/* mobile_cp.css esconde os "Ver todos" da home (.secao .centro-acao); este fica visível (pedido do Samuel: achar os lançamentos pelo celular). */
+.secao .centro-acao.hl-todos { display: flex; margin-top: 28px; }
+.hl-todos .btn { min-height: 48px; padding-inline: 28px; font-weight: 600; background: var(--navy); border-color: var(--navy); color: #fff; }
+.hl-todos .btn:hover, .hl-todos .btn:focus-visible { background: #16384a; border-color: #16384a; color: #fff; }
+
+@media (max-width: 900px) {
+  .hl-card { min-height: 0; display: flex; flex-direction: column; background: none; overflow: visible; }
+  .hl-foto { position: relative; inset: auto; border-radius: var(--r-2); overflow: hidden; }
+  .hl-foto img { height: auto; aspect-ratio: 16 / 10; }
+  .hl-credito { top: 10px; bottom: auto; }
+  .hl-cartao { position: relative; right: auto; top: auto; transform: none; width: auto; margin: -36px 12px 0; padding: 20px; }
+  .hl-cartao .btn { align-self: stretch; min-height: 52px; justify-content: center; text-align: center; }
+  .hl-todos .btn { display: flex; width: 100%; justify-content: center; min-height: 52px; }
+}
+
+/* 24/11/2026: a moldura neon em degradê pulsando (12/11) saiu a pedido do Samuel ("tirar a cara de I.A."). Cópia em site_lauppackups6-11-24_pre_design_carrossel. O cartão que está à vista fica 100% opaco e os vizinhos mais apagados. */
+
+/* 24/11/2026 (Samuel): carrossel de lançamentos na home. Arrastar com o dedo (celular) ou setas e bolinhas (PC).
+   Cada cartão é o mesmo .hl-card de antes; o trilho só rola na horizontal e encaixa cartão por cartão. */
+.hl-carrossel { position: relative; }
+.hl-trilho { list-style: none; margin: 0 -16px; padding: 18px 16px 22px; display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hl-trilho::-webkit-scrollbar { display: none; }
+.hl-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+.hl-slide .hl-card { height: 100%; }
+.hl-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
+.hl-pontos { display: flex; gap: 4px; }
+.hl-ponto { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.hl-ponto::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: rgba(14, 42, 56, 0.28); transition: background .2s ease, transform .2s ease; }
+.hl-ponto.ativo::before { background: var(--cor-preco, #b3883f); transform: scale(1.35); }
+.hl-ponto:focus-visible, .hl-seta:focus-visible { outline: 2px solid var(--cor-preco, #b3883f); outline-offset: 2px; border-radius: 50%; }
+.hl-seta { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(14, 42, 56, 0.25); background: #fff; color: var(--navy, #0e2a38); font-size: 26px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
+.hl-seta:hover { background: var(--navy, #0e2a38); color: #fff; }
+@media (max-width: 900px) {
+  /* um pedaço do próximo cartão aparece na lateral: avisa que dá para arrastar */
+  .hl-trilho { margin: 0 -12px; padding-inline: 12px; scroll-padding-inline: 12px; gap: 12px; }
+  .hl-slide { flex-basis: 90%; }
+  .hl-seta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hl-trilho { scroll-behavior: auto; } }
+
+/* Desenho do carrossel (24/11/2026): sem brilho, sem sombra, sem etiqueta em caixa alta. Preço grande, foto grande, um passo de tom para separar o cartão da foto. */
+.hl-card { transition: opacity .3s ease; }
+.hl-slide .hl-card { opacity: .5; }
+.hl-slide .hl-card.hl-vivo { opacity: 1; }
+.hl-dados { font-size: var(--fs-3, 1.05rem); }
+.hl-entrada { font-size: clamp(2rem, 4.4vw, 2.75rem); line-height: 1.05; margin-top: 10px; }
+.hl-entrada span { font-size: var(--fs-3, 1.05rem); font-weight: 500; }
+.hl-legal { font-size: .875rem; }
+.hl-credito { background: rgba(14, 42, 56, 0.6); font-size: .75rem; }
+@media (max-width: 900px) {
+  .hl-slide .hl-card { overflow: hidden; border-radius: var(--r-2); background: var(--cor-superficie); }
+  .hl-foto { border-radius: 0; }
+  .hl-foto img { aspect-ratio: 4 / 3; }
+  .hl-cartao { margin: 0; padding: 20px 20px 22px; border-radius: 0; background: var(--cor-superficie); }
+}
+@media (prefers-reduced-motion: reduce) { .hl-card { transition: none; } }
+
+/* Créditos: número pequeno que leva a /by (24/11/2026). */
+.cred-n { font-size: .65em; line-height: 0; margin-left: 2px; vertical-align: super; }
+.cred-n a { color: inherit; opacity: .75; text-decoration: none; padding: 0 2px; }
+.cred-n a:hover, .cred-n a:focus-visible { opacity: 1; text-decoration: underline; color: inherit; } /* release 1: sem o dourado escuro global (#8a6a2e sobre navy = 3,0:1) */
+.cred-n--canto { position: absolute; right: 10px; bottom: 8px; font-size: 12px; vertical-align: baseline; line-height: 1; background: rgba(14,42,56,.55); color: #fff; border-radius: 10px; padding: 1px 6px; }
+.cred-n--canto a { opacity: 1; }
+.by-lista { padding-left: 1.4em; display: grid; gap: 14px; }
+.by-lista li { padding-left: 4px; }
+.by-lista li strong, .by-lista li span { display: block; }
+.cred-n--topo { bottom: auto; top: 8px; }
+.hl-dados { margin: 0; display: block; }

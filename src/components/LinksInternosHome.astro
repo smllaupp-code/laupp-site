@@ -1,0 +1,120 @@
+---
+// Home, antes do rodapé (SEO, OK do Samuel 06/11): links internos no estilo da Casa Paris.
+// 1) "Bairros de Praia Grande": os 12 da orla (leste → oeste) + os outros com imóvel publicado, com contagem viva.
+// 2) "Buscas populares em Praia Grande": só coleções e bairro × tipo com 3+ imóveis (página fraca não entra) + prédios e guias.
+// Tudo <a href> no HTML (rastreável sem JS). Mesma leitura do /portal: nenhuma chamada nova à API.
+import type { Portal } from '../lib/modelo';
+import { bairros as listarBairros } from '../lib/dados';
+import { BAIRROS_FIXOS, bairroFixo, slugBairro } from '../lib/bairros';
+import { COLECOES, colecoesDoBairro } from '../lib/colecoes';
+import { aplicarFiltros, lerFiltros } from '../lib/filtros';
+import { noBairro, plural } from '../lib/formatar';
+import { ORIGEM_CANONICA } from '../lib/seo';
+import { HERO_FOTO } from '../lib/curadoria';
+
+interface Props {
+  portal: Portal;
+  /** R$/m² (mediana) por slug de bairro, só com 3+ imóveis com preço e área. */
+  m2?: Record<string, number>;
+}
+const { portal, m2 = {} } = Astro.props;
+const MIN_BUSCA = 3;
+
+// FONTE ÚNICA DOS NÚMEROS (auditoria Muse 20/12, P0 3): o total e a contagem por bairro vêm do MESMO filtro do botão da busca e
+// do "Bairro a bairro" (comprar = à venda e pronto; aluguel e na planta ficam de fora). Nada conta direto de `portal.imoveis`.
+const vazio = lerFiltros(new URLSearchParams());
+const aVenda = aplicarFiltros(portal.imoveis, { ...vazio, negocio: 'comprar' });
+const idsAVenda = new Set(aVenda.map((i) => i.id));
+const doPortal = new Map<string, { nome: string; ids: string[] }>();
+for (const b of listarBairros(portal)) {
+  const slug = slugBairro(b.nome) || b.slug;
+  const atual = doPortal.get(slug);
+  doPortal.set(slug, { nome: bairroFixo(slug)?.nome ?? b.nome, ids: [...(atual?.ids ?? []), ...b.ids.filter((id) => idsAVenda.has(id))] });
+}
+const orla = BAIRROS_FIXOS.filter((b) => b.orla).map((b) => ({ slug: b.slug, nome: b.nome, n: doPortal.get(b.slug)?.ids.length ?? 0 }));
+const outros = [...doPortal.entries()]
+  .filter(([slug, v]) => !orla.some((o) => o.slug === slug) && v.ids.length > 0 && bairroFixo(slug))
+  .map(([slug, v]) => ({ slug, nome: v.nome, n: v.ids.length }))
+  .sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'));
+// Auditoria 09/11 (item E): na home só aparecem bairros COM imóvel publicado (os da orla sem imóvel seguem no rodapé de toda página).
+// Prompt Ferramentas 09/11 (Parte 2, item 3): só bairros com 3+ imóveis; o resto fica no "Todos os bairros" (mapa).
+const MIN_CARTAO = 3;
+const comImovel = [...orla, ...outros].filter((b) => b.n >= 1);
+const cartoesFortes = comImovel.filter((b) => b.n >= MIN_CARTAO);
+const cartoes = cartoesFortes.length >= 2 ? cartoesFortes : comImovel;
+
+// Só as buscas que as pessoas fazem (mar, tipo, quartos, preço e poucas características de peso), na ordem da intenção.
+// Características miúdas (wi-fi, zelador, gás…) ficam fora: a lista viraria poluição e diluiria os links.
+const BUSCAS_CURADAS = ['frente-mar', 'vista-mar', 'apartamento', 'kitnet', '2-quartos', '3-quartos', 'ate-400-mil', '400-a-600-mil', 'aluguel', 'piscina', 'varanda-gourmet', 'sacada', 'mobiliado', 'lazer-completo', 'aceita-financiamento', 'aceita-permuta'];
+const TEXTO_BUSCA: Record<string, string> = { mobiliado: 'Imóveis mobiliados em Praia Grande', sacada: 'Imóveis com sacada ou varanda em Praia Grande', 'lazer-completo': 'Prédios com lazer completo em Praia Grande' };
+const buscasGerais = BUSCAS_CURADAS.map((slug) => COLECOES.find((c) => c.slug === slug))
+  .filter((c): c is NonNullable<typeof c> => !!c)
+  .filter((c) => aplicarFiltros(portal.imoveis, { ...vazio, ...c.filtro }).length >= Math.max(MIN_BUSCA, c.minimo ?? 1))
+  .map((c) => ({ url: `/imoveis/${c.slug}`, texto: TEXTO_BUSCA[c.slug] ?? c.h1 }));
+const BAIRRO_X_TIPO = new Set(['frente-mar', 'vista-mar', 'apartamento', 'kitnet', '2-quartos', '3-quartos', 'ate-400-mil']);
+const buscasBairro = cartoes.flatMap((b) => {
+  const ids = doPortal.get(b.slug)?.ids ?? [];
+  const lista = portal.imoveis.filter((i) => ids.includes(i.id));
+  return colecoesDoBairro(lista, MIN_BUSCA)
+    .filter(({ colecao }) => BAIRRO_X_TIPO.has(colecao.slug))
+    .map(({ colecao }) => ({ url: `/bairro/${b.slug}/${colecao.slug}`, texto: `${colecao.h1.replace(/ em Praia Grande$/, '')} ${noBairro(b.nome)}` }));
+});
+const buscas = [...buscasGerais, ...buscasBairro, { url: '/predios', texto: 'Prédios de Praia Grande' }, { url: '/blog', texto: 'Guias do comprador' }];
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Bairros de Praia Grande',
+  itemListElement: cartoes.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: `Imóveis ${noBairro(b.nome)}`, url: `${ORIGEM_CANONICA}/bairro/${b.slug}` })),
+};
+---
+<section class="conteiner conteiner--home secao links-home" aria-labelledby="bairros-home-titulo">
+  <h2 class="secao-titulo" id="bairros-home-titulo">Bairros de Praia Grande</h2>
+  <hr class="filete" />
+  <p class="secao-sub">Os bairros da orla, de leste a oeste, e onde há imóvel publicado agora{Object.keys(m2).length > 0 && ' · R$/m² = mediana dos imóveis à venda no site'}</p>
+  <div class="bairros-grade">
+    <a class="bairros-capa" href="/imoveis">
+      <picture>
+        <source type="image/avif" srcset={HERO_FOTO.mAvif} />
+        <img src={HERO_FOTO.mWebp} width="800" height="1200" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      </picture>
+      <span class="bairros-capa-txt">
+        <span class="bairros-capa-eyebrow">Toda a cidade</span>
+        <strong>Praia Grande</strong>
+        <span>{plural(aVenda.length, 'imóvel à venda', 'imóveis à venda')}</span>
+        <span class="bairros-capa-btn">Ver todos os imóveis <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+    <ul class="bairros-home bairros-lista" style={`--linhas:${Math.ceil((cartoes.length + 1) / 2)}`}>
+      {cartoes.map((b) => (
+        <li>
+          <a href={`/bairro/${b.slug}`}>
+            <svg class="bairros-pin" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            <strong><span class="sr-only">Imóveis {noBairro(b.nome).split(' ')[0]} </span>{b.nome}</strong>
+            <span class="bairros-n">{b.n >= 1 ? plural(b.n, 'imóvel', 'imóveis') : 'conheça'}{m2[b.slug] && <span class="bairros-m2"> · R$ {m2[b.slug].toLocaleString('pt-BR')}/m²</span>}</span>
+            <svg class="bairros-seta" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/mapa-de-praia-grande">
+          <svg class="bairros-pin" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" /></svg>
+          <strong>Todos os bairros</strong>
+          <span class="bairros-n">mapa</span>
+          <svg class="bairros-seta" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+{buscas.length > 2 && (
+  <nav class="conteiner conteiner--home links-home links-home-buscas" aria-label="Buscas populares em Praia Grande">
+    <details class="buscas-recolhidas">
+      <summary>Buscas populares em Praia Grande</summary>
+      <ul class="buscas-home">
+        {buscas.map((b) => <li><a href={b.url}>{b.texto}</a></li>)}
+      </ul>
+    </details>
+  </nav>
+)}
+<script type="application/ld+json" set:html={JSON.stringify(itemList)} />

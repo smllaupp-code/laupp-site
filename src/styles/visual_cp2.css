@@ -1,0 +1,79 @@
+/* 20/11/2026 VISUAL v2: padrão do site NOVO da Casa Paris (estrutura, hierarquia, espaço, cartões, ficha). Só o padrão; marca, textos e fotos são nossos.
+   Carregado por último. Voltar: apagar este arquivo e o import em Base.astro (e restaurar backups/2026-11-20_pre_visual_casaparis_v2/src). */
+
+/* ---------- ritmo e títulos de seção (alinhados à esquerda, sem filete) ---------- */
+html body main .conteiner--home .secao-titulo,
+html body main .secao .secao-titulo { text-align: left; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 20px; }
+html body main .conteiner--home .filete,
+html body main .secao > .filete { display: none; }
+html body main .conteiner--home .secao-sub { text-align: left; margin: -8px 0 20px; color: var(--cor-suave); }
+html body main .conteiner--home.secao { padding-top: clamp(40px, 4.5vw, 64px) !important; }
+html body main .faixa-cinza > .secao { padding-bottom: clamp(40px, 4.5vw, 64px) !important; }
+.centro-acao { text-align: left; margin-top: 24px; }
+
+/* ---------- cartão de imóvel: preço em etiqueta na foto, alturas iguais, preço/código sempre no mesmo lugar ---------- */
+.carrossel-item { display: flex; }
+.carrossel-item > .card { flex: 1 1 auto; width: 100%; }
+html body .card { display: flex; flex-direction: column; height: 100%; background: #faf7f3; border: 1px solid var(--cor-borda); border-radius: 12px; overflow: hidden; }
+html body .card .card-foto { position: relative; }
+html body .card .card-preco--etq { position: absolute; left: 12px; bottom: 12px; z-index: 2; margin: 0; padding: 6px 12px; border-radius: 8px; background: rgba(38, 44, 54, 0.9); color: #fff !important; font: 700 1.125rem/1.2 var(--fonte-titulo) !important; letter-spacing: 0; pointer-events: none; }
+html body .card .card-preco--etq.card-preco--consulta { font-size: 1rem !important; }
+html body .card .card-corpo { flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 10px; }
+html body .card .card-corpo h2, html body .card .card-corpo h3 { margin: 0; font: 600 1.0625rem/1.3 var(--fonte-texto); color: var(--cor-titulo, var(--navy)); }
+html body .card .card-corpo h2 a, html body .card .card-corpo h3 a { color: inherit; text-decoration: none; }
+html body .card .card-local { font-size: 0.875rem; text-transform: none; letter-spacing: 0; color: var(--cor-suave); }
+html body .card .card-praia { min-height: 26px; margin-top: 4px; }
+html body .card .card-linha { margin-top: auto; padding-top: 8px; }
+html body .card .card-icones { margin-top: 0; padding: 10px 16px 14px; border-top: 1px dashed var(--cor-borda); display: flex; gap: 14px; flex-wrap: nowrap; }
+html body .card .card-icones li { white-space: nowrap; }
+
+/* ---------- home: 3 atalhos preenchem a linha; crédito das fotos foi para o rodapé ---------- */
+@media (min-width: 1024px) {
+  body.redesign-home .atalhos-home__lista:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+body.redesign-home .atalhos-home { padding-block: clamp(32px, 3.5vw, 56px); }
+
+/* ---------- "Quem cuida": enxuto (foto, 2 linhas, botões) ---------- */
+html body.redesign-home .imp-corretor { padding-block: clamp(36px, 4vw, 60px); }
+html body.redesign-home .imp-corretor__lead { margin-bottom: 18px; }
+
+/* ---------- faixa de fechamento "Deixa que eu procuro" (home) e "Não achou" (ficha) ---------- */
+.faixa-procura, .nao-achou { margin-block: clamp(36px, 4vw, 56px) 0; }
+.faixa-procura__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 40px); border-radius: 14px; background: #b99f78; color: #1e2630; }
+.faixa-procura h2 { margin: 0 0 4px; font: 600 clamp(1.25rem, 1rem + 1vw, 1.75rem)/1.2 var(--fonte-titulo); color: #1e2630; }
+.faixa-procura p { margin: 0; }
+.faixa-procura__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.faixa-procura .btn-borda { border-color: #1e2630; color: #1e2630; background: transparent; }
+
+/* ---------- ficha do imóvel: 1 caminho principal (WhatsApp), visita e retorno de ligação em segundo plano ---------- */
+.lateral .btn-whats { width: 100%; justify-content: center; min-height: 48px; }
+.lateral .lateral-visita { width: 100%; justify-content: center; min-height: 46px; margin-top: 10px; background: transparent; }
+.lateral .lateral-ligamos { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--cor-borda); }
+.lateral .lateral-ligamos-t { margin: 0 0 8px; font: 600 var(--fs-2)/1.3 var(--fonte-texto); color: var(--cor-titulo, var(--navy)); }
+@media (min-width: 901px) { .lateral { position: sticky; top: 88px; align-self: start; } }
+.compartilhar-cp { font-size: var(--fs-1); color: var(--cor-suave); }
+.trilha { font-size: var(--fs-1); }
+/* no celular a barra fixa de baixo já tem WhatsApp: o botão verde flutuante some (não competem) */
+@media (max-width: 899px) {
+  body:has(.barra-fixa) .zap-flut, body:has(.lh-barra) .zap-flut { display: none; }
+}
+
+/* ---------- lista /imoveis e /bairro: coluna de filtros acompanha a rolagem sem ficar maior que a tela; sem cobrir o fim da página ---------- */
+@media (min-width: 1024px) {
+  html body form.filtros { position: sticky; top: 84px; max-height: calc(100svh - 104px); overflow-y: auto; overscroll-behavior: contain; }
+}
+html body main { padding-bottom: var(--altura-cookie, 0px); }
+@media (max-width: 899px) {
+  body:has([data-form-filtros]) .zap-flut { bottom: calc(max(90px, var(--altura-cookie, 0px) + 80px)); left: auto; }
+}
+
+/* ---------- /lancamentos: cartão = foto, nome, local, entrada, UM botão; alturas iguais ---------- */
+.lci-grade { align-items: stretch; }
+.lci-card { border-radius: 12px; height: 100%; }
+.lci-corpo { flex: 1 1 auto; }
+.lci-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; padding: 0; }
+.lci-tipos li { padding: 3px 10px; border-radius: 999px; background: var(--areia, #f7f5f1); border: 1px solid var(--cor-borda); font-size: 0.8125rem; }
+.lci-corpo .lci-quero.btn { margin-top: auto; justify-content: center; white-space: normal; text-align: center; }
+.lc-grade { align-items: stretch; }
+.lc-grade > .lc-card { height: 100%; }
+.lc-barra-res .lc-h2 { text-align: left; }

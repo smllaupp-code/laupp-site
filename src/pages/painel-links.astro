@@ -1,0 +1,36 @@
+---
+// Painel privado do Samuel: cliques dos links curtos por parceira, lead e dia. Só leitura; exige o token (não fica salvo no site).
+export const prerender = false;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel de links | Laupp</title>
+    <style>
+      body{font-family:system-ui,Arial,sans-serif;margin:0;padding:16px;color:#0e2a38;background:#f6f8f9}
+      h1{font-size:1.2rem;margin:0 0 12px} h2{font-size:1rem;margin:22px 0 8px}
+      form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+      input,select,button{font:inherit;padding:8px 10px;border:1px solid #b9c6cc;border-radius:6px}
+      button{background:#0e2a38;color:#fff;border-color:#0e2a38;cursor:pointer}
+      .rolagem{overflow-x:auto}
+      table{border-collapse:collapse;width:100%;background:#fff;font-size:.9rem}
+      th,td{border:1px solid #dde4e8;padding:6px 8px;text-align:left;white-space:nowrap}
+      th{background:#eaf0f3} .zero{color:#a33;font-weight:600} #msg{color:#a33;min-height:1.2em}
+    </style>
+  </head>
+  <body>
+    <h1>Links curtos: quem clicou</h1>
+    <form id="f">
+      <input id="token" type="password" placeholder="Token" autocomplete="off" required />
+      <select id="dias"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="366">12 meses</option></select>
+      <input id="parceira" placeholder="Parceira (opcional)" />
+      <button type="submit">Consultar</button>
+    </form>
+    <p id="msg" role="status"></p>
+    <div id="saida"></div>
+    <script src="/js/painel-links.js" defer></script>
+  </body>
+</html>

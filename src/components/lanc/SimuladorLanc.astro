@@ -1,0 +1,61 @@
+---
+import '../../styles/correcoes_0911b.css';
+// Simulador do lançamento: valor do imóvel e entrada (padrão = apto de referência), prazo e juros do banco.
+// Contas em src/lib/lanc_calc.ts (as mesmas do card). Lógica no navegador: src/scripts/lanc_ficha.ts.
+import './lanc.css';
+import { PRAZO_MAX_MESES, TAXA_ANO } from '../../lib/lanc_calc';
+
+interface Props {
+  total: number;
+  entrada: number;
+  /** Valor que vai para o banco na tabela (saldo financiado); sem ele, total − entrada. */
+  saldo?: number | null;
+  nome: string;
+  /** Plano direto com a construtora: a simulação mostra como ficaria se a pessoa financiasse pelo banco. */
+  direto?: boolean;
+  /** WhatsApp (só dígitos) para "Enviar simulação". */
+  numero?: string;
+}
+const { total, entrada, saldo, nome, direto = false, numero = '' } = Astro.props;
+const entMin = Math.ceil(entrada / 1000) * 1000;
+const entMax = Math.max(entMin + 1000, Math.floor((total * 0.8) / 1000) * 1000);
+const fmt = (v: number) => Math.round(v).toLocaleString('pt-BR');
+const outros = direto ? 0 : Math.max(0, total - entrada - (saldo ?? total - entrada));
+---
+<details class="lc-sec sim-recolhivel" id="simulador" open>
+  <summary class="sim-resumo"><h2 id="lc-sim-t" class="lc-h2">Simular parcela</h2><span class="sim-resumo-dica">Abrir</span></summary>
+  <div class="sim-corpo">
+  <p class="lc-nota">
+    {direto
+      ? `O ${nome} é pago direto com a construtora. Aqui você vê como ficaria financiando o que falta no banco.`
+      : `Mude os valores e veja a parcela do banco. O que você paga na obra${outros > 0 ? ` (R$ ${fmt(outros)})` : ''} fica fora dessa conta.`}
+  </p>
+  <form class="lc-sim" data-sim data-outros={Math.round(outros)} data-nome={nome} data-numero={numero} data-min={entMin} data-max={entMax} novalidate>
+    <div class="lc-campo">
+      <label for="lc-sim-valor">Valor do imóvel (R$)</label>
+      <input id="lc-sim-valor" data-sim-valor inputmode="numeric" value={fmt(total)} maxlength="13" />
+    </div>
+    <div class="lc-campo">
+      <label for="lc-sim-entrada">Entrada (R$)</label>
+      <input id="lc-sim-entrada" data-sim-entrada inputmode="numeric" value={fmt(entrada)} maxlength="13" />
+      <input class="lc-regua" type="range" data-sim-regua min={entMin} max={entMax} step="1000" value={entMin} aria-label="Entrada (régua)" />
+    </div>
+    <div class="lc-campo">
+      <label for="lc-sim-prazo">Prazo do banco (meses)</label>
+      <input id="lc-sim-prazo" data-sim-prazo inputmode="numeric" value={PRAZO_MAX_MESES} maxlength="3" />
+    </div>
+    <div class="lc-campo">
+      <label for="lc-sim-taxa">Juros ao ano (%)</label>
+      <input id="lc-sim-taxa" data-sim-taxa inputmode="decimal" value={(TAXA_ANO * 100).toLocaleString('pt-BR')} maxlength="5" />
+    </div>
+  </form>
+  <div class="lc-sim-res" aria-live="polite">
+    <div><span>Quanto o banco empresta</span><b data-sim-fin>—</b></div>
+    <div><span>1ª parcela (vai diminuindo)</span><b class="lc-ouro" data-sim-sac>—</b></div>
+    <div><span>Parcela fixa (não muda)</span><b data-sim-price>—</b></div>
+    <div><span>Renda da família para aprovar</span><b data-sim-renda>—</b></div>
+  </div>
+  <p><a class="btn btn-ouro lc-sim-zap" data-sim-zap href="#" rel="noopener noreferrer" target="_blank">Mandar esta simulação no WhatsApp</a></p>
+  <p class="lc-aviso">É uma estimativa: a parcela deve caber em 30% da renda. Juros, prazo e aprovação são do banco.</p>
+  </div>
+</details>

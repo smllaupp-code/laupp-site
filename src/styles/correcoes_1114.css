@@ -1,0 +1,57 @@
+/* 14/11/2026: correções da auditoria visual (A2 WhatsApp/Filtros, A3 /homer-sam, A4 /lancamentos, A5 /bairro). Carregado por último: só acrescenta. */
+
+/* ---------- A2: WhatsApp flutuante e pílula "Filtros" no celular ---------- */
+.zap-flut { transition: bottom var(--d-normal, 0.2s) ease, opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0s; }
+.zap-flut.zap-flut--recuado { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(12px); transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s; }
+@media (max-width: 899px) {
+  .zap-flut { right: max(16px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--altura-cookie, 0px)); }
+  .tem-barra-inf .zap-flut { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px + var(--altura-cookie, 0px)); }
+  body:has(.hero3) .zap-flut { bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--altura-cookie, 0px)); }
+  .zap-flut-btn { width: 52px; height: 52px; min-width: 44px; min-height: 44px; }
+  .zap-flut-btn svg { width: 28px; height: 28px; }
+  /* A pílula "Filtros" sobe com a área segura do iPhone, tem 44 px de alvo e o fim da lista ganha respiro: nada fica por baixo dos botões fixos. */
+  body:has(.barra-lista) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .barra-lista { bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--altura-cookie, 0px)); min-height: 44px; height: 44px; padding-bottom: 0; }
+  .barra-lista button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .zap-flut, .zap-flut.zap-flut--recuado { transition: none; } }
+
+/* ---------- A4: filtros de /lancamentos recolhidos no celular ---------- */
+.lc-recolhe-btn { display: none; }
+@media (max-width: 700px) {
+  html.js .lc-recolhe-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; font: 600 1rem/1.2 var(--fonte-texto, inherit); color: var(--navy, #0e2a38); background: #fff; border: 1px solid var(--cor-borda, rgba(14, 42, 56, 0.2)); border-radius: 4px; cursor: pointer; }
+  html.js .lc-recolhe-btn:focus-visible { outline: 3px solid var(--cor-foco, #2a6fdb); outline-offset: 2px; }
+  .lc-recolhe-n { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--navy, #0e2a38); color: #fff; font-size: 0.8125rem; }
+  .lc-recolhe-n[hidden] { display: none; }
+  .lc-recolhe-seta { width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform 0.2s ease; }
+  .lc-recolhe-btn[aria-expanded='true'] .lc-recolhe-seta { transform: rotate(-135deg) translateY(-3px); }
+  html.js .lc-painel-filtros:not(.lc-aberto) .lc-recolhe-corpo { display: none; }
+  html.js .lc-painel-filtros .lc-recolhe-corpo { margin-top: 14px; }
+  .lc-painel-filtros { margin-top: -40px; }
+  .lc-painel-filtros select, .lc-painel-filtros input:not([type='range']):not([type='checkbox']) { min-height: 44px; }
+  .lc-painel-filtros input[type='range'] { min-height: 44px; }
+  .lc-painel-filtros .lc-check input { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .lc-recolhe-seta { transition: none; } }
+
+
+/* ---------- A5: "Ver mais" nas listas ---------- */
+.mais-wrap { text-align: center; margin: 24px 0 8px; }
+.mais-wrap .btn { min-height: 48px; }
+.lc-recolhe-fim { display: inline-flex; align-items: center; gap: 10px; }
+.ver-mais-wrap { display: none; }
+@media (max-width: 899px) {
+  html.js .card--recolhido { display: none; }
+  .ver-mais-wrap { display: block; text-align: center; margin: 20px 0 8px; }
+  .ver-mais-wrap[hidden] { display: none; }
+  .ver-mais-wrap .btn { min-height: 48px; width: 100%; max-width: 420px; justify-content: center; }
+}
+
+/* ---------- contraste WCAG AA (axe color-contrast): números dos passos em azul-marinho; texto do botão dourado mais escuro ---------- */
+.passos3 .num { color: var(--navy, #0e2a38); }
+.btn-ouro, .painel-ver { color: #0e2a38; }
+.btn-ouro:hover, .painel-ver:hover { color: #0e2a38; }
+.painel-ver, .painel-ver span, .painel-ver .so-desk, .painel-ver .so-mob { color: #0e2a38; }
+
+/* 14/11: botão Buscar do painel com opacidade total (contraste AA) */
+.painel-ver { opacity: 1; }

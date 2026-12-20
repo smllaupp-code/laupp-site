@@ -1,0 +1,10 @@
+---
+// /area-do-cliente/entrar?t=… — consome o link mágico (uso único, 15 min), grava o cookie de sessão e volta para o painel.
+import { cookieSessao, entrarComToken } from '../../lib/cliente';
+import { config } from '../../lib/config';
+export const prerender = false;
+if (!config().areaCliente) return new Response(null, { status: 303, headers: { Location: '/area-do-cliente' } });
+const sessao = await entrarComToken(Astro.url.searchParams.get('t') ?? '');
+if (!sessao) return new Response(null, { status: 303, headers: { Location: '/area-do-cliente?erro=' + encodeURIComponent('Link inválido ou vencido. Peça um novo.'), 'Cache-Control': 'no-store' } });
+return new Response(null, { status: 303, headers: { Location: '/area-do-cliente', 'Set-Cookie': cookieSessao(sessao), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+---

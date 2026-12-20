@@ -1,0 +1,29 @@
+---
+// "O que tem no bairro": comércio e serviços perto (OpenStreetMap, por bairro) e, com `mapa`, o mapa da região do bairro.
+// Distâncias do centro aproximado do bairro, nunca do prédio. Usado pela ficha dos fixos e pela do CRM.
+import MapaBairro from '../MapaBairro.astro';
+import { CATEGORIAS_ARREDOR, FONTE_OSM, arredoresDoBairro, distanciaTexto } from '../../lib/arredores';
+import { slugBairro } from '../../lib/bairros';
+
+interface Props { bairro?: string; mapa?: boolean }
+const { bairro, mapa = false } = Astro.props;
+const arred = bairro ? arredoresDoBairro(slugBairro(bairro)) : undefined;
+const entorno = arred ? CATEGORIAS_ARREDOR.map((c) => ({ c, it: (arred.categorias[c.chave]?.itens ?? []).slice(0, 2) })).filter((x) => x.it.length > 0) : [];
+---
+{mapa && bairro && (
+  <section class="lc-sec" aria-labelledby="lc-reg-t">
+    <h2 id="lc-reg-t" class="lc-h2">Região do {bairro}</h2>
+    <MapaBairro bairro={bairro} />
+  </section>
+)}
+{entorno.length > 0 && (
+  <section class="lc-sec" aria-labelledby="lc-ent-t">
+    <h2 id="lc-ent-t" class="lc-h2">O que tem no bairro {bairro}</h2>
+    <ul class="lf-entorno">
+      {entorno.map(({ c, it }) => (
+        <li><b>{c.rotulo}:</b> {it.map((p) => `${p.nome} (a ${distanciaTexto(p.distancia_m)} do centro do bairro)`).join('; ')}</li>
+      ))}
+    </ul>
+    <p class="lc-nota">Distâncias em linha reta, a partir do centro do bairro (não do prédio).</p>
+  </section>
+)}

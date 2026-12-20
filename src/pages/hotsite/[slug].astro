@@ -1,0 +1,7 @@
+---
+// /hotsite/{slug}: o espaço hotsite é a própria página do prédio (um template só). Mantém a UTM da campanha.
+import { predioPorSlug } from '../../lib/predios';
+const p = predioPorSlug(Astro.params.slug ?? '');
+if (!p) return Astro.rewrite('/404');
+return Astro.redirect(`/predio/${p.slug}${Astro.url.search}`, 301);
+---

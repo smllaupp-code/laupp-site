@@ -1,0 +1,21 @@
+---
+// "Como é morar no bairro" na ficha: só texto real do bairro (lib/bairros.ts); sem texto confirmado, mostra só o link. Sessão Laupp_Core · 19/12/2026.
+import { bairroFixo, slugBairro } from '../lib/bairros';
+import { noBairro, plural } from '../lib/formatar';
+interface Props { bairro?: string; qtd?: number }
+const { bairro, qtd } = Astro.props;
+const slug = bairro ? slugBairro(bairro) : '';
+const fixo = slug ? bairroFixo(slug) : undefined;
+const nome = fixo?.nome ?? bairro;
+const texto = fixo?.texto?.[0];
+---
+{nome && slug && (
+  <section class="ficha-bairro" id="regiao" aria-labelledby="bairro-titulo">
+    <p class="ficha-bairro-kicker">Região</p>
+    <h2 id="bairro-titulo">Como é morar {noBairro(nome)}</h2>
+    {texto && <p>{texto}</p>}
+    <a class="btn btn-borda" href={`/bairro/${slug}`}>
+      Ver {qtd ? `${plural(qtd, 'imóvel', 'imóveis')} ` : 'imóveis '}{noBairro(nome)}
+    </a>
+  </section>
+)}

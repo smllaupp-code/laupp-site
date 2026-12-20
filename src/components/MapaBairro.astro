@@ -1,0 +1,81 @@
+---
+// Mapa do BAIRRO (Leaflet 1.9.4): círculo de ~700 m no centro aproximado do bairro, NUNCA o ponto do imóvel.
+// Centro vindo do OpenStreetMap/Nominatim uma única vez (src/lib/bairros_coord.json). O mapa (JS, CSS e mapas-base)
+// só carrega quando a caixa aparece na tela. Atribuição do OpenStreetMap sempre visível.
+// 09/11 (SEO local): com `bairros` (lista de slugs) desenha um círculo por bairro, com nome e link (página /mapa-de-praia-grande).
+import coords from '../lib/bairros_coord.json';
+import { bairroFixo, slugBairro } from '../lib/bairros';
+import { noBairro } from '../lib/formatar';
+
+interface Props {
+  bairro?: string;
+  /** Vários bairros no mesmo mapa (slugs). */
+  bairros?: string[];
+  rotulo?: string;
+}
+const { bairro, bairros, rotulo } = Astro.props;
+const tabela = coords as Record<string, { lat: number; lon: number }>;
+const c = bairro ? tabela[slugBairro(bairro)] : undefined;
+const pontos = (bairros ?? [])
+  .map((s) => (tabela[s] ? { lat: tabela[s].lat, lon: tabela[s].lon, nome: bairroFixo(s)?.nome ?? s, href: `/bairro/${s}` } : undefined))
+  .filter((p): p is NonNullable<typeof p> => !!p);
+const varios = pontos.length > 0;
+const centro = varios ? { lat: pontos.reduce((t, p) => t + p.lat, 0) / pontos.length, lon: pontos.reduce((t, p) => t + p.lon, 0) / pontos.length } : c;
+const legenda = rotulo ?? (bairro ? `Mapa da região ${noBairro(bairro)}, Praia Grande (área aproximada do bairro, sem o endereço do imóvel)` : 'Mapa dos bairros de Praia Grande (áreas aproximadas)');
+---
+{
+  centro && (
+    <figure class="mapa-bairro">
+      <div class:list={['mapa-caixa', { 'mapa-caixa-alta': varios }]} data-mapa data-lat={centro.lat} data-lon={centro.lon} data-pontos={varios ? JSON.stringify(pontos) : undefined} role="group" aria-roledescription="mapa" aria-label={legenda}>
+        <span class="mapa-espera">{bairro ? `Mapa da região ${noBairro(bairro)}` : 'Mapa dos bairros'}</span>
+      </div>
+      <figcaption>{varios ? 'Áreas aproximadas dos bairros, não a localização de imóveis.' : 'Área aproximada do bairro, não a localização do imóvel.'}</figcaption>
+    </figure>
+  )
+}
+<style>
+  .mapa-caixa-alta { height: 420px; }
+  @media (max-width: 560px) { .mapa-caixa-alta { height: 360px; } }
+</style>
+<script>
+  interface Ponto { lat: number; lon: number; nome: string; href: string }
+  const caixa = document.querySelector<HTMLElement>('[data-mapa]');
+  if (caixa && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(
+      async (itens) => {
+        if (!itens.some((i) => i.isIntersecting)) return;
+        obs.disconnect();
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/css/leaflet-1.9.4.css';
+        document.head.appendChild(css);
+        const L = (await import('leaflet')).default;
+        const lat = Number(caixa.dataset.lat);
+        const lon = Number(caixa.dataset.lon);
+        let pontos: Ponto[] = [];
+        try {
+          pontos = caixa.dataset.pontos ? (JSON.parse(caixa.dataset.pontos) as Ponto[]) : [];
+        } catch {
+          pontos = [];
+        }
+        caixa.textContent = '';
+        const mapa = L.map(caixa, { scrollWheelZoom: false, zoomControl: pontos.length > 0, attributionControl: true, dragging: pontos.length > 0 && !L.Browser.mobile, doubleClickZoom: pontos.length > 0, touchZoom: pontos.length > 0, boxZoom: false, keyboard: false }).setView([lat, lon], pontos.length ? 12 : 14);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 16, minZoom: 11, attribution: '© OpenStreetMap' }).addTo(mapa);
+        if (!pontos.length) {
+          L.circle([lat, lon], { radius: 700, color: '#C1A075', weight: 2, fillColor: '#C1A075', fillOpacity: 0.18 }).addTo(mapa);
+          return;
+        }
+        for (const p of pontos) {
+          // Link montado como elemento (textContent), nunca como HTML em texto.
+          const a = document.createElement('a');
+          a.href = p.href;
+          a.textContent = p.nome;
+          L.circle([p.lat, p.lon], { radius: 450, color: '#C1A075', weight: 2, fillColor: '#C1A075', fillOpacity: 0.22 }).bindPopup(a).addTo(mapa);
+        }
+        mapa.fitBounds(L.latLngBounds(pontos.map((p) => [p.lat, p.lon] as [number, number])), { padding: [24, 24] });
+      },
+      { rootMargin: '200px' },
+    );
+    obs.observe(caixa);
+  }
+</script>

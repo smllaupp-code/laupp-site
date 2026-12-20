@@ -1,0 +1,62 @@
+---
+// /simulador-de-financiamento — SAC e Price no navegador (componente Simulador), nada é enviado nem guardado.
+// Taxa: média do Banco Central (lib/taxas). Resultado vai no link do WhatsApp (script abaixo). Sessão Laupp_Core · 19/12/2026.
+import Base from '../layouts/Base.astro';
+import Simulador from '../components/Simulador.astro';
+import { taxaJuros } from '../lib/taxas';
+import { MARCA } from '../lib/config';
+import { ORIGEM_CANONICA, schemaTrilha } from '../lib/seo';
+
+const taxa = await taxaJuros();
+const zap = `https://wa.me/${MARCA.telefone.replace(/\D/g, '')}?text=${encodeURIComponent('Olá, Samuel! Fiz uma simulação de financiamento no site e quero conversar.')}`;
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Simulador de financiamento imobiliário (SAC e Price)',
+  url: `${ORIGEM_CANONICA}/simulador-de-financiamento`,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Qualquer navegador',
+  inLanguage: 'pt-BR',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  provider: { '@type': 'Organization', name: MARCA.nome },
+};
+---
+<Base
+  titulo="Simulador de financiamento SAC e Price | Samuel Laupp"
+  descricao="Simule a parcela do financiamento do seu imóvel em Praia Grande: SAC e Price, com entrada, prazo e juros editáveis. O cálculo roda no seu aparelho."
+  canonico="/simulador-de-financiamento"
+  esquemas={[app, schemaTrilha([{ nome: 'Início', url: `${ORIGEM_CANONICA}/` }, { nome: 'Simulador de financiamento', url: `${ORIGEM_CANONICA}/simulador-de-financiamento` }])]}
+>
+  <div class="conteiner pagina-texto sim-pagina">
+    <nav aria-label="Você está em">
+      <ol class="trilha"><li><a href="/">Início</a></li><li aria-hidden="true">/</li><li aria-current="page">Simulador de financiamento</li></ol>
+    </nav>
+    <h1>Simulador de financiamento</h1>
+    <p class="subtitulo">Veja uma estimativa da parcela em SAC e em Price. Altere valor, entrada, prazo e juros.</p>
+    <p class="sim-estimativa"><strong>É uma estimativa.</strong> Não inclui seguros e tarifas do banco e depende da análise de crédito. O cálculo roda no seu aparelho: nada é enviado nem guardado.</p>
+    {taxa && <Simulador preco={500000} taxa={taxa} aberto whatsapp={zap} />}
+    <section class="sim-explica">
+      <h2>SAC ou Price?</h2>
+      <p><strong>SAC:</strong> a parcela começa mais alta e diminui ao longo do prazo; paga-se menos juros no total.</p>
+      <p><strong>Price:</strong> a parcela é fixa do começo ao fim; começa menor que a do SAC, mas o total de juros é maior.</p>
+    </section>
+  </div>
+</Base>
+<script>
+  // Coloca o resultado da simulação na mensagem do botão de WhatsApp (só no aparelho; nada é gravado).
+  const caixa = document.querySelector<HTMLElement>('[data-simulador]');
+  const link = caixa?.querySelector<HTMLAnchorElement>('.sim-cta a');
+  if (caixa && link) {
+    const base = new URL(link.href);
+    const t = (n: string) => caixa.querySelector<HTMLElement>(`[data-r="${n}"]`)?.textContent?.trim() ?? '';
+    const v = (n: string) => caixa.querySelector<HTMLInputElement>(`input[name="${n}"]`)?.value ?? '';
+    const atualizar = (): void => {
+      const msg = `Olá, Samuel! Fiz uma simulação de financiamento no site (estimativa): imóvel R$ ${v('valor')}, entrada R$ ${v('entrada')}. Financiado ${t('financiado')}; Price ${t('price')}; SAC ${t('sac')}. Quero conversar.`;
+      base.searchParams.set('text', msg);
+      link.href = base.toString();
+    };
+    new MutationObserver(atualizar).observe(caixa.querySelector('[data-sim-resultado]') ?? caixa, { childList: true, subtree: true, characterData: true });
+    caixa.addEventListener('input', () => window.setTimeout(atualizar, 60));
+    atualizar();
+  }
+</script>

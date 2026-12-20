@@ -1,0 +1,294 @@
+---
+// /lancamentos — lista de lançamentos de Praia Grande com as tabelas das construtoras conferidas.
+// Mecânica da referência (cards com entrada/parcelas/chaves/financiamento/renda/entrega/"atualizado em";
+// filtros bairro, dormitórios, vagas, ano de entrega) com a identidade do laupp.com.br.
+import Base from '../../layouts/Base.astro';
+import Migalha from '../../components/Migalha.astro';
+import CardLanc from '../../components/lanc/CardLanc.astro';
+import '../../components/lanc/lanc.css';
+import '../../components/lanc/lanc_vitrine.css';
+import '../../components/lanc/lanc_conversao.css';
+import { AVISO_CONDICOES, LANCS, MSG_LANC_GERAL, brl, jsonSeguro, paraCliente, riVisivel, urlLanc, zap } from '../../lib/lanc';
+import { construtoraTexto, fixosRestantes, type GrupoLanc } from '../../lib/lanc_grupos';
+import { carregarGruposCrm } from '../../lib/lanc_crm';
+import { ORIGEM_CANONICA, schemaColecao, schemaTrilha } from '../../lib/seo';
+
+// 20/11/2026: grupo do CRM com R.I. e unidades SUBSTITUI o item fixo de mesmo slug/nome (a URL antiga continua, servida pelo CRM).
+const grupos: GrupoLanc[] = await carregarGruposCrm(LANCS);
+const itens = fixosRestantes(LANCS, grupos);
+// 10/11/2026: lançamentos passam a vir do ImobDeal; enquanto a lista do arquivo próprio estiver vazia, a página mostra um aviso e fica fora do Google.
+const vazio = itens.length === 0;
+const semNada = vazio && grupos.length === 0;
+const teto = (v: number, p: number) => Math.ceil(v / p) * p;
+const piso = (v: number, p: number) => Math.floor(v / p) * p;
+const faixa = (vals: number[], p: number) => (vals.length ? { min: piso(Math.min(...vals), p), max: teto(Math.max(...vals), p), passo: p } : { min: 0, max: 0, passo: p });
+const fTotal = faixa(itens.map((l) => l.total), 5000);
+const fEntrada = faixa(itens.map((l) => l.entrada), 1000);
+const fRenda = faixa(itens.map((l) => l.renda), 100);
+const temFrenteMar = itens.some((l) => l.metros === 'FRENTE MAR');
+const fotoTopo = (itens.find((l) => l.slug === 'copenhagen') ?? itens[0])?.img.hero;
+const creditoTopo = (itens.find((l) => l.slug === 'copenhagen') ?? itens[0])?.construtora;
+const dados = itens.map(paraCliente);
+// F4: atalhos com contagem (só os que têm resultado). Cada link aplica o filtro correspondente pela URL.
+const contar = (f: (l: (typeof itens)[number]) => boolean) => itens.filter(f).length;
+const atalhos = [
+  { rot: 'Frente mar', q: 'mar=sim', n: contar((l) => l.metros === 'FRENTE MAR') },
+  ...[...new Set(itens.flatMap((l) => l.dorms))].sort((a, b) => a - b).map((d) => ({ rot: `${d} ${d === 1 ? 'quarto' : 'quartos'}`, q: `dorms=${d}`, n: contar((l) => l.dorms.includes(d)) })),
+  ...[...new Set(itens.map((l) => l.ano))].sort((a, b) => a - b).map((a) => ({ rot: `Entrega em ${a}`, q: `ano=${a}`, n: contar((l) => l.ano === a) })),
+  ...[...new Set(itens.map((l) => l.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map((b) => ({ rot: b, q: `bairro=${encodeURIComponent(b)}`, n: contar((l) => l.bairro === b) })),
+].filter((x) => x.n > 0);
+const bairros = [...new Set(itens.map((l) => l.bairro))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+// Release 1 (27/11/2026): o topo contava só os fixos (8) e a página lista também os do CRM (31) = 39. Conta tudo o que aparece.
+const totalLista = itens.length + grupos.length;
+const bairrosLista = new Set([...bairros, ...grupos.map((g) => g.bairro).filter((b): b is string => !!b)]).size;
+const dorms = [...new Set(itens.flatMap((l) => l.dorms))].sort((a, b) => a - b);
+const vagas = [...new Set(itens.flatMap((l) => l.vagas))].filter((v) => v > 0).sort((a, b) => a - b);
+const anos = [...new Set(itens.map((l) => l.ano))].sort((a, b) => a - b);
+const menorEntrada = vazio ? 0 : Math.min(...itens.map((l) => l.entrada));
+const maisRecente = itens
+  .map((l) => l.atualizado.split('/').reverse().join('-'))
+  .sort()
+  .at(-1)
+  ?.split('-')
+  .reverse()
+  .join('/');
+
+const titulo = vazio ? 'Lançamentos em Praia Grande' : `Lançamentos em Praia Grande ${anos[0]} a ${anos.at(-1)}: tabelas das construtoras`;
+const descricao = vazio && grupos.length > 0
+  ? `${grupos.length} ${grupos.length === 1 ? 'lançamento' : 'lançamentos'} na planta em Praia Grande com as unidades disponíveis, a construtora e a previsão de entrega. Atendimento com o corretor Samuel Laupp.`
+  : vazio
+  ? 'Lançamentos em Praia Grande em atualização. Chame o corretor Samuel Laupp no WhatsApp para receber as tabelas mais recentes das construtoras.'
+  : `${totalLista} lançamentos em Praia Grande com entrada, apartamentos disponíveis e entrega; ${itens.length} com a tabela da construtora conferida pelo corretor Samuel Laupp.`;
+const esquemas = [
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Lançamentos', url: `${ORIGEM_CANONICA}/lancamentos` },
+  ]),
+  schemaColecao(itens.map((l) => ({ nome: l.nome, url: `${ORIGEM_CANONICA}${urlLanc(l)}` })), 'Lançamentos em Praia Grande', '/lancamentos', descricao),
+];
+---
+<Base titulo={titulo} descricao={descricao} canonico="/lancamentos" esquemas={esquemas} noindex={semNada} imagem={vazio ? undefined : `${ORIGEM_CANONICA}${itens[0]?.img.hero.src ?? ''}`}>
+  <Migalha itens={[{ nome: 'Lançamentos' }]} />
+  {!vazio && (
+    <section class="lc-hero" aria-labelledby="lc-titulo">
+      {fotoTopo && <img class="lc-hero-foto" src={fotoTopo.src} width={fotoTopo.w} height={fotoTopo.h} alt="" aria-hidden="true" fetchpriority="high" decoding="async" />}
+      <div class="conteiner lc-hero-in">
+        <p class="lc-hero-eyebrow">Na planta e em obras · Praia Grande/SP</p>
+        <h1 id="lc-titulo">Lançamentos em Praia Grande</h1>
+        <ul class="lc-hero-num">
+          <li><strong>{totalLista}</strong>lançamentos</li>
+          <li><strong>{bairrosLista}</strong>bairros</li>
+          <li><strong>{brl(menorEntrada)}</strong>menor entrada</li>
+          <li><strong>{anos[0]}–{anos.at(-1)}</strong>entregas</li>
+        </ul>
+        <p class="lc-hero-cta"><a class="btn btn-ouro lc-cta-zap" href={zap(MSG_LANC_GERAL)} rel="noopener noreferrer" target="_blank">Receber as tabelas no WhatsApp</a></p>
+      </div>
+    </section>
+  )}
+  <div class="conteiner">
+    {vazio && (
+      <header class="lc-topo">
+        <h1>Lançamentos em Praia Grande</h1>
+        {semNada && (
+          <p class="lc-sub">
+            Estou atualizando os lançamentos. Enquanto isso, veja os <a href="/imoveis?caract=na-planta">apartamentos na planta</a> ou{' '}
+            <a href={zap(MSG_LANC_GERAL)} rel="noopener noreferrer" target="_blank">me chame no WhatsApp</a> que eu mando as tabelas.
+          </p>
+        )}
+      </header>
+    )}
+
+    <section class="lb-topo" aria-labelledby="lb-t" hidden={vazio}>
+      <h2 id="lb-t">Cabe no meu bolso?</h2>
+      <p>Diga quanto tem de entrada e a renda da família. Eu mostro o que cabe.</p>
+      <div class="lc-bolso">
+        <div class="lc-campo">
+          <label for="lc-entrada">Sua entrada (R$)</label>
+          <input id="lc-entrada" inputmode="numeric" autocomplete="off" placeholder="Ex.: 60.000" maxlength="13" />
+        </div>
+        <div class="lc-campo">
+          <label for="lc-renda">Renda mensal da família (R$)</label>
+          <input id="lc-renda" inputmode="numeric" autocomplete="off" placeholder="Ex.: 12.000" maxlength="13" />
+        </div>
+        <label class="lc-check"><input type="checkbox" id="lc-so-cabe" /> Mostrar só o que cabe no meu bolso</label>
+      </div>
+      <p class="lc-res" id="lc-res" aria-live="polite"></p>
+    </section>
+
+    {atalhos.length > 0 && (
+      <nav aria-label="Buscas mais comuns" hidden={vazio}>
+        <ul class="lm-atalhos">
+          {atalhos.slice(0, 6).map((a) => <li><a href={`/lancamentos?${a.q}`}>{a.rot}<span>({a.n})</span></a></li>)}
+        </ul>
+        {atalhos.length > 6 && (
+          <details class="lm-mais">
+            <summary>Mais buscas ({atalhos.length - 6})</summary>
+            <ul class="lm-atalhos">
+              {atalhos.slice(6).map((a) => <li><a href={`/lancamentos?${a.q}`}>{a.rot}<span>({a.n})</span></a></li>)}
+            </ul>
+          </details>
+        )}
+      </nav>
+    )}
+
+    <section class="lc-painel-filtros" aria-labelledby="lc-filtros-t" hidden={vazio}>
+      <h2 id="lc-filtros-t" class="sr-only">Filtrar lançamentos</h2>
+      <button type="button" class="lc-recolhe-btn" id="lc-recolhe-btn" aria-expanded="false" aria-controls="lc-recolhe-corpo" data-lc-recolhe-btn>
+        <span>Filtrar</span>
+        <span class="lc-recolhe-fim"><b class="lc-recolhe-n" data-lc-n hidden>0</b><i class="lc-recolhe-seta" aria-hidden="true"></i></span>
+      </button>
+      <div class="lc-recolhe-corpo" id="lc-recolhe-corpo">
+      <form id="lc-filtros" class="lc-filtros" aria-describedby="lc-res" novalidate>
+        {temFrenteMar && (
+          <div class="lc-campo">
+            <label for="lc-f-mar">Frente mar</label>
+            <select id="lc-f-mar" data-k="mar"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+          </div>
+        )}
+        <div class="lc-campo">
+          <label for="lc-f-bairro">Bairro</label>
+          <select id="lc-f-bairro" data-k="bairro"><option value="">Todos</option>{bairros.map((b) => <option value={b}>{b}</option>)}</select>
+        </div>
+        <div class="lc-campo">
+          <label for="lc-f-dorms">Quartos</label>
+          <select id="lc-f-dorms" data-k="dorms"><option value="">Todos</option>{dorms.map((d) => <option value={d}>{d} {d === 1 ? 'quarto' : 'quartos'}</option>)}</select>
+        </div>
+        <div class="lc-campo">
+          <label for="lc-f-ano">Entrega</label>
+          <select id="lc-f-ano" data-k="ano"><option value="">Todas</option>{anos.map((a) => <option value={a}>{a}</option>)}</select>
+        </div>
+        <div class="lc-campo">
+          <label for="lc-f-vagas">Vagas</label>
+          <select id="lc-f-vagas" data-k="vagas"><option value="">Todas</option>{vagas.map((v) => <option value={v}>{v} {v === 1 ? 'vaga' : 'vagas'}</option>)}</select>
+        </div>
+        <div class="lc-campo">
+          <label for="lc-f-fin">Pagamento</label>
+          <select id="lc-f-fin" data-k="fin"><option value="">Todos</option><option value="direto">Direto com a construtora</option><option value="bancario">Financiado no banco</option></select>
+        </div>
+        <div class="lc-faixas">
+          {[
+            { k: 'renda', rot: 'Renda necessária', f: fRenda },
+            { k: 'entrada', rot: 'Valor de entrada', f: fEntrada },
+            { k: 'total', rot: 'Valor total', f: fTotal },
+          ].map(({ k, rot, f }) => (
+            <div class="lc-faixa-campo" data-faixa={k}>
+              <span class="lc-rot">{rot}</span>
+              <div class="lc-dupla">
+                <input type="range" min={f.min} max={f.max} step={f.passo} value={f.min} data-ponta="min" aria-label={`${rot}: mínimo`} />
+                <input type="range" min={f.min} max={f.max} step={f.passo} value={f.max} data-ponta="max" aria-label={`${rot}: máximo`} />
+              </div>
+              <output>{brl(f.min)} — {brl(f.max)}</output>
+            </div>
+          ))}
+          <div class="lc-acoes-busca">
+            <button type="button" class="lc-buscar" id="lc-buscar">Buscar</button>
+          </div>
+        </div>
+      </form>
+      <div class="lc-painel-pe">
+        <button type="button" class="lc-limpar" id="lc-limpar">Limpar filtros</button>
+      </div>
+      </div>
+    </section>
+
+    {grupos.length > 0 && (
+      <section class="lc-sec" aria-label="Lançamentos cadastrados">
+        <div class="lci-grade">
+          {grupos.map((g) => (
+            <article class="lci-card">
+              {g.foto && <img class="lci-foto" src={g.foto} alt={`Perspectiva do ${g.nome}, lançamento em Praia Grande`} loading="lazy" width="640" height="480" />}
+              <div class="lci-corpo">
+                <h2 class="lci-nome">{g.nome}</h2>
+                {g.ri && <p class="lci-meta"><strong>{riVisivel(g.ri)}</strong></p>}
+                <p class="lci-meta">{[g.endereco, g.bairro, 'Praia Grande'].filter(Boolean).join(' · ')}</p>
+                {(g.construtora || g.entrega) && (
+                  <p class="lci-meta">{[construtoraTexto(g.construtora), g.entrega && `entrega em ${g.entrega}`].filter(Boolean).join(' · ')}</p>
+                )}
+                <p class="lci-resumo">
+                  {g.unidades.length} {g.unidades.length === 1 ? 'apartamento disponível' : 'apartamentos disponíveis'}
+                  {g.entradaMin !== null && ` · Entrada a partir de ${brl(g.entradaMin)}`}
+                  {g.totalMin !== null && ` · Valor total a partir de ${brl(g.totalMin)}`}
+                  {g.entradaMin === null && g.totalMin === null && g.aPartirDe !== null && ` · A partir de ${brl(g.aPartirDe)}`}
+                </p>
+                <ul class="lci-tipos" aria-label="Opções de apartamento">
+                  {g.tipologias.map((t) => <li>{t.rotulo}</li>)}
+                </ul>
+                <a class="btn btn-ouro lci-quero" href={`/lancamentos/${g.slugPublico}`}>Ver condições</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="lc-sec" aria-labelledby="lc-lista-t" hidden={vazio}>
+      <div class="lc-barra-res">
+        <h2 id="lc-lista-t" class="lc-h2"><span id="lc-contador">{itens.length} lançamentos</span> com tabela conferida</h2>
+        <div class="lm-visao" role="group" aria-label="Ver em grade ou no mapa">
+          <button type="button" id="lm-grade" aria-pressed="true">Grade</button>
+          <button type="button" id="lm-mapa-btn" aria-pressed="false">Mapa</button>
+        </div>
+        <label class="lc-ordem">Ordenar por
+          <select id="lc-ordem">
+            <option value="entrega">Entrega mais próxima</option>
+            <option value="total">Menor valor total</option>
+            <option value="entrada">Menor entrada</option>
+            <option value="renda">Menor renda necessária</option>
+            <option value="atualizado">Tabela mais recente</option>
+          </select>
+        </label>
+      </div>
+      <p class="lc-nota">Tabela mais recente: {maisRecente}. Marque até 3 para comparar. {AVISO_CONDICOES}</p>
+      <div class="lm-mapa-sec" id="lm-mapa-sec" hidden>
+        <div id="lc-mapa" class="lc-mapa lm-mapa" role="region" aria-label="Mapa dos lançamentos em Praia Grande">Carregando o mapa…</div>
+        <p class="lm-cont" id="lm-cont" aria-live="polite"></p>
+        <p class="lc-nota">Cada ponto mostra a entrada a partir de. Alguns pontos são aproximados. Mapa © colaboradores do OpenStreetMap.</p>
+      </div>
+      <div class="lc-grade" id="lc-grade">
+        {itens.map((l, i) => <CardLanc l={l} prioridade={i < 2} />)}
+      </div>
+      <p class="lc-vazio" id="lc-vazio" hidden>
+        Nenhum lançamento com esses filtros. <a href={zap(MSG_LANC_GERAL)} rel="noopener noreferrer" target="_blank">Me chame no WhatsApp</a> que eu procuro nas tabelas que recebo das construtoras.
+      </p>
+    </section>
+
+    <section class="lc-sec lc-texto" aria-labelledby="lc-como-t" hidden={vazio}>
+      <h2 id="lc-como-t" class="lc-h2">Como eu confiro os números</h2>
+      <p>
+        As tabelas vêm das construtoras e eu confiro uma a uma. Só entra na lista se a soma das parcelas fecha o valor total.
+        Cada card mostra a data da tabela.
+      </p>
+      <p>
+        A renda necessária é uma estimativa: a parcela deve caber em 30% da renda. Juros e prazo quem define é o banco.
+        Antes de comprar na planta, confira o registro do prédio no cartório e as obras que a construtora já entregou. Eu faço isso com você.
+      </p>
+      <p><a class="btn btn-ouro" href={zap(MSG_LANC_GERAL)} rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a></p>
+    </section>
+  </div>
+
+  <div class="lc-barra-cmp" id="lc-barra-cmp" hidden role="region" aria-label="Comparar lançamentos">
+    <span id="lc-texto-cmp" aria-live="polite"></span>
+    <a id="lc-link-cmp" href="/lancamentos/comparar" hidden>Comparar</a>
+    <button type="button" id="lc-limpar-cmp">Limpar</button>
+  </div>
+
+  <script type="application/json" id="lanc-dados" set:html={jsonSeguro(dados)} />
+  <script>
+    import '../../scripts/lanc_lista.ts';
+    import '../../scripts/lanc_recolhe.ts';
+  </script>
+</Base>
+
+<style>
+  /* 10/11/2026: cartões dos lançamentos vindos do ImobDeal (1 por empreendimento). */
+  .lci-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+  .lci-card { border: 1px solid rgba(14, 42, 56, 0.14); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .lci-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .lci-corpo { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .lci-nome { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+  .lci-meta { margin: 0; font-size: 0.95rem; opacity: 0.8; }
+  .lci-resumo { margin: 6px 0 2px; font-weight: 600; }
+  .lci-unidades { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid rgba(14, 42, 56, 0.1); }
+  .lci-unidades li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(14, 42, 56, 0.1); min-height: 44px; align-items: center; }
+  .lci-quero { font-weight: 600; white-space: nowrap; }
+</style>

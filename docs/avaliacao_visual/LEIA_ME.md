@@ -1,0 +1,2 @@
+# Avaliacao visual (feito pela sessao Laupp_Core, 19-20/12/2026)
+Regua congelada v1: PROMPT_NEON_CONGELADO.md. Rodar: `avaliar.sh <tag>` (usa shotlocal.py na porta 4332 do dev com IMOBDEAL_FONTE=local, prints de laupp; prints da Casa Paris vem de cap.py/cap_paris2.py, ritmo 3-9 s, so leitura). Pasta de trabalho original: F:\ClaudeTmp\direcao_visual\cp (temporaria). Respostas do Neon em respostas/. CLS: cls.py. Notas rodada 5 (Laupp x Paris): ver respostas/eval_v5_neon.md.

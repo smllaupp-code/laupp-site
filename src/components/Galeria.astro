@@ -1,0 +1,247 @@
+---
+// Galeria (A6): mosaico 1 grande + 4 pequenas no computador, trilho deslizante com contador "3 / 23" no celular.
+// Botões sobre a foto: "Ver as N fotos", Vídeo (se existir), Compartilhar, Salvar (♥) e Imprimir.
+// Ao tocar, PhotoSwipe em tela cheia com TODAS as fotos: fundo escuro, contador, tira de miniaturas (computador),
+// zoom, tela cheia, legenda com o título e link da foto (#foto-N). Só a 1ª foto carrega cedo; as demais são lazy.
+// B13 (06/11): o trilho do celular leva no HTML só as NO_HTML primeiras fotos; o último quadro abre o visor completo.
+import SemFoto from './SemFoto.astro';
+import Icone from './Icone.astro';
+import type { ImovelCard } from '../lib/modelo';
+import { altFoto, imagemCaixa, imagemLargura, srcset43 } from '../lib/apoio';
+
+interface Props {
+  imovel: ImovelCard;
+  fotos: string[];
+  video?: string;
+}
+const { imovel, fotos, video } = Astro.props;
+const grade = fotos.slice(0, 5);
+const total = fotos.length;
+const NO_HTML = 8;
+const noTrilho = fotos.slice(0, NO_HTML);
+const restantes = total - noTrilho.length;
+// A 1ª foto usa o MESMO srcset/sizes na grade e no trilho: o navegador baixa uma vez só.
+const SIZES_1A = '(max-width: 720px) 100vw, 50vw';
+// PhotoSwipe 5.4.4 (tela cheia com pinça/arrastar no celular): fotos em caixa 4:3 sem corte (fit=pad).
+const pswp = JSON.stringify(
+  fotos.map((f, n) => ({
+    src: imagemCaixa(f, 1600, 1200),
+    srcset: `${imagemCaixa(f, 800, 600)} 800w, ${imagemCaixa(f, 1600, 1200)} 1600w`,
+    miniatura: imagemLargura(f, 112, 84),
+    width: 1600,
+    height: 1200,
+    alt: altFoto(imovel, n + 1),
+  })),
+);
+const pagina = `${Astro.url.origin}${Astro.url.pathname}`;
+const textoCompart = `${imovel.titulo} — Cód. ${imovel.codigo}`;
+const linkZap = `https://wa.me/?text=${encodeURIComponent(`${textoCompart} ${pagina}`)}`;
+---
+<section id="fotos" class="conteiner galeria" aria-label="Fotos do imóvel" data-pswp={total ? pswp : undefined} data-titulo-foto={imovel.titulo}>
+  {
+    total === 0 ? (
+      <div class="galeria-vazia">
+        <SemFoto />
+      </div>
+    ) : (
+      <>
+        <div class:list={['galeria-grade', { poucas: total < 5 }]}>
+          {(total < 5 ? grade.slice(0, 1) : grade).map((f, n) => (
+            <button type="button" class="g-item" data-abrir-visor={n} aria-label={`Ampliar foto ${n + 1} de ${total}`}>
+              <img
+                src={n === 0 ? imagemLargura(f, 1280, 960) : imagemLargura(f, 640, 480)}
+                srcset={n === 0 ? srcset43(f, [640, 960, 1280]) : srcset43(f, [400, 640])}
+                sizes={n === 0 ? SIZES_1A : '(max-width: 1296px) 25vw, 320px'}
+                width={n === 0 ? 1280 : 640}
+                height={n === 0 ? 960 : 480}
+                alt={altFoto(imovel, n + 1)}
+                loading={n === 0 ? 'eager' : 'lazy'}
+                fetchpriority={n === 0 ? 'high' : 'auto'}
+                decoding="async"
+              />
+              {n === 4 && total > 5 && <span class="g-mais-n" aria-hidden="true">+{total - 5} fotos</span>}
+            </button>
+          ))}
+          <div class="galeria-acoes">
+            {video && (
+              <a class="btn-claro" href={video} rel="noopener noreferrer" target="_blank"><Icone nome="video" tamanho={18} traco={1.7} /> <span>Vídeo</span></a>
+            )}
+            <button type="button" class="btn-claro" data-abrir-visor="0">
+              <Icone nome="expandir" tamanho={18} traco={1.7} /> <span>Ver {total === 1 ? 'a foto' : `as ${total} fotos`}</span>
+            </button>
+          </div>
+        </div>
+        <div class="galeria-cel">
+          <section class="galeria-trilho" data-trilho data-total={total} tabindex="0" aria-label="Fotos (deslize para o lado)">
+            {noTrilho.map((f, n) => (
+              <button type="button" class="g-item" data-abrir-visor={n} aria-label={`Ampliar foto ${n + 1} de ${total}`}>
+                <img
+                  src={n === 0 ? imagemLargura(f, 1280, 960) : imagemLargura(f, 640, 480)}
+                  srcset={n === 0 ? srcset43(f, [640, 960, 1280]) : srcset43(f, [400, 640, 960])}
+                  sizes={n === 0 ? SIZES_1A : '100vw'}
+                  width="640"
+                  height="480"
+                  alt={altFoto(imovel, n + 1)}
+                  loading={n === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={n === 0 ? 'high' : 'low'}
+                  decoding="async"
+                />
+              </button>
+            ))}
+            {restantes > 0 && (
+              <button type="button" class="g-item g-mais" data-abrir-visor={NO_HTML} aria-label={`Ver as outras ${restantes} fotos`}>
+                <span>+{restantes} fotos</span>
+              </button>
+            )}
+          </section>
+          <span class="contador" data-contador aria-hidden="true">1 / {total}</span>
+        </div>
+        {/* 09/11 (Samuel): o botão "Fotos" saiu — repetia o "Ver as N fotos" do mosaico. A faixa fica só para o vídeo. */}
+        {video && (
+          <div class="galeria-botoes">
+            <a class="btn-cp" href={video} rel="noopener noreferrer" target="_blank"><Icone nome="video" tamanho={16} traco={1.5} /> <span>Vídeo</span></a>
+          </div>
+        )}
+      </>
+    )
+  }
+  <div class="galeria-topo-acoes">
+    <div class="compart" data-compart>
+      <button type="button" class="btn-claro" data-compart-abrir aria-label="Compartilhar este imóvel" aria-expanded="false" aria-haspopup="true" aria-controls="compart-menu">
+        <Icone nome="compartilhar" tamanho={18} traco={1.7} /> <span>Compartilhar</span>
+      </button>
+      <div class="compart-menu" id="compart-menu" data-compart-menu hidden data-url={pagina} data-texto={textoCompart}>
+        <a href={linkZap} rel="noopener noreferrer" target="_blank">Enviar por WhatsApp</a>
+        <button type="button" data-copiar-link>Copiar link</button>
+        <button type="button" data-share-nativo hidden>Mais opções…</button>
+      </div>
+    </div>
+    <button type="button" class="btn-claro btn-claro--fav" data-fav={imovel.codigo} aria-pressed="false" aria-label="Salvar nos favoritos">
+      <span class="card-ic-solto"><Icone nome="coracao" tamanho={18} traco={1.7} /></span> <span>Salvar</span>
+    </button>
+    <button type="button" class="btn-claro" data-imprimir aria-label="Imprimir ficha do imóvel"><Icone nome="imprimir" tamanho={18} traco={1.7} /> <span>Imprimir</span></button>
+  </div>
+</section>
+
+<script>
+  // Abre o PhotoSwipe (tela cheia). Sem JS a página continua mostrando as fotos da grade e do trilho.
+  interface Foto { src: string; srcset: string; miniatura: string; width: number; height: number; alt: string }
+  const galeria = document.querySelector<HTMLElement>('[data-pswp]');
+  if (galeria?.dataset.pswp) {
+    const fotos = JSON.parse(galeria.dataset.pswp) as Foto[];
+    const titulo = galeria.dataset.tituloFoto ?? 'Fotos do imóvel';
+    let carregando: Promise<typeof import('photoswipe').default> | undefined;
+    const carregar = () => {
+      if (!carregando) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/css/photoswipe-5.4.4.css';
+        document.head.appendChild(css);
+        carregando = import('photoswipe').then((m) => m.default);
+      }
+      return carregando;
+    };
+    const abrir = (indice: number): void => {
+      void carregar().then((PhotoSwipe) => {
+        const p = new PhotoSwipe({ dataSource: fotos, index: indice, bgOpacity: 0.96, showHideAnimationType: 'fade', closeTitle: 'Fechar', zoomTitle: 'Ampliar', arrowPrevTitle: 'Foto anterior', arrowNextTitle: 'Próxima foto', errorMsg: 'A foto não carregou.', indexIndicatorSep: ' de ', returnFocus: true, wheelToZoom: true, paddingFn: (vp: { x: number }) => ({ top: 40, bottom: vp.x > 900 ? 118 : 56, left: 0, right: 0 }) });
+        // Legenda com o título do anúncio + foto atual
+        p.on('uiRegister', () => {
+          p.ui?.registerElement({
+            name: 'legenda-foto',
+            order: 9,
+            isButton: false,
+            appendTo: 'root',
+            onInit: (el: HTMLElement) => {
+              el.className += ' pswp__legenda';
+              p.on('change', () => {
+                el.textContent = `${titulo} — foto ${p.currIndex + 1} de ${fotos.length}`;
+              });
+            },
+          });
+          // Tela cheia
+          p.ui?.registerElement({
+            name: 'tela-cheia',
+            title: 'Tela cheia',
+            order: 8,
+            isButton: true,
+            html: '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M8 13V8h5M19 8h5v5M24 19v5h-5M13 24H8v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+            onClick: () => {
+              const alvo = p.element as HTMLElement | undefined;
+              if (document.fullscreenElement) void document.exitFullscreen();
+              else void alvo?.requestFullscreen?.();
+            },
+          });
+          // Link da foto atual (#foto-N)
+          p.ui?.registerElement({
+            name: 'link-foto',
+            title: 'Copiar link desta foto',
+            order: 7,
+            isButton: true,
+            html: '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><path d="M13 19l6-6M12 15l-2 2a3.5 3.5 0 0 0 5 5l2-2M20 17l2-2a3.5 3.5 0 0 0-5-5l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+            onClick: () => {
+              const url = `${location.origin}${location.pathname}#foto-${p.currIndex + 1}`;
+              void navigator.clipboard?.writeText(url);
+              const t = document.querySelector<HTMLElement>('[data-toast]');
+              if (t) {
+                t.textContent = 'Link da foto copiado.';
+                t.classList.add('toast--on');
+                window.setTimeout(() => t.classList.remove('toast--on'), 2500);
+              }
+            },
+          });
+          // Tira de miniaturas (só em tela larga; as miniaturas são fotos de 112 px do próprio anúncio)
+          p.ui?.registerElement({
+            name: 'miniaturas',
+            order: 10,
+            isButton: false,
+            appendTo: 'root',
+            onInit: (el: HTMLElement) => {
+              el.className += ' pswp__miniaturas';
+              el.setAttribute('role', 'tablist');
+              el.setAttribute('aria-label', 'Miniaturas das fotos');
+              const botoes = fotos.map((f, n) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'pswp__mini';
+                b.setAttribute('role', 'tab');
+                b.setAttribute('aria-label', `Foto ${n + 1}`);
+                const im = document.createElement('img');
+                im.src = f.miniatura;
+                im.width = 56;
+                im.height = 42;
+                im.alt = '';
+                im.loading = 'lazy';
+                b.append(im);
+                b.addEventListener('click', () => p.goTo(n));
+                el.append(b);
+                return b;
+              });
+              p.on('change', () => {
+                botoes.forEach((b, n) => {
+                  b.setAttribute('aria-selected', String(n === p.currIndex));
+                  b.classList.toggle('on', n === p.currIndex);
+                });
+                botoes[p.currIndex]?.scrollIntoView({ inline: 'center', block: 'nearest' });
+              });
+            },
+          });
+        });
+        p.init();
+      });
+    };
+    document.addEventListener(
+      'click',
+      (ev) => {
+        const b = (ev.target as Element | null)?.closest?.('[data-abrir-visor]') as HTMLElement | null;
+        if (!b) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        abrir(Number(b.dataset.abrirVisor) || 0);
+      },
+      true,
+    );
+    galeria.addEventListener('pointerenter', () => void carregar(), { once: true });
+    const m = /^#foto-(\d{1,3})$/.exec(location.hash);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= fotos.length) abrir(Number(m[1]) - 1);
+  }
+</script>

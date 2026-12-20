@@ -1,0 +1,100 @@
+/* 19/12/2026 (Laupp_Core) — correcoes do Design para celular (listagem e ficha), nota alvo 9.
+   Carregado por ultimo. So afeta ate 719 px. */
+@media (max-width: 719px) {
+  /* (1) Aviso de cookies: faixa baixa, texto curto a esquerda e botoes pequenos a direita */
+  html #cc-main .cm.cm--bar { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) 10px !important; }
+  html #cc-main .cm.cm--bar .cm__body { flex-direction: row !important; align-items: center !important; gap: 8px !important; }
+  html #cc-main .cm.cm--bar .cm__texts { flex: 1 1 0 !important; min-width: 120px !important; width: auto !important; }
+  html #cc-main .cm.cm--bar .cm__desc { font-size: 11.5px !important; line-height: 1.25 !important; white-space: normal !important; overflow: visible !important; height: auto !important; max-height: none !important; display: block !important; -webkit-line-clamp: unset !important; }
+  html #cc-main .cm.cm--bar .cm__btns { flex: 0 0 auto !important; width: auto !important; max-width: none !important; gap: 6px !important; margin: 0 !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group { flex: 0 0 auto !important; gap: 6px !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] { flex: 0 0 auto !important; height: 36px !important; min-height: 36px !important; min-width: 0 !important; padding: 0 10px !important; font-size: 13px !important; }
+  html #cc-main .cm.cm--bar .cm__btn[data-role='show'] { display: none !important; }
+  /* WhatsApp flutuante menor, para nao cobrir o conteudo */
+  html body .zap-flut-btn { width: 44px !important; height: 44px !important; }
+  html body .zap-flut-btn svg { width: 24px !important; height: 24px !important; }
+
+  /* (3) Listagem: sem migalha, titulo em 1 linha, foto 16:10 para as specs ficarem na dobra */
+  body:has([data-lista]) nav[aria-label="Você está em"] { display: none; }
+  html body .lista-wrap h1[data-h1-lista], html body h1[data-h1-lista] { font-size: clamp(1rem, 4.6vw, 1.25rem) !important; line-height: 1.2; margin: 10px 0 12px !important; }
+  html body .lista-wrap .card-foto { aspect-ratio: 16 / 10; }
+
+  /* (2) Ficha: foto primeiro, preco + titulo curtos, chips em 1 linha rolavel, sem selo duplicado, sem migalha */
+  body:has(.imovel-principal) .imovel-cabeca nav[aria-label="Você está em"] { display: none; }
+  body:has(.imovel-principal) .imovel-cabeca h1 { font-size: clamp(1.1rem, 5vw, 1.3rem) !important; line-height: 1.2; margin: 14px 0 8px; }
+  body:has(.imovel-principal) .imovel-cabeca { padding-block: 0; }
+  body:has(.imovel-principal) .ficha-chip-linha { margin: 4px 0 0; }
+  body:has(.imovel-principal) .ficha-abas { margin-top: 6px; }
+  body:has(.imovel-principal) .imovel-principal { gap: 8px !important; row-gap: 8px !important; }
+  body:has(.imovel-principal) .imovel-principal > * { margin-block: 0; }
+  .imovel-cabeca .custos-etq { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .imovel-cabeca .custos-etq::-webkit-scrollbar { display: none; }
+  .ficha-chip-cod { display: none; }
+  body:has(.imovel-principal) .preco-topo-cel { margin-top: 10px; }
+}
+
+@media (max-width: 719px) {
+  /* rodada 2 (nota 7 -> 9): cookies de 1 linha, preco compacto, fatos em faixa, abas iguais */
+  html #cc-main .cm.cm--bar .cm__body { gap: 6px !important; }
+  html body .zap-flut { right: 12px !important; left: auto !important; bottom: calc(76px + var(--altura-cookie, 0px)) !important; }
+  html body:has(.barra-lista) .zap-flut { right: 12px !important; left: auto !important; bottom: calc(76px + var(--altura-cookie, 0px)) !important; }
+  html body:has(.tem-barra-inf) .zap-flut, html body.tem-barra-inf .zap-flut { bottom: calc(76px + var(--altura-cookie, 0px)) !important; }
+  html body:has(.imovel-principal) .preco-topo-cel { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px !important; margin: 8px 12px 0; }
+  html body:has(.imovel-principal) .preco-topo-valor { font-size: 1.6rem !important; margin: 0; line-height: 1.1; }
+  html body:has(.imovel-principal) .preco-topo-selos { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; }
+  html body:has(.imovel-principal) .preco-topo-selos li { font-size: 0.72rem !important; padding: 4px 8px !important; white-space: nowrap; }
+  html body .fatos { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; padding: 0 !important; margin: 10px 0 !important; list-style: none; }
+  html body .fatos li { display: flex !important; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 8px 2px !important; min-height: 0 !important; height: auto !important; border-radius: 10px; min-width: 0; }
+  html body .fatos li:nth-child(n+5) { display: none !important; }
+  html body .fatos svg { width: 20px; height: 20px; }
+  html body .fatos .fato-v { font-size: 0.95rem !important; font-weight: 700; line-height: 1.1; }
+  html body .fatos .fato-r { font-size: 0.66rem !important; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body .ficha-abas { display: grid !important; grid-template-columns: repeat(3, 1fr); overflow: visible !important; gap: 0; }
+  html body .ficha-abas a { padding: 10px 2px !important; font-size: 14px !important; text-align: center; justify-content: center; white-space: nowrap; }
+  html body .ficha-abas a:nth-child(n+4) { display: none !important; }
+  .imovel-cabeca .custos-etq { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+}
+
+@media (max-width: 719px) {
+  /* rodada 3 (nota 8 -> 9) */
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] { height: 40px !important; min-height: 40px !important; }
+  html #cc-main .cm.cm--bar { padding-block: 5px calc(5px + env(safe-area-inset-bottom)) !important; }
+  html body:has(.barra-lista) .zap-flut { display: none !important; }
+  .imovel-cabeca .custos-etq { flex-wrap: wrap !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  html body .ficha-abas a { color: #64748b !important; border-bottom: 2px solid transparent; }
+  html body .ficha-abas a[aria-current='true'] { color: #0e2a38 !important; border-bottom-color: var(--v6-ouro, #b08d3c); }
+}
+@media (max-width: 719px) {
+  body:has(.imovel-principal) .imovel-wrap { padding-top: 12px !important; }
+  body:has(.imovel-principal) .imovel-cabeca h1 { margin-top: 0 !important; }
+}
+@media (max-width: 719px) {
+  /* ficha: barra com WhatsApp verde + Agendar visita visivel desde a primeira tela (acima da faixa de cookies) */
+  html.js body .barra-fixa:not(.visivel) { transform: none !important; }
+  html body .barra-fixa .btn-whats { min-height: 48px; }
+}
+@media (max-width: 719px) {
+  /* preco so no bloco azul: a barra fixa fica so com os botoes */
+  html body .barra-fixa .barra-fixa-preco { display: none !important; }
+  html body .barra-fixa .btn { flex: 1 1 0 !important; justify-content: center; }
+}
+/* desktop: o codigo ja aparece no painel de preco; some o selo repetido da ficha */
+.ficha-chip-cod { display: none; }
+@media (min-width: 900px) {
+  /* desktop 1440 (nota 8,5 -> 9): cookies de 56 px, filtros alinhados ao container, ficha com titulo e bairro juntos */
+  html #cc-main .cm.cm--bar { padding-block: 8px calc(8px + env(safe-area-inset-bottom)) !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'],
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'],
+  html #cc-main .cm.cm--bar .cm__btn[data-role='show'] { height: 40px !important; min-height: 40px !important; }
+  html body .lista-wrap { padding-inline: max(16px, calc((100% - 1296px) / 2)) !important; box-sizing: border-box; }
+  html body .lista-wrap .painel .filtros .grupo:has(+ .grupo--campos) { border-bottom: 1px solid var(--cor-borda, #e5e1d8); padding-bottom: 16px; margin-bottom: 4px; }
+  body:has(.imovel-principal) .imovel-principal { row-gap: 12px !important; }
+  body:has(.imovel-principal) .imovel-principal > * { margin-block: 0; }
+}
+@media (min-width: 720px) {
+  /* abas da ficha: cabem em uma linha; se faltar espaco, rolam com fade na borda direita */
+  .ficha-abas a { padding-inline: 10px; font-size: 0.88rem; }
+  .ficha-abas { -webkit-mask-image: linear-gradient(to right, #000 94%, transparent); mask-image: linear-gradient(to right, #000 94%, transparent); }
+}

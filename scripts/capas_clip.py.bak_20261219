@@ -1,0 +1,56 @@
+"""Escolhe a capa de cada imovel com CLIP local (zero-shot), sem rede: usa as fotos ja baixadas em F:/ClaudeTmp/redesign/fotos
+e a lista F:/ClaudeTmp/redesign/cards_urls.json (gerada por capas_auto.py). Grava src/lib/capas_auto.json {codigo: indice}.
+19/12/2026, pedido do Design: sala/varanda com vista/quarto primeiro; banheiro, fachada, vazio, tela, escuro e marca d'agua por ultimo.
+Uso: Ferramentas/ClipCapas/venv/Scripts/python.exe -I scripts/capas_clip.py   (+ 'detalhe' para imprimir as notas)"""
+import json, re, sys
+from pathlib import Path
+import numpy as np, torch
+from PIL import Image
+import open_clip
+raiz = Path(__file__).resolve().parent.parent
+saida = raiz / 'src' / 'lib' / 'capas_auto.json'
+cache = Path('F:/ClaudeTmp/redesign/fotos')
+cards = json.loads(Path('F:/ClaudeTmp/redesign/cards_urls.json').read_text())
+modelo, _, prep = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k'); modelo.eval(); tok = open_clip.get_tokenizer('ViT-B-32')
+rot = {  # texto: peso na nota
+ 'a photo of a furnished living room with sofa and table': 1.0,
+ 'a photo of a balcony with a view of the ocean and the beach': 1.0,
+ 'a photo of a furnished bedroom with a bed': 0.8,
+ 'a photo of a building swimming pool and leisure area': 0.7,
+ 'a photo of a kitchen': 0.25,
+ 'a photo of a dining room with furniture': 0.7,
+ 'a photo of an empty room with bare walls': 0.05,
+ 'a photo of the exterior facade of a building seen from the street': 0.05,
+ 'a photo of a hallway or corridor': -0.1,
+ 'a photo of a bathroom with toilet and sink': -1.0,
+ 'a photo of an empty backyard or garden': -0.1,
+ 'a photo of a window covered by a protective net or metal grille': -0.6,
+ 'a photo of a very dark scene at night': -1.0,
+ 'a photo with a large text watermark': -0.7,
+ 'a photo of a garage or parking lot': -0.5,
+}
+textos = list(rot); pesos = np.array(list(rot.values()), dtype=np.float32)
+with torch.no_grad():
+    te = modelo.encode_text(tok(textos)); te = te / te.norm(dim=-1, keepdim=True)
+def achar(u):
+    for alt in (u, re.sub(r'w=\d+,h=\d+', 'w=480,h=360', u), re.sub(r'w=\d+,h=\d+', 'w=800,h=600', u), re.sub(r'w=\d+,h=\d+', 'w=320,h=240', u)):
+        f = cache / (re.sub(r'\W', '_', alt)[-60:] + '.jpg')
+        if f.exists(): return f
+def nota(f):
+    im = Image.open(f).convert('RGB')
+    with torch.no_grad():
+        ie = modelo.encode_image(prep(im).unsqueeze(0)); ie = ie / ie.norm(dim=-1, keepdim=True)
+        p = (100 * ie @ te.T).softmax(-1)[0].numpy()
+    a = np.asarray(im.resize((160, 120)).convert('L'), dtype=np.float32)
+    lap = a[1:-1, 1:-1] * 4 - a[:-2, 1:-1] - a[2:, 1:-1] - a[1:-1, :-2] - a[1:-1, 2:]
+    nit = min(float(lap.var()) / 250.0, 1.0)
+    return float((p * pesos).sum()) + 0.15 * nit, textos[int(p.argmax())][13:50]
+res = {}
+for cod, urls in cards.items():
+    ns = []
+    for u in urls:
+        f = achar(u)
+        ns.append(nota(f) if f else (-9.0, 'sem arquivo'))
+    i = int(np.argmax([n[0] for n in ns])); res[cod] = i
+    if len(sys.argv) > 1: print(cod, i, [round(n[0], 2) for n in ns], ns[i][1], flush=True)
+saida.write_text(json.dumps(res, indent=0)); print('gravado', len(res))

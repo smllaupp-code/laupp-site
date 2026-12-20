@@ -1,0 +1,132 @@
+---
+// Cartão de imóvel (Onda A, item A3). Usa SÓ os dados da listagem (nunca chama o detalhe — guia, item 5).
+// Ordem: mídia 3:2 (selos + coração + comparar) · bairro · título · preço · dados com ícones · código.
+// Variantes: padrão (3:2), destaque (4:3, home), horizontal (modo lista), compacto (favoritos).
+// Pendências de contrato (a listagem só traz a capa): carrossel de até 5 fotos e "Cond. · IPTU" no cartão.
+import type { ImovelCard } from '../lib/modelo';
+import SemFoto from './SemFoto.astro';
+import Icone from './Icone.astro';
+import { altFoto, capaDe, fotosDoCard, imagemLargura, praiaTxt, selosCard, srcset32, srcset43, precoPorM2, totalFotosCard } from '../lib/apoio';
+import { noBairro, numero, reais } from '../lib/formatar';
+import { urlImovel } from '../lib/dados';
+
+interface Props {
+  imovel: ImovelCard;
+  prioridade?: boolean;
+  nivelTitulo?: 'h2' | 'h3';
+  semBairro?: boolean;
+  variante?: 'padrao' | 'destaque' | 'horizontal' | 'compacto';
+}
+const { imovel: i, prioridade = false, nivelTitulo = 'h3', variante = 'padrao', semBairro = false } = Astro.props;
+const Titulo = nivelTitulo;
+const selos = selosCard(i);
+const m2 = precoPorM2(i);
+const preco = i.venda ? i.preco : i.precoAluguel;
+const semPreco = i.sobConsulta || preco === null;
+const rotuloPreco = semPreco ? 'Preço sob consulta' : `${reais(preco)}${!i.venda && i.aluguel ? '/mês' : ''}`;
+const quatroTres = variante === 'destaque';
+const larg = quatroTres ? 800 : 640;
+const alt3 = quatroTres ? 600 : 427;
+const dados: { icone: 'regua' | 'cama' | 'chuveiro' | 'carro'; valor: string; rotulo: string }[] = [];
+if (i.areaPrivativa) dados.push({ icone: 'regua', valor: `${numero(Math.round(i.areaPrivativa))} m²`, rotulo: 'Área' });
+if (i.quartos) dados.push({ icone: 'cama', valor: String(i.quartos), rotulo: i.quartos === 1 ? 'Quarto' : 'Quartos' });
+if (i.vagas) dados.push({ icone: 'carro', valor: String(i.vagas), rotulo: i.vagas === 1 ? 'Vaga' : 'Vagas' });
+if (i.banheiros) dados.push({ icone: 'chuveiro', valor: String(i.banheiros), rotulo: i.banheiros === 1 ? 'Banheiro' : 'Banheiros' });
+const praia = praiaTxt(i.distanciaMar);
+const galeria = fotosDoCard(i, 5);
+const total = totalFotosCard(i, 5);
+const capa = capaDe(i);
+const hrefFicha = urlImovel(i);
+const local = i.bairro ?? 'Praia Grande'; // 20/11 v2: só o bairro (o título já não repete o bairro)
+// Título curto no padrão da referência ("Apartamento à venda no Canto do Forte"); frente/vista mar entra para não repetir títulos.
+const marTxt = i.frenteMar ? ' frente mar' : i.vistaMar ? ' vista mar' : '';
+const tituloCurto = semBairro && i.quartos
+  ? `${i.categoriaRotulo} · ${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}${i.areaPrivativa ? ` · ${numero(Math.round(i.areaPrivativa))} m²` : ''}${i.venda ? '' : ' · aluguel'}`
+  : i.quartos && variante === 'destaque'
+  ? `${i.categoriaRotulo} com ${i.quartos} ${i.quartos === 1 ? 'quarto' : 'quartos'}${i.areaPrivativa ? `, ${numero(Math.round(i.areaPrivativa))} m²` : ''}${i.venda ? '' : ' para alugar'}`
+  : `${i.categoriaRotulo}${marTxt} ${i.venda ? 'à venda' : 'para alugar'}${i.bairro ? ` ${noBairro(i.bairro)}` : ''}`;
+---
+<article class:list={['card', `card--${variante}`]} data-card={i.codigo}>
+  <div class="card-foto" data-card-foto>
+    {
+      galeria.length > 1 ? (
+        <>
+          <div class="card-trilho" data-card-trilho role="region" aria-label={`Fotos do imóvel ${i.codigo}`}>
+            {galeria.map((f, n) => (
+              <img
+                src={imagemLargura(f, larg, alt3)}
+                srcset={quatroTres ? srcset43(f, [320, 480, 640, 800]) : srcset32(f, [320, 480, 640, 800])}
+                sizes={variante === 'horizontal' ? '(max-width: 720px) 100vw, 380px' : '(max-width: 720px) calc(100vw - 32px), (max-width: 1100px) 45vw, 420px'}
+                width={larg}
+                height={alt3}
+                alt={altFoto(i, n + 1)}
+                loading={prioridade && n === 0 ? 'eager' : 'lazy'}
+                fetchpriority={prioridade && n === 0 ? 'high' : 'auto'}
+                decoding="async"
+              />
+            ))}
+          </div>
+          <button type="button" class="card-seta card-seta--esq" data-card-seta="-1" aria-label="Foto anterior" tabindex="-1" hidden><Icone nome="seta24" tamanho={16} traco={2} /></button>
+          <button type="button" class="card-seta card-seta--dir" data-card-seta="1" aria-label="Próxima foto" tabindex="-1"><Icone nome="seta24" tamanho={16} traco={2} /></button>
+          {total > galeria.length && (
+            <a class="card-mais" data-card-mais hidden href={`${hrefFicha}#fotos`}>+{total - galeria.length} fotos</a>
+          )}
+          <span class="card-conta" data-card-conta data-total={total} aria-hidden="true">1/{total}</span>
+        </>
+      ) : capa ? (
+        <img
+          src={imagemLargura(capa, larg, alt3)}
+          srcset={quatroTres ? srcset43(capa, [320, 480, 640, 800]) : srcset32(capa, [320, 480, 640, 800])}
+          sizes={variante === 'horizontal' ? '(max-width: 720px) 100vw, 380px' : '(max-width: 720px) calc(100vw - 32px), (max-width: 1100px) 45vw, 420px'}
+          width={larg}
+          height={alt3}
+          alt={altFoto(i)}
+          loading={prioridade ? 'eager' : 'lazy'}
+          fetchpriority={prioridade ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ) : (
+        <SemFoto />
+      )
+    }
+    {selos.length > 0 && (
+      <span class="selos selos--foto">
+        {selos.map((s) => <span class:list={['selo', { 'selo-novo': s === 'NOVO' }]}>{s}</span>)}
+      </span>
+    )}
+    {/* Slot pronto para queda de preço (selo "Baixou R$ X") quando existir no modelo de dados (src/lib/modelo.ts). */}
+    <div class="card-acoes">
+      <button type="button" class="card-fav" data-fav={i.codigo} aria-pressed="false" aria-label="Salvar nos favoritos">
+        <span class="card-ic"><Icone nome="coracao" tamanho={20} traco={1.7} /></span>
+      </button>
+      <button type="button" class="card-cmp" data-cmp={i.codigo} aria-pressed="false" aria-label="Comparar este imóvel" title="Comparar">
+        <span class="card-ic card-ic--p"><Icone nome="comparar" tamanho={16} traco={1.7} /></span>
+      </button>
+    </div>
+    <div class="card-foto-rodape">
+      <p class:list={['card-preco', { 'card-preco--consulta': semPreco }]}>{rotuloPreco}</p>
+    </div>
+  </div>
+  <div class="card-corpo">
+    <Titulo><a href={hrefFicha}>{tituloCurto}</a></Titulo>
+    <span class="card-local">{local}</span>
+    {praia && <p class="card-praia"><Icone nome="ondas" tamanho={14} traco={1.8} /> {praia}</p>}
+    <div class="card-linha">
+      <span class="codigo">Cód. {i.codigo}</span>
+      {m2 && <span class="card-m2">R$ {m2.toLocaleString('pt-BR')}/m²</span>}
+    </div>
+  </div>
+  {
+    dados.length > 0 && (
+      <ul class="card-icones" aria-label="Dados do imóvel">
+        {dados.map((d) => (
+          <li>
+            <Icone nome={d.icone} tamanho={22} traco={1.3} />
+            <b>{d.valor}</b>
+            <small>{d.rotulo}</small>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</article>

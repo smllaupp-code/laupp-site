@@ -1,0 +1,120 @@
+/* ============================================================================================================
+   CELULAR IGUAL À CASA PARIS (reprovação do Samuel, 06/11 noite): escala maior, WhatsApp grande, cookies em faixa no rodapé,
+   hero com campos altos, atalhos/destaques/oportunidades/blog em carrossel de 1–2 por tela, rodapé em blocos.
+   Medidas tiradas dos prints do Samuel (Chrome Android ~412 px) e do Pixel 7 emulado. Carrega por último.
+   ============================================================================================================ */
+
+/* ---------- carrosséis novos (valem para todas as larguras) ---------- */
+.carrossel--icones .carrossel-trilho { gap: 0; }
+.carrossel--icones .carrossel-item { flex: 0 0 calc(100% / 6); display: flex; justify-content: center; }
+@container (max-width: 1100px) { .carrossel--icones .carrossel-item { flex-basis: 25%; } }
+@container (max-width: 700px) { .carrossel--icones .carrossel-item { flex-basis: 50%; } }
+.carrossel--icones .icone-linha { width: 96px; height: 96px; }
+.carrossel--blog .carrossel-trilho { gap: 20px; }
+.carrossel--blog .carrossel-item { flex: 0 0 calc((100% - 60px) / 4); }
+@container (max-width: 1000px) { .carrossel--blog .carrossel-item { flex-basis: calc((100% - 20px) / 2); } }
+@container (max-width: 640px) { .carrossel--blog .carrossel-item { flex-basis: 100%; } }
+.carrossel--blog .post3 { height: 100%; }
+.carrossel-pontos .carrossel-ponto.on { background: var(--cp-ouro); }
+.carrossel-btn { width: 52px; height: 52px; border-radius: var(--r-3); border: 0; background: #fff; color: var(--navy); font-size: var(--fs-5); line-height: 1; box-shadow: var(--sh-1); cursor: pointer; }
+.secao .centro-acao { display: none; }
+.abas-lista button:not([aria-selected='true']) { background: var(--cor-fundo-alt); border-color: var(--cor-borda); color: var(--cor-suave); }
+
+@media (max-width: 720px) {
+  /* ---------- escala tipográfica (corpo 16 = --fs-3, auditoria 09/11; títulos de seção --fs-5) ---------- */
+  body { font-size: var(--fs-3); }
+  .secao-titulo, .conteiner h2.secao-titulo { font-size: var(--fs-5); line-height: 1.2; }
+  .secao-sub { font-size: var(--fs-3); line-height: 1.5; margin-bottom: 24px; }
+  .filete { margin: 14px auto 16px; }
+  .secao { padding-block: 40px; }
+
+  /* ---------- WhatsApp flutuante: 64 px, verde, ícone grande, acima do aviso de cookies ---------- */
+  .zap-flut { right: 16px; bottom: max(90px, calc(var(--altura-cookie) + 16px)); } /* 64 px (pedido do Samuel), 16 px de margem */
+  .zap-flut-btn { width: 64px; height: 64px; box-shadow: var(--sh-3); }
+  .zap-flut-btn svg { width: 34px; height: 34px; }
+
+  /* ---------- aviso de cookies: faixa clara presa ao rodapé, texto em cima e botão azul embaixo ---------- */
+  #cc-main .cm.cm--box { left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100% !important; max-width: none !important; border-radius: 0 !important; padding: 16px 20px 18px !important; background: #f7f5f1 !important; box-shadow: var(--sh-1) !important; }
+  #cc-main .cm .cm__body { flex-direction: column !important; align-items: flex-start !important; }
+  #cc-main .cm .cm__desc { font-size: var(--fs-3) !important; line-height: 1.45 !important; color: var(--cor-suave) !important; }
+  #cc-main .cm .cm__btns { flex-direction: row !important; align-items: center !important; gap: 14px !important; padding: 12px 0 0 !important; border: 0 !important; }
+  #cc-main .cm .cm__btn[data-role='all'] { min-width: 140px !important; min-height: 44px !important; font-size: var(--fs-3) !important; }
+
+  /* ---------- hero: título grande centralizado, 5 campos altos, botões de 56 px ---------- */
+  .hero3-in { padding: 28px 16px 32px; }
+  .b4-rot { font-size: var(--fs-2); letter-spacing: 0.04em; margin-bottom: 8px; }
+  .b4-campo select, .b4-campo input, .busca4 .combo summary, .b4-minmax input { min-height: 56px; font-size: var(--fs-3) !important; }
+  .busca4 .combo-val { font-size: var(--fs-3); }
+  .b4-grade { gap: 18px; }
+  .b4-ver { min-height: 56px; font-size: var(--fs-3); margin-top: 24px; }
+  .b4-codigo { margin-top: 18px; box-shadow: none; }
+  .b4-codigo input { min-height: 56px; font-size: var(--fs-3) !important; border-radius: var(--r-1) 0 0 var(--r-1); }
+  .b4-codigo .btn { min-height: 56px; padding: 0 16px; font-size: var(--fs-2); white-space: nowrap; border-radius: 0 var(--r-1) var(--r-1) 0; }
+
+  /* ---------- atalhos: 2 por tela, ícones ~110 px, rótulo ~22 px ---------- */
+  .carrossel--icones .icone-linha { width: 110px; height: 110px; }
+  .carrossel--icones .icone6 { font-size: var(--fs-4); line-height: 1.3; gap: 14px; padding: 8px 10px; }
+
+  /* ---------- destaques: abas altas, 1 cartão de largura total, setas na foto, botões redondos embaixo ---------- */
+  .abas-lista { gap: 10px; margin-bottom: 20px; }
+  .abas-lista button { flex: 1; min-height: 60px; font-size: var(--fs-3); border-radius: var(--r-1); padding: 0 10px; }
+  .carrossel--quatro .carrossel-item { flex-basis: 100% !important; }
+  .carrossel--quatro .carrossel-trilho { gap: 16px; }
+  .card-seta { display: inline-flex !important; width: 44px; height: 44px; background: rgba(255, 255, 255, 0.85); }
+  .card-seta[hidden] { display: none !important; }
+  .card-foto { aspect-ratio: 4 / 3.2; }
+  .card-local { font-size: var(--fs-3); }
+  .card h2, .card h3 { font-size: var(--fs-4) !important; line-height: 1.35; }
+  .card-preco { font-size: var(--fs-4) !important; }
+  .card .codigo { font-size: var(--fs-2); }
+  .card-icones { padding: 14px 4px; }
+  .card-icones b { font-size: var(--fs-3); }
+  .card-icones small { font-size: var(--fs-2); }
+  .card-icones svg { width: 28px; height: 28px; }
+  .card-fav .card-ic svg { color: #e0245e; }
+  .carrossel-ativo .carrossel-botoes { justify-content: center; gap: 24px; margin-top: 22px; }
+  .carrossel-btn { width: 64px; height: 64px; font-size: var(--fs-5); }
+
+  /* ---------- oportunidades: banner de largura total (foto com o preço por cima), setas redondas embaixo ---------- */
+  .oport3 { position: relative; display: block; min-height: 0; border-radius: var(--r-1); overflow: hidden; background: #0d0f12; }
+  .oport3 > img { position: static; display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+  .oport3-cartao { position: absolute; left: 0; right: 0; bottom: 0; top: auto; transform: none; width: auto; margin: 0; border-radius: 0; padding: 60px 20px 22px; background: linear-gradient(180deg, rgba(13, 15, 18, 0) 0%, rgba(13, 15, 18, 0.88) 45%); color: var(--branco); box-shadow: none; }
+  .oport3-cartao h3 a, .oport3-dados, .oport3-m2 { color: var(--branco) !important; }
+  .oport3-tag { color: var(--branco); }
+  .oport3-preco { color: var(--dourado-claro) !important; font-size: var(--fs-5); }
+  .oport3-cartao .btn { align-self: stretch; min-height: 52px; }
+
+  /* ---------- blog: 1 cartão por tela com foto grande ---------- */
+  .post3 strong { font-size: var(--fs-4); }
+  .post3 small { font-size: var(--fs-3); }
+
+  /* ---------- rodapé em blocos empilhados, textos maiores ---------- */
+  .rodape-in { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 40px; }
+  .rodape-col a, .rodape-col span { font-size: var(--fs-3); }
+  .rodape-tit { font-size: var(--fs-2) !important; }
+  .rodape-logo { width: 190px; }
+  .rodape-redes a { width: 48px; height: 48px; }
+  .rodape-redes svg { width: 22px; height: 22px; }
+  .rodape-base { font-size: var(--fs-2); padding-bottom: 120px; }
+}
+
+/* ajustes da 1ª comparação por seção (Pixel 7) */
+.carrossel--icones .carrossel-btn, .carrossel--blog .carrossel-btn { display: none; }
+.post3-resumo { color: var(--cor-suave); font-size: var(--fs-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card-fav svg { stroke: #e0245e; }
+/* 19/11/2026: o WhatsApp flutuante NÃO some mais enquanto o aviso de cookies está aberto (sobe pela variável --altura-cookie). */
+@media (max-width: 720px) {
+  .carrossel--icones .carrossel-item { flex-basis: 25% !important; }
+  .carrossel--icones .icone-linha { width: 72px; height: 72px; }
+  .carrossel--icones .icone6 { font-size: var(--fs-3); gap: 12px; padding: 6px 2px; min-width: 0; }
+  .zap-dica { display: none !important; }
+  .rodape-col { gap: 0; }
+  .rodape-col .rodape-tit { margin: 10px 0 4px; }
+  .post3-resumo { font-size: var(--fs-3); }
+}
+@media (max-width: 720px) {
+  .rodape-in { gap: 14px; }
+  .rodape-base a { min-height: 0; display: inline; }
+  .rodape-base { line-height: 1.6; }
+}
+@media (max-width: 1100px) { .btn-claro--fav { width: 44px; height: 44px; } }

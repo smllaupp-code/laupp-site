@@ -1,0 +1,108 @@
+---
+// /dados-praia-grande — dados abertos para quem vai comprar imóvel (09/11/2026, pedido do Samuel: "dados pela ponte", fase 1).
+// Fonte: Banco Central do Brasil (dados abertos, sem chave), coletados por scripts/coletar_dados_bcb.py em src/data/dados_bcb.json.
+// O m² da FipeZap NÃO entra até a FIPE autorizar o reuso (termos de uso não encontrados em 09/11).
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import { ORIGEM_CANONICA, schemaTrilha } from '../lib/seo';
+import dados from '../data/dados_bcb.json';
+
+type Banco = { banco: string; mensal: number; anual: number };
+const MODS: Record<string, Banco[]> = dados.taxasPorBanco.modalidades as Record<string, Banco[]>;
+const [ano, mesNum] = dados.taxasPorBanco.mes.split('-');
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesTexto = `${MESES[Number(mesNum) - 1]} de ${ano}`;
+const coletado = new Date(dados.coletadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+const pct = (v: number): string => `${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+
+// Nome do banco mais legível (o BC publica em caixa alta e abreviado).
+const nomeBanco = (s: string): string =>
+  s
+    .replace(/\bBCO\b/g, 'BANCO')
+    .replace(/\bEST\.\b/g, 'ESTADO')
+    .replace(/\s+S\.?\s?A\.?$/i, '')
+    .toLowerCase()
+    .replace(/(^|\s|\()([a-zà-ú])/g, (_m, a: string, b: string) => a + b.toUpperCase())
+    .replace(/\b(Do|Da|De|Dos|Das|E)\b/g, (m) => m.toLowerCase());
+
+// As duas linhas que mais aparecem no financiamento de apartamento: SFH (taxas reguladas, TR) e taxa de mercado prefixada.
+const GRUPOS = [
+  { chave: 'Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em TR', titulo: 'Taxas reguladas (SFH), corrigidas pela TR', nota: 'É a linha mais comum para apartamento de até R$ 2,25 milhões financiado com FGTS e poupança.' },
+  { chave: 'Financiamento imobiliário com taxas de mercado - Prefixado', titulo: 'Taxas de mercado, prefixadas', nota: 'A parcela não é corrigida por índice; costuma valer para imóveis fora das regras do SFH.' },
+  { chave: 'Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em IPCA', titulo: 'Taxas reguladas, corrigidas pelo IPCA', nota: 'Juros menores no início, mas o saldo sobe com a inflação.' },
+].filter((g) => MODS[g.chave]?.length);
+
+const ind = dados.indicadores;
+const esquemas = [
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Dados de Praia Grande', url: `${ORIGEM_CANONICA}/dados-praia-grande` },
+  ]),
+];
+---
+<Base
+  faixa="Dados para comprar seu imóvel"
+  titulo="Juros do financiamento por banco e dados | Praia Grande"
+  descricao={`Taxa de juros do financiamento imobiliário por banco (${mesTexto}), Selic, IPCA e INCC, com fonte no Banco Central. Para quem vai comprar imóvel em Praia Grande.`}
+  canonico="/dados-praia-grande"
+  esquemas={esquemas}
+>
+  <Migalha itens={[{ nome: 'Dados de Praia Grande' }]} />
+  <article class="conteiner pagina-texto dados-pg">
+    <p class="dados-pg-intro">Antes de financiar um apartamento ou uma casa em Praia Grande, vale comparar os juros dos bancos. Os números abaixo são públicos, do Banco Central, e servem como referência: a taxa que o banco oferece a você depende do seu perfil e do imóvel.</p>
+
+    <h2>Indicadores do momento</h2>
+    <ul class="dados-pg-ind">
+      <li><span>Taxa média do financiamento imobiliário</span><b>{pct(ind.financ_imob_media.valor)} ao ano</b><small>referência {ind.financ_imob_media.data.slice(3)}</small></li>
+      <li><span>Meta da taxa Selic</span><b>{pct(ind.selic_meta.valor)} ao ano</b><small>vigente na coleta</small></li>
+      <li><span>Inflação (IPCA) em 12 meses</span><b>{pct(ind.ipca_12m.valor)}</b><small>referência {ind.ipca_12m.data.slice(3)}</small></li>
+      <li><span>Custo da construção (INCC-M) no mês</span><b>{pct(ind.incc_m.valor)}</b><small>referência {ind.incc_m.data.slice(3)}; reajusta parcelas de imóvel na planta</small></li>
+    </ul>
+
+    <h2>Juros do financiamento imobiliário por banco ({mesTexto})</h2>
+    <p>Taxa média cobrada por cada banco no mês, do menor para o maior juro. Não inclui seguros e tarifas, que entram no custo efetivo total (CET).</p>
+    {GRUPOS.map((g) => (
+      <section class="dados-pg-grupo">
+        <h3>{g.titulo}</h3>
+        <p class="subtitulo">{g.nota}</p>
+        <div class="dados-pg-tabela" role="region" aria-label={`Tabela: ${g.titulo}`} tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Banco</th><th scope="col">Ao mês</th><th scope="col">Ao ano</th></tr></thead>
+            <tbody>
+              {MODS[g.chave].slice(0, 12).map((b) => (
+                <tr><td>{nomeBanco(b.banco)}</td><td>{pct(b.mensal)}</td><td>{pct(b.anual)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+
+    <h2>Como usar estes números</h2>
+    <ul>
+      <li>Simule a parcela na página de cada imóvel: o simulador já usa a taxa média do Banco Central.</li>
+      <li>Peça a simulação em pelo menos dois bancos; a diferença de 1 ponto ao ano muda muito o total pago em 30 anos.</li>
+      <li>Imóvel na planta: as parcelas até as chaves costumam ser corrigidas pelo INCC.</li>
+    </ul>
+    <p><a class="btn btn-borda" href="/blog/sac-ou-price-qual-escolher">SAC ou Price: qual escolher</a> <a class="btn btn-borda" href="/blog/como-financiar-apartamento-praia-grande">Como financiar em Praia Grande</a></p>
+
+    <p class="subtitulo dados-pg-fonte">Dados coletados em {coletado}. São valores de referência, sem valor de proposta.</p>
+  </article>
+</Base>
+
+<style>
+  .dados-pg-intro { font-size: 1.0625rem; max-width: 68ch; }
+  .dados-pg-ind { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .dados-pg-ind li { border: 1px solid var(--linha, #dcdcd4); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; background: var(--superficie, #fff); }
+  .dados-pg-ind span { font-size: 0.875rem; color: var(--texto-2, #4a5a58); }
+  .dados-pg-ind b { font-family: var(--fonte-titulo, 'Lora', serif); font-size: 1.5rem; color: var(--navy, #183030); }
+  .dados-pg-ind small { font-size: 0.8125rem; color: var(--texto-2, #4a5a58); }
+  .dados-pg-grupo { margin-block: 24px; }
+  .dados-pg-tabela { overflow-x: auto; border: 1px solid var(--linha, #dcdcd4); border-radius: 8px; }
+  .dados-pg-tabela table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 420px; }
+  .dados-pg-tabela th, .dados-pg-tabela td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--linha, #dcdcd4); }
+  .dados-pg-tabela th { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-2, #4a5a58); }
+  .dados-pg-tabela td + td, .dados-pg-tabela th + th { text-align: right; white-space: nowrap; }
+  .dados-pg-tabela tr:last-child td { border-bottom: 0; }
+  .dados-pg-fonte { margin-top: 32px; }
+</style>

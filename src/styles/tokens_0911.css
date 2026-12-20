@@ -1,0 +1,86 @@
+/* ============================================================================================================
+   TOKENS ÚNICOS DO SITE (auditoria visual 09/11/2026, itens L e M do PROMPT_SISTEMAS.md)
+   Importar em Base.astro logo ANTES de auditoria_0911.css. Vale para o site todo; as folhas antigas foram trocadas
+   para estas variáveis por ferramentas/tokens_0911/aplicar_tokens.py (backup em backups/auditoria_visual_agente_2026-11-09).
+   Regra daqui para frente: nenhum font-size, color de texto, border-radius ou box-shadow solto; só as variáveis abaixo.
+   ============================================================================================================ */
+:root {
+  /* 6 tamanhos de fonte (Casa Paris usa 5). Corpo = --fs-3 (16 px) no PC e no celular. */
+  --fs-1: 0.8125rem;                               /* 13 px: rótulo, código, selo, legenda, rodapé */
+  --fs-2: 0.875rem;                                /* 14 px: botão, campo, detalhe de card */
+  --fs-3: 1rem;                                    /* 16 px: corpo de texto, título de card */
+  --fs-4: 1.25rem;                                 /* 20 px: subtítulo, título de bloco, preço do card */
+  --fs-5: clamp(1.5rem, 1.2rem + 1vw, 2rem);       /* 24 → 32 px: título de seção, H1 de página interna e da ficha */
+  --fs-6: clamp(1.75rem, 1rem + 3vw, 3.5rem);      /* 28 → 56 px: só o título da capa (hero) e faixas de topo */
+
+  /* 4 cores de texto (mudam no modo escuro, ver blocos abaixo) */
+  --tx-1: #0e2a38;   /* tinta: títulos e corpo (navy) */
+  --tx-2: #4f5a60;   /* suave: subtítulos, legendas, detalhes */
+  --tx-3: #8a6a2e;   /* ouro: preço e links do menu (dourado só no preço/realce) */
+  --tx-4: #ffffff;   /* inverso: texto sobre navy, foto ou dourado */
+
+  /* fixas (não mudam no modo escuro): para texto que fica sempre sobre fundo claro ou sempre sobre navy/foto */
+  --branco: #ffffff;
+  --cinza-texto: #4f5a60;
+
+  /* 3 raios de canto */
+  --r-1: 4px;     /* campo, botão, selo, foto pequena */
+  --r-2: 8px;     /* card, painel, caixa de busca, modal */
+  --r-3: 999px;   /* pílula e círculo (botão redondo, bolinha) */
+
+  /* 3 sombras */
+  --sh-1: 0 1px 2px rgba(14, 42, 56, 0.06), 0 4px 12px rgba(14, 42, 56, 0.06);   /* card em repouso, barras */
+  --sh-2: 0 6px 16px rgba(14, 42, 56, 0.1), 0 18px 40px rgba(14, 42, 56, 0.1);   /* card no hover, menu, popover */
+  --sh-3: 0 2px 6px rgba(8, 24, 34, 0.12), 0 16px 40px rgba(8, 24, 34, 0.22);    /* flutuante: WhatsApp, busca da capa, modal */
+
+  /* medida de leitura: 58ch de Inter 16 px ≈ 586 px ≈ 73 caracteres reais por linha */
+  --medida: min(58ch, 100%);
+
+  /* nomes antigos apontam para os tokens (as folhas antigas continuam funcionando) */
+  --cor-titulo: var(--tx-1);
+  --cor-texto: var(--tx-1);
+  --cor-suave: var(--tx-2);
+  --cor-preco: var(--tx-3);
+  --cor-link-menu: var(--tx-3);
+  --cor-rodape-texto: var(--tx-4);
+  --t-hero: var(--fs-6);
+  --t-h2: var(--fs-5);
+  --t-h3: var(--fs-4);
+  --t-preco: var(--fs-4);
+  --raio: var(--r-1);
+  --raio-card: var(--r-2);
+  --raio-pill: var(--r-3);
+  --sombra: var(--sh-2);
+  --sombra-1: var(--sh-1);
+  --sombra-2: var(--sh-2);
+}
+
+/* modo escuro escolhido no botão */
+:root[data-theme='dark'] {
+  --tx-1: #ede7da;
+  --tx-2: #b4bec3;
+  --tx-3: #d4b88c;
+  --tx-4: #ffffff;
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --sh-2: 0 6px 16px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.3);
+  --sh-3: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --sombra: var(--sh-2);
+  --sombra-1: var(--sh-1);
+  --sombra-2: var(--sh-2);
+}
+
+/* modo escuro do sistema (tema "Sistema", sem data-theme) */
+@media not all /* escuro do sistema desligado 09/11 (site só claro) */ {
+  :root:not([data-theme='light']) {
+    --tx-1: #ede7da;
+    --tx-2: #b4bec3;
+    --tx-3: #d4b88c;
+    --tx-4: #ffffff;
+    --sh-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.25);
+    --sh-2: 0 6px 16px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(0, 0, 0, 0.3);
+    --sh-3: 0 2px 6px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+    --sombra: var(--sh-2);
+    --sombra-1: var(--sh-1);
+    --sombra-2: var(--sh-2);
+  }
+}

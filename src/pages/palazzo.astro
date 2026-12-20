@@ -1,0 +1,167 @@
+---
+// /palazzo — página provisória do Residencial Palazzo (ordem do Samuel, 23/11/2026, via sessão Imobdeal).
+// Regras: SEM número de unidade e SEM andar; SEM quantidade de unidades até confirmar a tabela; tabela por tipo com o fluxo
+// completo (valor total = entrada + mensais + semestrais + chaves, direto com a construtora; não existe "saldo" a mais).
+// Dados: src/data/palazzo_tabela_2026-11-16.json (preparado pela sessão Imobdeal a partir da tabela da construtora de 16/11/2026).
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import FormLead from '../components/FormLead.astro';
+import '../components/lanc/lanc.css';
+import '../components/lanc/lanc_conversao.css';
+import dados from '../data/palazzo_tabela_2026-11-16.json';
+import { AVISO_CONDICOES, brl, m2, zap } from '../lib/lanc';
+import { ORIGEM_CANONICA } from '../lib/seo';
+import { MARCA } from '../lib/config';
+
+interface Fluxo { entrada: number; mensais_qtd: number; mensais_valor: number; semestrais_qtd: number; semestrais_valor: number; chaves: number }
+interface Tipo { dormitorios: number; area_m2: number; vagas: number; suites?: number; quantidade_na_tabela: number; valor_total_de: number; valor_total_ate: number; fluxo_a_partir_de: Fluxo }
+
+const d = dados as unknown as { tipologias: Tipo[]; lazer_citado_na_tabela: string[]; tabela_data: string; unidades_no_predio: number; unidades_disponiveis_na_tabela: number };
+const tipos = [...d.tipologias].sort((a, b) => a.dormitorios - b.dormitorios || a.area_m2 - b.area_m2);
+const [ano, mes, dia] = d.tabela_data.split('-');
+const dataTabela = `${dia}/${mes}/${ano}`;
+const menor = tipos.reduce((m, t) => (t.valor_total_de < m.valor_total_de ? t : m), tipos[0]);
+const NOME = 'Residencial Palazzo';
+const ENDERECO = 'Rua Abílio de Jesus Moraes, 220, Caiçara, Praia Grande/SP, CEP 11706-390';
+const RI = 'Matrícula 246.600';
+const rotulo = (t: Tipo) => `${t.dormitorios} ${t.dormitorios === 1 ? 'quarto' : 'quartos'} · ${m2(t.area_m2)}`;
+const msg = (t?: Tipo) => `Olá, Samuel! Vi o ${NOME} (Caiçara) no site${t ? ` e quero saber do apartamento de ${rotulo(t)}` : ''}. Quais apartamentos ainda estão disponíveis? Página: laupp.com.br/palazzo`;
+const fotos = [
+  { src: '/lancamentos/img/palazzo/hero.webp', w: 1920, h: 1000, alt: 'Perspectiva do Residencial Palazzo, lançamento na Caiçara, Praia Grande (imagem da construtora)' },
+  { src: '/lancamentos/img/palazzo/r1.webp', w: 1224, h: 760, alt: 'Perspectiva ilustrada 1 do Residencial Palazzo (imagem da construtora)' },
+  { src: '/lancamentos/img/palazzo/r2.webp', w: 1224, h: 760, alt: 'Perspectiva ilustrada 2 do Residencial Palazzo (imagem da construtora)' },
+  { src: '/lancamentos/img/palazzo/capa.webp', w: 680, h: 806, alt: 'Fachada do Residencial Palazzo (imagem da construtora)' },
+];
+const titulo = `${NOME}: tabela e fluxo de pagamento | Caiçara, Praia Grande`;
+const descricao = `${NOME} (Agapemar / Praiacon) na Caiçara, Praia Grande: 1 e 2 quartos, previsão de entrega 2028. Entrada a partir de ${brl(menor.fluxo_a_partir_de.entrada)}, parcelas direto com a construtora. Tabela de ${dataTabela}.`;
+---
+<Base titulo={titulo} descricao={descricao} canonico="/palazzo" imagem={`${ORIGEM_CANONICA}${fotos[0].src}`} zapFlutuante={false}>
+  <Migalha itens={[{ nome: 'Lançamentos', href: '/lancamentos' }, { nome: NOME }]} />
+
+  <section class="lh" aria-labelledby="pz-t">
+    <img class="lh-foto" src={fotos[0].src} width={fotos[0].w} height={fotos[0].h} alt={fotos[0].alt} fetchpriority="high" decoding="async" />
+    <div class="conteiner lh-in">
+      <p class="lh-status"><span class="lh-pill">Em construção</span><span class="lh-ri">{RI}</span></p>
+      <h1 id="pz-t">{NOME}</h1>
+      <p class="lh-local">{ENDERECO} · Agapemar / Praiacon</p>
+      <ul class="lh-num" aria-label="Condições a partir de">
+        <li><small>Valor a partir de</small><strong>{brl(menor.valor_total_de)}</strong></li>
+        <li><small>Entrada a partir de</small><strong>{brl(menor.fluxo_a_partir_de.entrada)}</strong></li>
+        <li><small>Mensais a partir de</small><strong>{menor.fluxo_a_partir_de.mensais_qtd}x {brl(menor.fluxo_a_partir_de.mensais_valor)}</strong></li>
+        <li><small>Previsão de entrega</small><strong>2028</strong></li>
+      </ul>
+      <p class="lh-aviso">{AVISO_CONDICOES} Tabela da construtora de {dataTabela}.</p>
+      <div class="lh-cta">
+        <a class="btn btn-ouro" href={zap(msg())} rel="noopener noreferrer" target="_blank">Ver o que está disponível</a>
+        <a class="btn btn-borda lh-btn-claro" href="#tabela">Ver tabela e fluxo</a>
+      </div>
+      <p class="lh-credito">Imagens ilustrativas da construtora.</p>
+    </div>
+  </section>
+
+  <div class="conteiner">
+    <section class="lc-sec lc-texto" aria-labelledby="pz-sobre-t">
+      <h2 id="pz-sobre-t" class="lc-h2">Sobre o {NOME}</h2>
+      <ul class="lc-chips" aria-label="Resumo">
+        <li>1 e 2 quartos</li>
+        <li>{m2(tipos[0].area_m2).replace(' m²', '')} a {m2(Math.max(...tipos.map((t) => t.area_m2)))}</li>
+        <li>1 suíte em todos</li>
+        <li>1 vaga</li>
+        <li>Direto com a construtora</li>
+        <li>{d.unidades_disponiveis_na_tabela} de {d.unidades_no_predio} disponíveis em {dataTabela}</li>
+      </ul>
+      <p>O Palazzo fica na Caiçara, em Praia Grande, com previsão de entrega para 2028. São apartamentos de 1 e 2 quartos, todos com suíte e uma vaga.</p>
+      <p>O pagamento é direto com a construtora, sem banco: você dá uma entrada, vai pagando parcelas enquanto o prédio sobe e paga mais uma parte quando pegar as chaves.</p>
+      <p><strong>Endereço:</strong> {ENDERECO}.<br /><strong>Registro do prédio no cartório:</strong> {RI}.</p>
+      {d.lazer_citado_na_tabela.length > 0 && (
+        <>
+          <h3 class="lc-rot lc-rot--sec">O QUE O PRÉDIO TEM</h3>
+          <ul class="lc-lazer">{[...d.lazer_citado_na_tabela, 'Espaço infantil', 'Sala de reuniões do condomínio'].map((x) => <li>{x}</li>)}</ul>
+        </>
+      )}
+      <div class="lc-galeria">
+        {fotos.slice(1).map((f) => (<figure><img src={f.src} width={f.w} height={f.h} alt={f.alt} loading="lazy" decoding="async" /></figure>))}
+      </div>
+    </section>
+
+    <section class="lc-sec lc-texto" aria-labelledby="pz-cond-t">
+      <h2 id="pz-cond-t" class="lc-h2">Como fica o pagamento</h2>
+      <p>Para ficar fácil de entender, uso como exemplo o apartamento mais barato de hoje ({rotulo(menor)}, {brl(menor.valor_total_de)}):</p>
+      <ol>
+        <li><strong>Ao assinar:</strong> entrada de {brl(menor.fluxo_a_partir_de.entrada)}.</li>
+        <li><strong>Durante a obra:</strong> {menor.fluxo_a_partir_de.mensais_qtd} parcelas mensais de {brl(menor.fluxo_a_partir_de.mensais_valor)} e {menor.fluxo_a_partir_de.semestrais_qtd} parcelas semestrais de {brl(menor.fluxo_a_partir_de.semestrais_valor)}.</li>
+        <li><strong>Na entrega das chaves:</strong> {brl(menor.fluxo_a_partir_de.chaves)}.</li>
+      </ol>
+      <p>Somando tudo, chega no valor do apartamento. Não sobra saldo para financiar depois.</p>
+    </section>
+
+    <section class="lc-sec" id="tabela" aria-labelledby="pz-tab-t">
+      <h2 id="pz-tab-t" class="lc-h2">Valores por tamanho</h2>
+      <p class="lc-nota">Na tabela da construtora de {dataTabela}, havia {d.unidades_disponiveis_na_tabela} apartamentos à venda, de {d.unidades_no_predio}. Os valores abaixo são do mais barato de cada tamanho; o preço muda conforme o andar e a posição. Vende rápido: confirme a disponibilidade antes de decidir. {AVISO_CONDICOES}</p>
+      <div class="lc-tab-wrap" tabindex="0" role="region" aria-labelledby="pz-tab-t">
+        <table class="lc-tab">
+          <thead>
+            <tr><th scope="col">Apartamento</th><th scope="col">Disponíveis</th><th scope="col">Valor total</th><th scope="col">Entrada</th><th scope="col">Mensais</th><th scope="col">Semestrais</th><th scope="col">Chaves</th><th scope="col"><span class="sr-only">WhatsApp</span></th></tr>
+          </thead>
+          <tbody>
+            {tipos.map((t) => (
+              <tr>
+                <th scope="row">{rotulo(t)}</th>
+                <td class="lc-num">{t.quantidade_na_tabela}</td>
+                <td class="lc-num lc-p">{brl(t.valor_total_de)}<small> até {brl(t.valor_total_ate)}</small></td>
+                <td class="lc-num">{brl(t.fluxo_a_partir_de.entrada)}</td>
+                <td class="lc-num">{t.fluxo_a_partir_de.mensais_qtd}x {brl(t.fluxo_a_partir_de.mensais_valor)}</td>
+                <td class="lc-num">{t.fluxo_a_partir_de.semestrais_qtd}x {brl(t.fluxo_a_partir_de.semestrais_valor)}</td>
+                <td class="lc-num">{brl(t.fluxo_a_partir_de.chaves)}</td>
+                <td><a class="lc-quero-tip" href={zap(msg(t))} rel="noopener noreferrer" target="_blank">Quero este</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="lc-aviso"><strong>{AVISO_CONDICOES}</strong> Valores e disponibilidade sujeitos a confirmação com a construtora. Pode haver alterações nos preços sem aviso prévio.</p>
+    </section>
+
+    <section class="lc-sec" aria-labelledby="pz-plantas-t">
+      <h2 id="pz-plantas-t" class="lc-h2">Plantas</h2>
+      <p class="lc-nota">Uma planta de cada tamanho, do material oficial da construtora. As imagens são ilustrativas e o projeto final ainda pode ter pequenos ajustes.</p>
+      <div class="lc-galeria pz-plantas">
+        {tipos.map((t) => (
+          <figure>
+            <img src={`/lancamentos/img/palazzo/planta-${Math.floor(t.area_m2)}.webp`} width="910" height="1011" alt={`Planta ilustrativa do apartamento de ${rotulo(t)} do Residencial Palazzo`} loading="lazy" decoding="async" />
+            <figcaption>{rotulo(t)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="lc-sec" aria-labelledby="pz-loc-t">
+      <h2 id="pz-loc-t" class="lc-h2">Localização</h2>
+      <p class="lc-nota">{ENDERECO}.</p>
+      <figure class="lc-galeria"><img src="/lancamentos/img/palazzo/mapa.webp" width="783" height="714" alt="Mapa da localização do Residencial Palazzo na Caiçara, Praia Grande" loading="lazy" decoding="async" /></figure>
+    </section>
+
+    <section class="lc-sec" id="avise-me" aria-labelledby="pz-avise-t">
+      <h2 id="pz-avise-t" class="lc-h2">Quer saber o que ainda está disponível?</h2>
+      <p class="lc-nota">As unidades do Palazzo estão vendendo rápido. Os valores desta página são da tabela de {dataTabela}. Deixe seu WhatsApp que eu confiro hoje com a construtora o que ainda está livre e te mando.</p>
+      <FormLead contexto="lancamento:palazzo" curto botao="Ver o que está disponível" mensagem={`Quero a tabela do ${NOME} (Caiçara).`}>
+        <p slot="extras" class="lc-nota lf-lgpd">
+          <label class="lc-check"><input type="checkbox" name="lgpd" value="sim" required /> Concordo em ser contatado sobre este lançamento e com a <a href="/privacidade">política de privacidade</a>.</label>
+        </p>
+      </FormLead>
+      <p><a class="btn btn-ouro" href={zap(msg())} rel="noopener noreferrer" target="_blank">Falar com o {MARCA.corretor}</a></p>
+    </section>
+  </div>
+
+  <style>
+    .pz-plantas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+    .pz-plantas figure { margin: 0; }
+    .pz-plantas img { width: 100%; height: auto; border-radius: 8px; }
+    .pz-plantas figcaption { margin-top: .4rem; font-weight: 600; text-align: center; }
+  </style>
+  <div class="lh-folga" aria-hidden="true"></div>
+  <div class="lh-barra" role="region" aria-label="Contato rápido">
+    <span><small>Entrada a partir de</small><strong>{brl(menor.fluxo_a_partir_de.entrada)}</strong></span>
+    <a class="btn btn-ouro" href={zap(msg())} rel="noopener noreferrer" target="_blank">Quero este</a>
+  </div>
+</Base>

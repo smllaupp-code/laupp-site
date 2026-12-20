@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+Astro.response.status = 404;
+---
+<Base titulo="Página não encontrada" descricao="A página que você procurou não existe. Veja os imóveis disponíveis em Praia Grande." noindex>
+  <section class="conteiner erro-pag">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado ou o link está incompleto. Procure entre os imóveis disponíveis.</p>
+    <div class="erro-acoes">
+      <a class="btn btn-ouro" href="/imoveis">Ver imóveis</a>
+      <a class="btn btn-borda" href="/">Página inicial</a>
+    </div>
+  </section>
+</Base>

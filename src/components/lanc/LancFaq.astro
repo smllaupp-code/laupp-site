@@ -1,0 +1,13 @@
+---
+// FAQ visível da ficha (o mesmo texto vai no JSON-LD). Usado pela ficha dos fixos e pela do CRM.
+interface Props { nome: string; faq: { p: string; r: string }[] }
+const { nome, faq } = Astro.props;
+---
+{faq.length > 0 && (
+  <section class="lc-sec" aria-labelledby="lc-faq-t">
+    <h2 id="lc-faq-t" class="lc-h2">Dúvidas sobre o {nome}</h2>
+    <div class="lf-faq">
+      {faq.map((q) => (<><h3>{q.p}</h3><p>{q.r}</p></>))}
+    </div>
+  </section>
+)}

@@ -1,0 +1,389 @@
+---
+// Home v3 (06/11, depois da reprovação do Samuel): estrutura enxuta no padrão da referência, 5 blocos + rodapé:
+// 1 hero com foto aérea + busca centralizada · 2 "Separamos alguns imóveis para você" (6 ícones) · 3 "Imóveis em destaque"
+// (abas + carrossel de 4) · 4 "Lançamentos" (10/11: capa = menor entrada; antes "Oportunidades únicas") · 5 "Leia nossos conteúdos".
+// Regra: nada de placeholder; sem dado ou sem foto, a seção NÃO aparece. UMA leitura do /portal alimenta tudo (cache 120 s).
+import { aplicarDestaquesIa, buscarDestaquesIa } from '../lib/destaques_ia';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import BuscaHero from '../components/BuscaHero.astro';
+import CardImovel from '../components/CardImovel.astro';
+import Carrossel from '../components/Carrossel.astro';
+import ErroAmigavel from '../components/ErroAmigavel.astro';
+import type { ImovelCard, Portal } from '../lib/modelo';
+import { bairros as listarBairros, destaques, obterPortal, recentes } from '../lib/dados';
+import { aplicarFiltros, CARACTERISTICAS, lerFiltros, opcoesTipos } from '../lib/filtros';
+import { COLECOES } from '../lib/colecoes';
+import { capaDoPost } from '../lib/blog';
+import { slugificar } from '../lib/formatar';
+import LinksInternosHome from '../components/LinksInternosHome.astro';
+import AtalhosHome from '../components/AtalhosHome.astro';
+import { HERO_ESCOLHA, HERO_FOTO, HERO_POSICAO, HERO_VERSAO, HERO_TITULO_VARIANTE, HERO_TITULO, HERO_TITULOS, IMAGEM_BLOG } from '../lib/curadoria';
+import { schemaFaq, schemaImobiliaria, schemaSite } from '../lib/seo';
+import Simulador from '../components/Simulador.astro';
+import BairroABairro from '../components/BairroABairro.astro';
+import VitrineTema from '../components/VitrineTema.astro';
+import AvaliacoesGoogle from '../components/AvaliacoesGoogle.astro';
+import { lerAvaliacoesGoogle } from '../lib/avaliacoes';
+import { taxaJuros } from '../lib/taxas';
+import { capaDe, precoPorM2 } from '../lib/apoio';
+import { slugBairro } from '../lib/bairros';
+import { MARCA, redesignHomeVisivel, vendaVisivel } from '../lib/config';
+import { AVISO_CONDICOES, LANCS, brl, entregaMesAno, riTexto, urlLanc } from '../lib/lanc';
+import { carregarGruposCrm } from '../lib/lanc_crm';
+import { capaValorGrupo, construtoraTexto, fixosRestantes } from '../lib/lanc_grupos';
+import '../styles/home_lancamentos.css';
+import '../styles/correcoes_0911b.css';
+import '../styles/home_primeira_tela.css';
+import '../styles/imponente_1115.css';
+import '../styles/casaparis_1120.css';
+import { marcarDegradado } from '../lib/degradado';
+
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal(); // UMA leitura da lista alimenta a home inteira
+} catch {
+  marcarDegradado(Astro);
+}
+const HEROIS = {
+  praia: { ...HERO_FOTO },
+  a: { src1920: '/v/hero-a-1920.webp', src960: '/v/hero-a-960.webp', largura: 1920, altura: 880, alt: 'Orla da praia vista do alto, com ondas e faixa de areia' },
+  b: { src1920: '/v/hero-b-1920.webp', src960: '/v/hero-b-960.webp', largura: 1920, altura: 880, alt: 'Vista aérea da orla de Praia Grande' },
+  c: { src1920: '/v/hero-c-1920.webp', src960: '/v/hero-c-960.webp', largura: 1920, altura: 880, alt: 'Orla de Praia Grande vista do mar' },
+};
+const heroFoto: { src1920: string; src960: string; largura: number; altura: number; alt: string; src800?: string; avif1920?: string; avif960?: string; avif800?: string; mAvif?: string; mWebp?: string; mAvif1200?: string; mWebp1200?: string } = HEROIS[HERO_ESCOLHA];
+// Celular: 800w e, se houver, 1200w (iPhone e telas 3x pegam a de 1200).
+const celSet = (m800: string | undefined, m1200: string | undefined) => (m800 && m1200 ? `${m800} 800w, ${m1200} 1200w` : m800 || '');
+const celAvif = celSet(heroFoto.mAvif, heroFoto.mAvif1200);
+const celWebp = celSet(heroFoto.mWebp, heroFoto.mWebp1200);
+const conjunto = (a: string | undefined, b: string | undefined, c: string | undefined) => (a && b && c ? `${a} 800w, ${b} 960w, ${c} 1920w` : '');
+const avifSet = conjunto(heroFoto.avif800, heroFoto.avif960, heroFoto.avif1920);
+const webpSet = conjunto(heroFoto.src800, heroFoto.src960, heroFoto.src1920);
+const titulo = HERO_TITULOS[HERO_TITULO - 1];
+const [tituloAntes, tituloAcento] = titulo.includes('Praia Grande') ? [titulo.slice(0, titulo.indexOf('Praia Grande')), 'Praia Grande'] : [titulo, ''];
+// 09/11 noite (Samuel): título que se ESCREVE trocando só a 1ª palavra (Imóveis → Casa → Apartamento → Você, para em "Você").
+// O HTML entregue continua "Imóveis em Praia Grande" (é o que o robô lê); a animação é do scripts/titulo_digitado.ts.
+// A largura da frase mais longa fica reservada no CSS (data-reserva + ::before), então a busca abaixo não se mexe.
+const PALAVRAS_DIGITADAS = ['Casa', 'Apartamento', 'Você'];
+const tituloDigitado = /^(\S+) em Praia Grande$/.exec(titulo);
+const reservaTitulo = tituloDigitado ? [tituloDigitado[1], ...PALAVRAS_DIGITADAS].reduce((a, b) => (b.length > a.length ? b : a)) + ' em Praia Grande' : '';
+const redesign = redesignHomeVisivel();
+const imoveis = portal?.imoveis ?? [];
+// Contagem viva do botão da busca: mesmo cálculo de /api/contagem para o filtro padrão da home (comprar; na planta fica de fora).
+const totalComprar = aplicarFiltros(imoveis, { ...lerFiltros(new URLSearchParams('negocio=comprar')), pagina: 1 }).length;
+// Buscas rápidas sob os atalhos: só características com pelo menos 3 imóveis (página vazia vira 404 e não pode ser link).
+const rapidos = ['vista-mar', 'mobiliado', 'permuta', 'financiamento', 'suite']
+  .map((k) => CARACTERISTICAS.find((c) => c.chave === k))
+  .filter((c): c is NonNullable<typeof c> => !!c && imoveis.filter(c.teste).length >= 3)
+  // 15/12/2026: /imoveis/{chave} dava 404 (permuta, financiamento, suite); o caminho real é o slug da coleção (aceita-permuta...).
+  .map((c) => ({ c, col: COLECOES.find((x) => x.filtro?.caract === c.chave) }))
+  .filter((x) => !!x.col)
+  .map((x) => ({ href: `/imoveis/${x.col!.slug}`, rotulo: x.c.rotulo }));
+const bairros = portal ? listarBairros(portal) : [];
+const avaliacoesGoogle = await lerAvaliacoesGoogle();
+// Vitrine "mar na janela": venda, pronto, frente ou vista mar, mais recentes primeiro (só imóvel real da lista).
+const vitrineMar = imoveis.filter((i) => i.venda && !i.naPlanta && (i.frenteMar || i.vistaMar) && capaDe(i)).slice(0, 12);
+const tipos = opcoesTipos(imoveis).map((t) => ({ ...t, n: imoveis.filter((i) => slugificar(i.categoriaRotulo) === t.slug).length }));
+const corretorGeral = portal?.corretoresDaImobiliaria[0] ?? imoveis[0]?.corretor;
+
+// 3. "Imóveis em destaque" (bloco único): 1º os marcados como Destaque no ImobDeal, depois os mais recentes, sem repetir.
+// 4. "Lançamentos" (10/11/2026, Samuel): substitui "Oportunidades únicas" (o ImobDeal não tem essa categoria, só o selo Destaque).
+// Capa = o lançamento com a MENOR ENTRADA entre os publicados com R.I. (lib/lanc.ts), fora "Pronto para morar".
+const marcadosNoCrm = portal && portal.destaquesIds.length > 0;
+const baseDestaque = portal ? [...destaques(portal, 12), ...(marcadosNoCrm ? recentes(portal, 12) : [])] : [];
+// 20/12/2026: o CRM (Configurações > Site) pode escolher os destaques por I.A.; sem escolha, falha ou interruptor desligado = regra de sempre.
+const destaquesIa = portal ? aplicarDestaquesIa(await buscarDestaquesIa(), imoveis, 12) : null;
+const emDestaque = destaquesIa ?? [...baseDestaque, ...imoveis].filter((i, n, l) => !i.naPlanta && l.findIndex((x) => x.id === i.id) === n).slice(0, 12);
+// 20/11/2026: fonte combinada da lista /lancamentos (grupo do CRM com R.I. substitui o fixo de mesmo slug/nome; sem dado antigo do fixo).
+const gruposHome = await carregarGruposCrm(LANCS);
+type CapaLanc = { url: string; nome: string; bairro: string; entrega: string; entrada: number; rot: 'entrada' | 'a_partir'; ri?: string | null; tag: string; credito: string; img: { src: string; w: number; h: number; capa?: { src: string; w: number; h: number } }; thumb?: { src: string; w: number } };
+const capasFixas: CapaLanc[] = fixosRestantes(LANCS, gruposHome)
+  .filter((l) => l.fase !== 'Pronto para morar' && l.entrada > 0 && l.img?.hero?.src)
+  .map((l) => ({ url: urlLanc(l), nome: l.nome, bairro: l.bairro, entrega: entregaMesAno(l), entrada: l.entrada, rot: 'entrada' as const, ri: l.ri, tag: l.fase, credito: `Imagem: ${l.credito?.construtora ?? l.construtora}`, img: { ...l.img.hero, capa: l.img.capa }, thumb: l.img.thumb }));
+// 27/11/2026 (entrada x total): sem entrada conhecida (convenção total ou neutra) o lançamento continua, com "A partir de".
+const capasCrm: CapaLanc[] = gruposHome
+  .flatMap((g) => { const v = capaValorGrupo(g); return v && g.foto ? [{ g, v }] : []; })
+  .map(({ g, v }) => ({ url: `/lancamentos/${g.slugPublico}`, nome: g.nome, bairro: g.bairro ?? 'Praia Grande', entrega: g.entrega ?? 'a confirmar', entrada: v.valor, rot: v.tipo, ri: g.ri, tag: 'Na planta', credito: construtoraTexto(g.construtora) ? `Imagem: ${construtoraTexto(g.construtora)}` : 'Imagem do empreendimento', img: { src: g.foto as string, w: 1280, h: 720 } }));
+// Entradas primeiro (do menor para o maior), depois os "A partir de": nunca compara entrada com total.
+const lancTodas = [...capasFixas, ...capasCrm].sort((a, b) => Number(a.rot !== 'entrada') - Number(b.rot !== 'entrada') || a.entrada - b.entrada);
+const lancCapa = lancTodas[0];
+// 24/11/2026 (Samuel): carrossel na home, o visitante arrasta com o dedo e vê os outros lançamentos (até 8, do menor para o maior valor de entrada).
+const lancCarrossel = lancTodas.slice(0, 8);
+
+// 5. Do blog: o post mais recente de cada seção, com imagem livre da seção (sem imagem = a seção não aparece)
+const todosPosts = (await getCollection('blog')).sort((a, b) => b.data.atualizado.getTime() - a.data.atualizado.getTime());
+// 15/11/2026 (Samuel: "textos genéricos e longos, capas de imóveis; fazer pelo menos uns 20 conteúdos com capa do conteúdo"):
+// a home mostra até 20 guias educativos, só os que têm capa educativa própria (/img/blog/edu/), alternando as seções.
+const educativos = todosPosts.filter((p) => p.data.capa?.startsWith('/img/blog/edu/'));
+const ordemSecoes = ['Guia do comprador', 'Financiamento e documentação', 'Condomínio', 'Turismo', 'Praia Grande'];
+const filas = ordemSecoes.map((s) => educativos.filter((p) => p.data.secao === s));
+const posts: typeof todosPosts = [];
+while (posts.length < 20 && filas.some((f) => f.length)) for (const f of filas) { const p = f.shift(); if (p && posts.length < 20) posts.push(p); }
+const minutos = (corpo: string | undefined): number => Math.max(2, Math.round((corpo ?? '').split(/\s+/).filter(Boolean).length / 200));
+
+// v7 (19/12/2026): R$/m² por bairro = mediana de preço/área privativa dos imóveis à venda publicados, só com 3+ imóveis; sem dado, sem número.
+const m2Bairro: Record<string, number> = {};
+{
+  const grupos = new Map<string, number[]>();
+  for (const i of imoveis) {
+    const v = i.naPlanta ? undefined : precoPorM2(i);
+    if (!v || !i.bairro) continue;
+    const k = slugBairro(i.bairro);
+    grupos.set(k, [...(grupos.get(k) ?? []), v]);
+  }
+  for (const [k, l] of grupos) {
+    if (l.length < 3) continue;
+    const o = [...l].sort((a, b) => a - b);
+    const m = o.length % 2 ? o[(o.length - 1) / 2] : (o[o.length / 2 - 1] + o[o.length / 2]) / 2;
+    m2Bairro[k] = Math.round(m / 10) * 10;
+  }
+}
+// Simulador: valor de exemplo = mediana dos preços de venda publicados (arredondada a 10 mil); taxa média do Banco Central (cache de 1 dia).
+const precosVenda = imoveis.filter((i) => i.venda && !i.sobConsulta && !i.naPlanta && i.preco).map((i) => i.preco as number).sort((a, b) => a - b);
+const valorExemplo = precosVenda.length >= 3 ? Math.round(precosVenda[Math.floor(precosVenda.length / 2)] / 10000) * 10000 : 500000;
+const taxaExemplo = portal ? await taxaJuros() : undefined;
+const zap = (t: string) => `https://wa.me/${MARCA.telefone.replace(/\D/g, '')}?text=${encodeURIComponent(t)}`;
+const FAQ = [
+  { p: 'Dá para financiar um imóvel em Praia Grande?', r: 'Dá. A maioria dos imóveis aceita financiamento bancário. Em geral o banco financia uma parte do valor e você paga a entrada, que pode vir de dinheiro guardado ou do FGTS quando o imóvel e o comprador se encaixam nas regras do banco. Use o simulador desta página para ter uma ideia da parcela e chame o corretor para indicar o banco.' },
+  { p: 'Quais documentos preciso para comprar?', r: 'Do comprador: documento com foto, CPF, comprovante de estado civil, comprovante de residência e de renda. Do imóvel, o corretor confere a matrícula atualizada, as certidões e as contas de condomínio e IPTU antes de você assinar qualquer coisa.' },
+  { p: 'Quais são os custos além do preço do imóvel?', r: 'Além da entrada, há o imposto de transmissão (ITBI), pago à prefeitura, e a escritura e o registro no cartório, que têm valores próprios. No começo da conversa eu faço uma estimativa por escrito para você não ter surpresa.' },
+  { p: 'Como agendo uma visita?', r: 'Escolha o imóvel, toque em WhatsApp e diga o melhor dia. Eu confirmo com o proprietário e vou com você, presencialmente. Também faço visita por vídeo para quem mora fora.' },
+  { p: 'Aceita permuta?', r: 'Alguns proprietários aceitam, e esses imóveis aparecem com o selo "Aceita permuta". Veja a lista na busca e me conte o que você tem para dar na troca: eu consulto o proprietário.' },
+];
+const esquemas = [schemaImobiliaria(), schemaSite(), schemaFaq(FAQ)];
+---
+<Base
+  titulo="Imóveis em Praia Grande | Samuel Laupp"
+  tituloOg="Imóveis em Praia Grande"
+  descricao="Imóveis em Praia Grande: apartamentos frente ao mar, casas, vista mar, Canto do Forte, Guilhermina e todos os bairros da cidade!"
+  canonico="/"
+  esquemas={esquemas}
+  corretorGeral={corretorGeral}
+  ativo="inicio"
+  sobreHero
+  redesignHome={redesign}
+>
+  {heroFoto.mAvif && <link slot="head" rel="preload" as="image" type="image/avif" media="(max-width: 720px)" href={heroFoto.mAvif} imagesrcset={heroFoto.mAvif1200 ? celAvif : undefined} imagesizes={heroFoto.mAvif1200 ? '100vw' : undefined} fetchpriority="high" />}
+  {avifSet ? <link slot="head" rel="preload" as="image" type="image/avif" media={heroFoto.mAvif ? '(min-width: 721px)' : undefined} href={heroFoto.avif960} imagesrcset={avifSet} imagesizes="100vw" fetchpriority="high" /> : <link slot="head" rel="preload" as="image" href={heroFoto.src960} imagesrcset={`${heroFoto.src960} 960w, ${heroFoto.src1920} 1920w`} imagesizes="100vw" fetchpriority="high" />}
+  <section class="hero3" aria-labelledby="hero-titulo" data-hero-titulo={HERO_TITULO_VARIANTE} data-hero-foto={HERO_VERSAO} style={`--hero-pos-pc:${HERO_POSICAO.pc};--hero-pos-cel:${HERO_POSICAO.cel}`}>
+    <picture>
+      {heroFoto.mAvif && <source media="(max-width: 720px)" type="image/avif" srcset={celAvif} sizes="100vw" />}
+      {heroFoto.mWebp && <source media="(max-width: 720px)" type="image/webp" srcset={celWebp} sizes="100vw" />}
+      {avifSet && <source type="image/avif" srcset={avifSet} sizes="100vw" />}
+      <img
+      class="hero3-foto"
+      src={heroFoto.src1920}
+      srcset={webpSet || `${heroFoto.src960} 960w, ${heroFoto.src1920} 1920w`}
+      sizes="100vw"
+      width={heroFoto.largura}
+      height={heroFoto.altura}
+      alt={heroFoto.alt}
+      fetchpriority="high"
+      loading="eager"
+      decoding="async"
+    />
+    </picture>
+    <div class="conteiner hero3-in">
+      <div class="hero3-bloco">
+        {/* 15/11/2026 (Samuel: "você decide, faz backup e aplica"): 1ª tela de corretor, não de imobiliária. Título fixo (sem digitação),
+            assinatura com nome e ano, e faixa de fatos conferidos (config.ts MARCA). Voltar: backups/imponente_2026-11-15/. */}
+        <h1 id="hero-titulo" class="hero3-titulo imp-titulo">Imóveis em Praia Grande</h1>
+        <BuscaHero bairros={bairros} tipos={tipos} total={totalComprar} redesign={redesign} />
+      </div>
+    </div>
+  </section>
+
+  {redesign && <AtalhosHome rapidos={rapidos} lancamento={lancCapa?.img.capa ? { img: lancCapa.img.capa, credito: `${lancCapa.credito.replace(/^Imagem: /, '')} (imagem do empreendimento)` } : undefined} />}
+
+  {!portal && <ErroAmigavel />}
+
+  {
+    portal && (
+      <>
+        {/* 13/11/2026 (Samuel): bloco "Busque por característica" removido da home. Backup em backups/home_atalhos_removido_2026-11-13. */}
+
+        {emDestaque.length > 0 && (
+          <section class="conteiner conteiner--home secao cp-destaques" aria-labelledby="destaques-titulo">
+            <div class="cp-sec-topo">
+              <div class="cp-sec-titulos">
+                <p class="cp-sobretitulo">Seleção em Praia Grande</p>
+                <h2 class="secao-titulo" id="destaques-titulo">Imóveis em destaque</h2>
+              </div>
+              <a class="cp-ver-todos" href="/imoveis">Ver todos <span aria-hidden="true">→</span></a>
+            </div>
+            <Carrossel rotulo="Imóveis em destaque" variante="padrao">
+              {emDestaque.map((c) => (
+                <div class="carrossel-item">
+                  <CardImovel imovel={c} variante="destaque" />
+                </div>
+              ))}
+            </Carrossel>
+            <p class="centro-acao">
+              <a class="btn btn-borda" href="/imoveis">Ver todos os imóveis</a>
+            </p>
+          </section>
+        )}
+
+
+        <BairroABairro imoveis={imoveis} />
+        <VitrineTema imoveis={vitrineMar} sobretitulo="Acordar vendo o mar" titulo="Imóveis com o mar na janela" href="/imoveis/vista-mar" id="vitrine-mar-titulo" />
+
+        {lancCapa && (
+          <div class="faixa-cinza">
+          <section class="conteiner conteiner--home secao" aria-labelledby="lanc-home-titulo">
+            <h2 class="secao-titulo" id="lanc-home-titulo">Lançamentos</h2>
+            <hr class="filete" />
+            <p class="secao-sub">Apartamentos na planta e em obras, em Praia Grande</p>
+            <div class="hl-carrossel" role="region" aria-roledescription="carrossel" aria-label="Lançamentos em Praia Grande">
+              <ul class="hl-trilho" data-hl-trilho>
+                {lancCarrossel.map((l, n) => (
+                  <li class="hl-slide" aria-label={`Lançamento ${n + 1} de ${lancCarrossel.length}`}>
+                    <article class={`hl-card${n === 0 ? ' hl-vivo' : ''}`}>
+                      <a class="hl-foto" href={l.url} tabindex="-1" aria-hidden="true">
+                        <img
+                          src={l.img.src}
+                          srcset={l.thumb ? `${l.thumb.src} ${l.thumb.w}w, ${l.img.src} ${l.img.w}w` : undefined}
+                          sizes="(max-width: 900px) 100vw, 1100px"
+                          width={l.img.w}
+                          height={l.img.h}
+                          alt={`${l.nome}${l.bairro ? `, ${l.bairro}` : ""}, lançamento em Praia Grande`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </a>
+                      <div class="hl-cartao">
+                        <h3><a href={l.url}>{l.nome}</a></h3>
+                        <p class="hl-dados">{l.bairro} · {l.tag} · Entrega {l.entrega}</p>
+                        <p class="hl-entrada"><span>{l.rot !== 'entrada' ? 'A partir de' : n === 0 ? 'Menor entrada do site, a partir de' : 'Entrada a partir de'}</span> {brl(l.entrada)}</p>
+                        <p class="hl-legal">{riTexto(l.ri)} · {AVISO_CONDICOES}</p>
+                        <a class="btn btn-ouro" href={l.url}>Ver condições</a>
+                      </div>
+                    </article>
+                  </li>
+                ))}
+              </ul>
+              {lancCarrossel.length > 1 && (
+                <div class="hl-nav">
+                  <button type="button" class="hl-seta" data-hl-ant aria-label="Lançamento anterior">‹</button>
+                  <div class="hl-pontos" role="group" aria-label="Escolher lançamento">
+                    {lancCarrossel.map((l, n) => <button type="button" class={`hl-ponto${n === 0 ? ' ativo' : ''}`} data-hl-ponto={n} aria-label={`Ver ${l.nome}`} aria-current={n === 0 ? 'true' : undefined}></button>)}
+                  </div>
+                  <button type="button" class="hl-seta" data-hl-prox aria-label="Próximo lançamento">›</button>
+                </div>
+              )}
+            </div>
+            <p class="centro-acao hl-todos">
+              <a class="btn btn-borda" href="/lancamentos">Ver todos os lançamentos</a>
+            </p>
+          </section>
+<script>
+  // 12/11/2026 (Samuel): acende quando o visitante PASSA pelo lançamento. 24/11/2026: carrossel; acende o cartão que está à vista.
+  const trilho = document.querySelector<HTMLElement>('[data-hl-trilho]');
+  if (trilho) {
+    const slides = [...trilho.querySelectorAll<HTMLElement>('.hl-slide')];
+    const pontos = [...document.querySelectorAll<HTMLElement>('[data-hl-ponto]')];
+    const marcar = (n: number): void => {
+      pontos.forEach((p, i) => { p.classList.toggle('ativo', i === n); if (i === n) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+    };
+    const ir = (n: number): void => {
+      const alvo = slides[Math.max(0, Math.min(slides.length - 1, n))];
+      if (alvo) trilho.scrollTo({ left: alvo.offsetLeft - trilho.offsetLeft - (trilho.clientWidth - alvo.clientWidth) / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    const atual = (): number => {
+      const meio = trilho.scrollLeft + trilho.clientWidth / 2;
+      let melhor = 0, dist = Infinity;
+      slides.forEach((s, i) => { const d = Math.abs(s.offsetLeft - trilho.offsetLeft + s.clientWidth / 2 - meio); if (d < dist) { dist = d; melhor = i; } });
+      return melhor;
+    };
+    pontos.forEach((p, i) => p.addEventListener('click', () => ir(i)));
+    document.querySelector('[data-hl-ant]')?.addEventListener('click', () => ir(atual() - 1));
+    document.querySelector('[data-hl-prox]')?.addEventListener('click', () => ir(atual() + 1));
+    if ('IntersectionObserver' in window) {
+      const vistos = new Set<Element>();
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => (e.isIntersecting && e.intersectionRatio > 0.6 ? vistos.add(e.target) : vistos.delete(e.target)));
+        slides.forEach((s) => s.querySelector('.hl-card')?.classList.toggle('hl-vivo', vistos.has(s)));
+        if (vistos.size) marcar(atual());
+      }, { root: trilho, threshold: [0, 0.6, 1] });
+      slides.forEach((s) => io.observe(s));
+    } else trilho.addEventListener('scroll', () => marcar(atual()), { passive: true });
+  }
+</script>
+
+          </div>
+        )}
+
+
+        {taxaExemplo && (
+          <section class="v7-bloco faixa-cinza" aria-labelledby="v7-sim-titulo">
+            <div class="conteiner conteiner--home v7-sim">
+              <div class="v7-sim__txt">
+                <h2 class="secao-titulo" id="v7-sim-titulo">Quanto fica a parcela?</h2>
+                <p class="secao-sub">Mexa nos valores e veja uma estimativa na hora. Nada é enviado.</p>
+              </div>
+              <Simulador preco={valorExemplo} taxa={taxaExemplo} whatsapp={zap('Olá, Samuel! Fiz uma simulação de financiamento no site e quero conversar.')} />
+            </div>
+          </section>
+        )}
+
+        <AvaliacoesGoogle avaliacoes={avaliacoesGoogle} />
+
+        <section class="conteiner conteiner--home secao v7-bloco" aria-labelledby="v7-faq-titulo">
+          <h2 class="secao-titulo" id="v7-faq-titulo">Perguntas de quem vai comprar</h2>
+          <hr class="filete" />
+          <div class="v7-faq">
+            {FAQ.map((q) => (
+              <details>
+                <summary>{q.p}</summary>
+                <p>{q.r}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {posts.length > 0 && (
+          <section class="conteiner conteiner--home secao" aria-labelledby="blog-titulo">
+            <h2 class="secao-titulo" id="blog-titulo">Guias para comprar bem na praia</h2>
+            <hr class="filete" />
+            <Carrossel rotulo="Conteúdos do blog" variante="blog">
+              {posts.map((p) => {
+                const im = capaDoPost(p.data)!;
+                return (
+                  <div class="carrossel-item">
+                    <a class="post3" href={`/blog/${p.id}`}>
+                      <img src={im.src} alt={im.alt} width="800" height="450" loading="lazy" decoding="async" />
+                      <span class="post3-sec">{p.data.secao}</span>
+                      <strong>{p.data.titulo}</strong>
+                      <small>{minutos(p.body)} min de leitura</small>
+                    </a>
+                  </div>
+                );
+              })}
+            </Carrossel>
+            <p class="centro-acao"><a class="btn btn-borda" href="/blog">Ver todos os guias</a></p>
+          </section>
+        )}
+
+        <section class="v6-faixa" aria-labelledby="v6-faixa-titulo">
+          <div class="conteiner conteiner--home v6-faixa__in">
+            <div class="v6-faixa__texto">
+              <h2 id="v6-faixa-titulo">Quem cuida da sua compra</h2>
+              <p>Sou {MARCA.corretor}, corretor em Praia Grande desde {MARCA.desde}. Atendo pessoalmente cada cliente: conte o que você busca e eu procuro para você, dentro do seu orçamento.</p>
+            </div>
+            <div class="v6-faixa__acoes">
+              <a class="btn btn-ouro" href={`https://wa.me/${MARCA.telefone.replace(/\D/g, '')}?text=${encodeURIComponent('Olá, Samuel! Vi o site e quero ajuda para encontrar um imóvel em Praia Grande.')}`} rel="noopener noreferrer">Falar no WhatsApp</a>
+              {vendaVisivel() && <a class="btn btn-borda-clara" href="/vender-imovel-praia-grande">Quero vender meu imóvel</a>}
+              <a class="v6-faixa__link" href={MARCA.perfilGoogle} rel="noopener">Ler as avaliações no Google</a>
+            </div>
+          </div>
+        </section>
+        <LinksInternosHome portal={portal} m2={m2Bairro} />
+      </>
+    )
+  }
+  <script>
+    import '../scripts/home.ts';
+    // 15/11: titulo_digitado.ts saiu da home (título fixo). O arquivo continua em src/scripts.
+    // 14/11: radar_digitado.ts saiu (a frase do Radar aparecia cortada: digitava letra por letra via JS). Agora a frase vem inteira no HTML e a revelação é só CSS (radar_neon.css).
+  </script>
+</Base>

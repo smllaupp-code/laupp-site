@@ -1,0 +1,35 @@
+---
+// /imoveis — busca com filtros. ?bairro=x sozinho → 301 para /bairro/x (URL limpa, sem conteúdo duplicado).
+import PaginaLista from '../components/PaginaLista.astro';
+import type { Portal } from '../lib/modelo';
+import { obterPortal, porCodigo, urlImovel, bairros as listarBairros } from '../lib/dados';
+import { lerFiltros, temFiltroAtivo } from '../lib/filtros';
+import { codigoDaBusca } from '../lib/busca_frase';
+import { marcarDegradado } from '../lib/degradado';
+
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+const f = lerFiltros(Astro.url.searchParams);
+if (portal) {
+  // Código digitado na busca ("1068", "cód 1068", "#1068") → vai direto para o imóvel. Outro texto = frase (PaginaLista).
+  const codigo = codigoDaBusca(f.q);
+  if (codigo !== undefined) {
+    const achado = porCodigo(portal, codigo);
+    if (achado) return Astro.redirect(urlImovel(achado), 302);
+  }
+  const soBairro = f.bairro && !temFiltroAtivo({ ...f, bairro: '' }) && f.ordem === 'recentes' && f.pagina === 1;
+  if (soBairro && listarBairros(portal).some((b) => b.slug === f.bairro)) return Astro.redirect(`/bairro/${f.bairro}`, 301);
+  // Um só filtro que tem página limpa → 301 para ela (sem conteúdo duplicado).
+  const params = [...Astro.url.searchParams.keys()];
+  if (params.length === 1) {
+    const unico: Record<string, string> = { 'mar=frente': 'frente-mar', 'mar=vista': 'vista-mar', 'negocio=alugar': 'aluguel', 'tipo=apartamento': 'apartamento', 'tipo=kitnet': 'kitnet', 'quartos=1': '1-quarto', 'quartos=2': '2-quartos', 'quartos=3': '3-quartos' };
+    const alvo = unico[`${params[0]}=${Astro.url.searchParams.get(params[0])}`];
+    if (alvo) return Astro.redirect(`/imoveis/${alvo}`, 301);
+  }
+}
+---
+<PaginaLista portal={portal} />

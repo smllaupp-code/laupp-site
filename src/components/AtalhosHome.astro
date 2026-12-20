@@ -1,0 +1,42 @@
+---
+// Atalhos da 1ª tela (13/11/2026, redesign da primeira tela): 4 cartões com foto, SEM contagem de imóveis.
+// Fotos com origem e licença em docs/redesign_home_2026-11-13/FOTOS_LICENCAS.md. O cartão "Lançamentos" usa a capa do lançamento
+// com menor entrada (a mesma imagem e o mesmo crédito já usados na seção Lançamentos). Sem foto de lançamento, o cartão some.
+import type { Img } from '../lib/lanc';
+
+interface Props { lancamento?: { img: Img; credito?: string }; rapidos?: { href: string; rotulo: string }[] }
+const { lancamento, rapidos = [] } = Astro.props;
+type Atalho = { href: string; nome: string; sub: string; img: string; alt: string; w: number; h: number; cred?: number };
+const atalhos: Atalho[] = [
+  { href: '/imoveis/frente-mar', nome: 'Frente mar', sub: 'Do prédio direto para a areia', img: '/img/home/atalho-frente-mar.webp', alt: 'Faixa de areia da praia de Praia Grande vista do alto, com guarda-sóis coloridos', w: 900, h: 675, cred: 1 },
+  { href: '/bairro/canto-do-forte', nome: 'Canto do Forte', sub: 'Orla, ciclovia e restaurantes', img: '/img/home/atalho-canto-do-forte.webp', alt: 'Orla do Canto do Forte, em Praia Grande, com palmeiras, ciclovia e quiosque', w: 900, h: 675, cred: 1 },
+  { href: '/bairro/guilhermina', nome: 'Guilhermina', sub: 'Avenida da orla e comércio por perto', img: '/img/home/atalho-guilhermina.webp', alt: 'Avenida da orla da Guilhermina, em Praia Grande, com palmeiras e o mar ao fundo', w: 900, h: 675, cred: 2 },
+];
+if (lancamento) atalhos.push({ href: '/lancamentos', nome: 'Lançamentos', sub: 'Na planta e em obras, com a tabela', img: lancamento.img.src, alt: lancamento.img.alt ?? 'Projeto de lançamento em Praia Grande', w: lancamento.img.w, h: lancamento.img.h, cred: 3 });
+// 20/11 v2: o crédito das fotos foi para o rodapé (Base.astro), em letra pequena.
+---
+<section class="atalhos-home" aria-labelledby="atalhos-home-titulo">
+  <div class="conteiner">
+    <h2 class="atalhos-home__titulo" id="atalhos-home-titulo">Por onde começar a busca</h2>
+    <ul class="atalhos-home__lista">
+      {atalhos.map((a) => (
+        <li class="atalhos-home__item" style="position:relative">
+          <a class="atalho-cartao" href={a.href}>
+            <img class="atalho-cartao__foto" src={a.img} alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" />
+            <span class="atalho-cartao__texto">
+              <span class="atalho-cartao__nome">{a.nome}</span>
+              <span class="atalho-cartao__sub">{a.sub}</span>
+            </span>
+            <span class="atalho-cartao__seta" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {rapidos.length > 0 && (
+      <nav class="atalhos-home__rapidos" aria-label="Outras buscas rápidas">
+        <span class="atalhos-home__rapidos-rot">Ou busque por</span>
+        <ul>{rapidos.map((r) => <li><a href={r.href}>{r.rotulo}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+</section>

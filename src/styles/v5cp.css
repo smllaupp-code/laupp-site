@@ -1,0 +1,121 @@
+/* ============================================================================================================
+   FIDELIDADE À CASA PARIS (ordem do Samuel, 06/11): medidas do estudo referencias/casaparis_estudo_total_2026-11-06
+   (docs/CASAPARIS_MEDIDAS_2026-11-06.md). Roboto em tudo, dourado #c1a075, cartão #f6f6f6 sem sombra, filtros em cinza #f0f2f7.
+   Carrega depois de v5.css.
+   ============================================================================================================ */
+:root {
+  --gutter: clamp(16px, 5vw, 72px);
+  --topo-alt: 84px;
+  --cp-ouro: #c1a075;
+  --cp-ouro-texto: #8a6a2e;
+  --cp-cinza: #f7f5f1;
+  --cp-filtro: #f0f2f7;
+  --cp-borda: #dfdfdf;
+}
+@media (max-width: 1024px) { :root { --topo-alt: 64px; } }
+/* superfícies que ficam claras também no tema escuro: tokens de texto e borda fixos no valor do tema claro, para o contraste não inverter */
+.painel, .busca4-bloco, .lateral, .barra-fixa, .cartao-cp { --cor-texto: #1f2a30; --cor-suave: #4f5a60; --cor-titulo: #0e2a38; --cor-preco: #8a6a2e; --cor-borda-campo: #8c857a; --cor-borda: #e4dfd4; --cor-foco: #0b63c4; --cor-fundo: #fff; }
+h2 { font-weight: 500; }
+
+/* cabeçalho: logo + COMPRAR · ANUNCIAR MEU IMÓVEL + ☰ */
+.menu-desk > a { font-size: var(--fs-1); font-weight: 500; letter-spacing: 0.02em; }
+
+/* títulos de seção: 24/500 centralizado, fio dourado 40×2, subtítulo cinza 14 */
+.secao-titulo, .conteiner h2.secao-titulo { font: 500 var(--fs-5)/1.3 var(--fonte-texto); color: var(--cor-titulo); text-align: center; margin: 0; }
+.filete { width: 40px; height: 2px; margin: 14px auto 20px; background: var(--cp-ouro); }
+.secao-sub { font-size: var(--fs-3); max-width: var(--medida); color: var(--cor-suave); margin: 0 auto 32px; }
+.faixa-cinza { background: var(--cp-cinza); margin-top: 56px; }
+.faixa-cinza > .conteiner { padding-block: 8px; }
+
+/* hero: 580 px, cartão 3 + 3 */
+.hero3 { min-height: 580px; }
+.b4-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.b4-valor { grid-column: span 2; }
+.b4-minmax { display: flex; }
+.b4-minmax input { width: 50%; }
+.b4-minmax input:first-child { border-radius: var(--r-1) 0 0 var(--r-1); border-right: 0; }
+.b4-minmax input:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; }
+.b4-rot { font-size: var(--fs-1); letter-spacing: 0.04em; }
+
+/* abas (COMPRAR / SUPER DESTAQUE) e botões */
+.abas-lista { gap: 0; }
+.abas-lista button { min-height: 36px; padding: 0 22px; border-radius: 0; font-size: var(--fs-1); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid var(--cp-ouro); background: var(--cor-superficie); color: var(--cor-texto); }
+.abas-lista button[aria-selected='true'] { background: var(--cp-ouro); border-color: var(--cp-ouro); color: var(--navy); }
+.btn-ouro { background: var(--cor-botao); border-color: var(--cor-botao); color: var(--cor-botao-texto); font-size: var(--fs-1); letter-spacing: 0.04em; border-radius: var(--r-1); }
+.btn-ouro:hover { background: var(--cor-botao); border-color: var(--cor-botao); color: var(--cor-botao-texto); filter: brightness(0.94); }
+
+/* cartão do imóvel: #f6f6f6, borda fina, sem sombra e sem efeito de hover */
+/* lote 1: fundo branco, borda #e4dfd4, raio 8 e sombra leve vêm do ondaA.css; hover = elevação de 2 px, sem zoom na foto */
+@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-2px); } .card:hover .card-foto img { transform: none; } }
+.card-foto { aspect-ratio: 4 / 3; }
+.card-corpo { padding: 16px 16px 12px; gap: 4px; }
+.card-local { font-size: var(--fs-1); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--cor-suave); }
+.card h2, .card h3 { display: block; font: 500 var(--fs-3)/1.35 var(--fonte-texto); color: var(--cor-titulo); min-height: 2.7em; }
+.card-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 2px; }
+.card-preco { margin: 0; line-height: 1.2; } /* tamanho, família e cor: tipografia.css */
+.card .codigo { margin: 0; font-size: var(--fs-1); color: var(--cor-suave); }
+.card-icones { list-style: none; margin: 0; padding: 10px 4px 9px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; border-top: 1px solid var(--cor-borda); background: var(--cor-fundo-alt); }
+.card-icones li { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.card-icones svg { color: var(--cor-titulo); margin-bottom: 2px; }
+.card-icones b { font: 500 var(--fs-1)/1.2 var(--fonte-texto); color: var(--cor-titulo); }
+.card-icones small { font-size: var(--fs-1); color: var(--cor-suave); }
+.selo { font-size: var(--fs-1); letter-spacing: 0.06em; padding: 5px 8px; border-radius: var(--r-1); background: rgba(14, 42, 56, 0.85); color: var(--branco); }
+.selo-novo { background: var(--dourado); color: var(--navy); }
+.grade--horizontal .card { flex-wrap: wrap; }
+.grade--horizontal .card-icones { flex: 1 0 100%; }
+
+/* lista: filtros em cinza claro à esquerda, grade, paginação */
+.lista-wrap { grid-template-columns: clamp(280px, 26vw, 380px) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
+@media (max-width: 899px) { .lista-wrap { grid-template-columns: minmax(0, 1fr); } }
+.painel { background: var(--cp-filtro); border: 0; border-radius: 0; box-shadow: none; }
+.grupo { border: 0; padding: 14px 22px 4px; }
+.grupo[open] { padding-bottom: 4px; }
+.grupo > summary { min-height: 0; margin-bottom: 8px; font: 500 var(--fs-1)/1.2 var(--fonte-texto); letter-spacing: 0.05em; text-transform: uppercase; color: var(--cor-suave); pointer-events: none; cursor: default; }
+.grupo > summary::after { display: none; }
+.grupo-rot { font-size: var(--fs-1); text-transform: uppercase; letter-spacing: 0.05em; color: var(--cor-suave); }
+.select-cidade { width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: var(--fs-2); background: #fff; border: 1px solid var(--cor-borda-campo); border-radius: var(--r-1); }
+.seg span { background: #fff; border-radius: var(--r-1); }
+.seg input:checked + span { background: var(--cp-ouro); border-color: var(--cp-ouro); color: var(--navy); }
+.seg--num { gap: 8px; }
+.seg--num label { flex: 0 0 auto; }
+.seg--num span { min-width: 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: var(--r-3); font-size: var(--fs-1); }
+.seg--num label:first-child span { width: auto; border-radius: var(--r-2); padding: 0 14px; }
+.pilula span { text-transform: uppercase; font-size: var(--fs-1); letter-spacing: 0.03em; min-height: 36px; }
+.pilula input:checked + span, .pilula-btn:hover { background: var(--cp-ouro); border-color: var(--cp-ouro); color: var(--navy); }
+.chk-lista { max-height: none; }
+.chk { min-height: 34px; font-size: var(--fs-2); }
+.chk input { accent-color: var(--cp-ouro); }
+.painel-pe { padding: 18px 22px 24px; }
+.painel-ver { width: 100%; min-height: 44px; }
+.pagina-topo h1 { font: 500 var(--fs-5)/1.3 var(--fonte-texto); color: var(--navy); margin: 8px 0 16px; }
+.lista-ferr .visoes, .mais-wrap { display: none !important; }
+/* 11/11: numeração visível (estilo Casa Paris); o ondaA escondia com .js e o 'Carregar mais' fica oculto aqui */
+.js .paginas .paginacao { display: flex !important; }
+.paginacao a, .paginacao span { min-width: 36px; min-height: 36px; border-radius: var(--r-1); border-color: var(--cp-borda); font-size: var(--fs-2); }
+.paginacao [aria-current='page'] { background: var(--cp-ouro); border-color: var(--cp-ouro); color: var(--navy); }
+
+/* faixa de título das páginas internas (foto escura + H1 branco centralizado) */
+.faixa-titulo { position: relative; display: grid; place-items: center; height: clamp(200px, 26vw, 380px); background: #1c2327; overflow: hidden; }
+.faixa-titulo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.5); }
+.faixa-titulo h1 { position: relative; margin: 0; padding: 0 var(--gutter); max-width: 26em; text-align: center; color: var(--branco); font: 400 var(--fs-5) / 1.2 var(--fonte-texto); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.faixa-titulo + .pagina-texto, .faixa-titulo + .pagina-topo { padding-top: 24px; }
+.pagina-texto h2 { font-weight: 500; }
+
+/* ficha: mosaico de ponta a ponta, botões FOTOS/VÍDEO, título pequeno, rótulos dourados, cartão de contato cinza */
+.galeria { max-width: none; padding-inline: 0; padding-top: 0; }
+.galeria-grade { border-radius: 0; gap: 2px; }
+.galeria-botoes { display: flex; gap: 12px; padding: 16px var(--gutter) 4px; }
+.btn-cp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 140px; min-height: 42px; padding: 0 16px; background: var(--cor-superficie); border: 1px solid var(--cor-borda-campo); border-radius: var(--r-1); color: var(--cor-texto); font: 500 var(--fs-1) var(--fonte-texto); letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.btn-cp:hover { border-color: var(--cp-ouro); color: var(--cor-titulo); }
+@media (max-width: 720px) { .galeria-botoes { display: none; } }
+#imovel-titulo { font: 500 var(--fs-5) / 1.3 var(--fonte-texto); color: var(--cor-titulo); }
+.descricao h2, .carac-grupo h3, #carac-titulo { font: 500 var(--fs-2)/1.3 var(--fonte-texto); letter-spacing: 0.06em; text-transform: uppercase; color: var(--cp-ouro-texto); }
+.fato-v { font-weight: 500; }
+.lateral { background: var(--cp-cinza); border-color: var(--cp-borda); border-radius: var(--r-1); box-shadow: var(--sh-1); }
+.caracs svg { color: #2e8b57; }
+
+/* ajustes pós-comparação (06/11) */
+.secao { padding-block: clamp(36px, 4vw, 56px); }
+.hero3::after { background: linear-gradient(90deg, rgba(14, 42, 56, 0.72) 0%, rgba(14, 42, 56, 0.35) 55%, rgba(14, 42, 56, 0.1) 100%); }
+.busca4 .combo, .busca4 .combo summary, .b4-campo select { width: 100%; }
+@media (max-width: 720px) { .b4-bairro { grid-column: 1 / -1; } }

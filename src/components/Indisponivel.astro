@@ -1,0 +1,32 @@
+---
+// "Este imóvel não está mais disponível" (404/403 do ImobDeal ou código fora da listagem). Página com noindex.
+import CardImovel from './CardImovel.astro';
+import type { ImovelCard } from '../lib/modelo';
+interface Props {
+  sugestoes: ImovelCard[];
+}
+const { sugestoes } = Astro.props;
+---
+<section class="conteiner erro-pag">
+  <h1>Este imóvel não está mais disponível</h1>
+  <p>Ele pode ter sido vendido, alugado ou retirado do site. Veja outras opções parecidas ou fale com o corretor.</p>
+  <div class="erro-acoes">
+    <a class="btn btn-ouro" href="/imoveis">Ver imóveis disponíveis</a>
+    <a class="btn btn-borda" href="/">Página inicial</a>
+  </div>
+</section>
+{
+  sugestoes.length > 0 && (
+    <section class="parecidos" aria-labelledby="sug-titulo">
+      <div class="conteiner secao">
+        <h2 class="secao-titulo" id="sug-titulo">Outras opções</h2>
+        <hr class="filete" />
+        <div class="grade">
+          {sugestoes.map((s) => (
+            <CardImovel imovel={s} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

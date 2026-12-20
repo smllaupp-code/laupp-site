@@ -1,0 +1,238 @@
+---
+// /predio/{slug} — página do prédio (B2/P1). SÓ nome do prédio + bairro: nunca rua, número, CEP, unidade ou coordenada.
+// Imóveis do prédio: casados pelo nome no título do card (listagem, sem N+1). Sem imóvel → "avise-me".
+import Base from '../../layouts/Base.astro';
+import CardImovel from '../../components/CardImovel.astro';
+import FormLead from '../../components/FormLead.astro';
+import type { ImovelCard, Portal } from '../../lib/modelo';
+import { obterPortal, bairros as listarBairros } from '../../lib/dados';
+import { BAIRROS_FIXOS, bairroFixo, slugBairro } from '../../lib/bairros';
+import { imoveisDoPredio, predioIndexavel, predioPorSlug, prediosDoBairro } from '../../lib/predios';
+import { noBairro, plural, reais } from '../../lib/formatar';
+import { escolherDescricao, ORIGEM_CANONICA, schemaFaq, schemaPredio, schemaTrilha } from '../../lib/seo';
+import { MARCA } from '../../lib/config';
+import MapaBairro from '../../components/MapaBairro.astro';
+import { CATALOGO_CARACS } from '../../lib/vitrine';
+import { imagemLargura } from '../../lib/apoio';
+
+const predio = predioPorSlug(Astro.params.slug ?? '');
+if (!predio) return Astro.rewrite('/404');
+const bairro = bairroFixo(predio.bairro);
+const nomeBairro = bairro?.nome ?? predio.bairro;
+const no = noBairro(nomeBairro);
+
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  /* página do prédio continua útil sem a lista (texto, FAQ, avise-me) */
+}
+const doPredio: ImovelCard[] = portal
+  ? predio.hotsite
+    ? portal.imoveis.filter((i) => predio.hotsite!.codigos.includes(i.codigo))
+    : imoveisDoPredio(portal.imoveis, predio, slugBairro)
+  : [];
+// Hotsite: capa e galeria com as fotos dos imóveis do prédio (API Vitrine), lazer = características do grupo lazer/condomínio.
+const fotosHotsite = predio.hotsite ? doPredio.flatMap((i) => i.fotos ?? (i.foto ? [i.foto] : [])).slice(0, 9) : [];
+const lazerHotsite = predio.hotsite ? [...new Set(doPredio.flatMap((i) => i.carac ?? []))].map((k) => CATALOGO_CARACS.find((c) => c.chave === k)).filter((c) => !!c && (c.grupo === 'lazer' || c.grupo === 'condominio')).map((c) => c!.rotulo) : [];
+const bairroApi = portal ? listarBairros(portal).find((b) => b.slug === predio.bairro) : undefined;
+const doBairro = portal && bairroApi ? portal.imoveis.filter((i) => bairroApi.ids.includes(i.id) && !doPredio.includes(i)).slice(0, 3) : [];
+const vizinhosPredio = prediosDoBairro(predio.bairro).filter((p) => p.slug !== predio.slug);
+const outrosBairros = (bairro?.vizinhos ?? []).map((v) => BAIRROS_FIXOS.find((b) => b.slug === v)).filter((b) => !!b);
+const orla = bairro?.orla === true;
+const posicao = (() => {
+  const ORLA = BAIRROS_FIXOS.filter((b) => b.orla);
+  const i = ORLA.findIndex((b) => b.slug === predio.bairro);
+  if (i < 0) return '';
+  return i < 4 ? 'no lado leste da orla, mais perto de São Vicente' : i < 8 ? 'no meio da orla' : 'no lado oeste da orla, mais perto de Mongaguá';
+})();
+
+const h1 = `${predio.nome} ${no}, Praia Grande`;
+// <title> sempre ≤ 60 caracteres sem cortar palavra (o Base acrescenta a marca só se couber).
+const titulo = [h1, `${predio.nome}, ${nomeBairro} - Praia Grande`, `${predio.nome} ${no}`, predio.nome].find((t) => t.length <= 60) ?? predio.nome;
+const descricao = `${predio.nome} ${no}, Praia Grande: ${doPredio.length ? plural(doPredio.length, 'imóvel publicado', 'imóveis publicados') : 'peça para ser avisado de unidades à venda'}, perguntas frequentes e atendimento do corretor Samuel Laupp.`;
+const desc160 = escolherDescricao([
+  descricao,
+  `${predio.nome} ${no}, Praia Grande: unidades publicadas ou aviso quando entrar uma, perguntas frequentes e atendimento do corretor Samuel Laupp.`,
+  `${predio.nome} ${no}, Praia Grande: imóveis do prédio, perguntas frequentes e atendimento do corretor Samuel Laupp.`,
+  `${predio.nome} ${no}: imóveis do prédio, perguntas frequentes e atendimento do corretor Samuel Laupp.`,
+]);
+const precos = doPredio.map((i) => (i.venda ? i.preco : null)).filter((p): p is number => typeof p === 'number').sort((a, b) => a - b);
+
+const faq = [
+  {
+    p: `Tem apartamento à venda no ${predio.nome}?`,
+    r: doPredio.length
+      ? `Sim: hoje há ${plural(doPredio.length, 'imóvel publicado', 'imóveis publicados')} do ${predio.nome} no site${precos.length ? `, a partir de ${reais(precos[0])}` : ''}. As unidades mudam: peça a lista atualizada pelo WhatsApp.`
+      : `No momento não há unidade do ${predio.nome} publicada no site. Deixe seu contato no formulário desta página: o corretor avisa quando entrar uma.`,
+  },
+  {
+    p: `Em que bairro fica o ${predio.nome}?`,
+    r: `${no.charAt(0).toUpperCase()}${no.slice(1)}, em Praia Grande/SP${orla ? `, bairro de frente para o mar ${posicao}` : ''}. O endereço exato não é publicado no site: ele é passado no agendamento da visita.`,
+  },
+  {
+    p: `Quanto é o condomínio do ${predio.nome}?`,
+    r: 'O valor muda com o tamanho da unidade e com as decisões de assembleia. Cada ficha de imóvel do site mostra o condomínio e o IPTU informados pelo anunciante. Antes de fechar, peça a declaração de quitação e as atas recentes.',
+  },
+  {
+    p: `Como visitar um apartamento no ${predio.nome}?`,
+    r: `Chame no WhatsApp ${MARCA.telefoneVisivel} ou envie o formulário. O corretor Samuel Laupp confirma a disponibilidade, marca o horário e passa o endereço no agendamento.`,
+  },
+];
+const url = `${ORIGEM_CANONICA}/predio/${predio.slug}`;
+const esquemas = [
+  schemaPredio({ nome: predio.nome, url, descricao: desc160, bairro: nomeBairro }),
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Prédios', url: `${ORIGEM_CANONICA}/predios` },
+    { nome: nomeBairro, url: `${ORIGEM_CANONICA}/bairro/${predio.bairro}` },
+    { nome: predio.nome, url },
+  ]),
+  schemaFaq(faq),
+];
+---
+<Base titulo={titulo} descricao={desc160} canonico={`/predio/${predio.slug}`} esquemas={esquemas} ativo="bairros" noindex={!predioIndexavel(predio)} imagem={fotosHotsite[0] ? imagemLargura(fotosHotsite[0], 1200, 630) : undefined}>
+  {predio.hotsite && fotosHotsite.length > 0 && (
+    <section class="hotsite-capa" aria-label={`Fotos do ${predio.nome}`}>
+      <img src={imagemLargura(fotosHotsite[0], 1920, 760)} srcset={`${imagemLargura(fotosHotsite[0], 960, 520)} 960w, ${imagemLargura(fotosHotsite[0], 1920, 760)} 1920w`} sizes="100vw" width="1920" height="760" alt={`${predio.nome} ${no}, Praia Grande`} fetchpriority="high" />
+      <div class="hotsite-capa-txt conteiner">
+        <p class="hotsite-selo">Hotsite do prédio</p>
+        <p class="hotsite-nome">{predio.nome}</p>
+        <p>{nomeBairro} · Praia Grande/SP</p>
+        <a class="btn btn-ouro" href="#contato">Quero saber das unidades</a>
+      </div>
+    </section>
+  )}
+  <article class="conteiner pagina-texto predio" aria-labelledby="predio-titulo">
+    <nav aria-label="Você está em">
+      <ol class="trilha">
+        <li><a href="/">Início</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/predios">Prédios</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href={`/bairro/${predio.bairro}`}>{nomeBairro}</a></li>
+      </ol>
+    </nav>
+    <h1 id="predio-titulo">{h1}</h1>
+    <p class="subtitulo">
+      {predio.lancamento ? 'Lançamento' : 'Prédio'} {no}, {orla ? `bairro de frente para o mar ${posicao}` : 'em Praia Grande/SP'}. O endereço exato é passado no agendamento da visita.
+    </p>
+
+    {predio.hotsite && lazerHotsite.length > 0 && (
+      <section aria-labelledby="lazer-titulo" class="hotsite-lazer">
+        <h2 id="lazer-titulo">Lazer e estrutura do {predio.nome}</h2>
+        <ul class="caracs">{lazerHotsite.map((l) => <li>{l}</li>)}</ul>
+      </section>
+    )}
+
+    {predio.hotsite && fotosHotsite.length > 1 && (
+      <section aria-labelledby="galeria-titulo" class="hotsite-galeria">
+        <h2 id="galeria-titulo">Galeria</h2>
+        <ul>
+          {fotosHotsite.slice(1).map((f, n) => (
+            <li><img src={imagemLargura(f, 640, 480)} srcset={`${imagemLargura(f, 400, 300)} 400w, ${imagemLargura(f, 640, 480)} 640w`} sizes="(max-width: 720px) 50vw, 25vw" width="640" height="480" alt={`${predio.nome}: foto ${n + 2}`} loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {predio.fatos && predio.fatos.length > 0 && (
+      <section aria-labelledby="fatos-titulo">
+        <h2 id="fatos-titulo">O que se sabe do {predio.nome}</h2>
+        <ul class="lista-texto">{predio.fatos.map((f) => <li>{f}</li>)}</ul>
+      </section>
+    )}
+
+    <section aria-labelledby="unidades-titulo">
+      <h2 id="unidades-titulo">{doPredio.length ? `Imóveis à venda e para alugar no ${predio.nome}` : `Unidades do ${predio.nome}`}</h2>
+      {doPredio.length > 0 ? (
+        <div class="grade grade-predio">{doPredio.map((i) => <CardImovel imovel={i} />)}</div>
+      ) : (
+        <div class="vazio vazio-texto">
+          <p>Sem unidade à venda agora. Deixe seu WhatsApp que avisamos quando entrar.</p>
+          <div class="avise-me" id="contato">
+            <FormLead contexto={`predio:${predio.slug}`} mensagem={`Quero ser avisado quando houver unidade no ${predio.nome} (${nomeBairro}).`} botao="Avise-me" curto />
+          </div>
+        </div>
+      )}
+    </section>
+
+    {predio.hotsite && (
+      <section aria-labelledby="mapa-titulo">
+        <h2 id="mapa-titulo">Onde fica (bairro)</h2>
+        <MapaBairro bairro={nomeBairro} />
+      </section>
+    )}
+
+    {predio.hotsite && doPredio.length > 0 && (
+      <section aria-labelledby="lead-hotsite" class="hotsite-lead" id="contato">
+        <h2 id="lead-hotsite">Quer visitar ou saber de outras unidades do {predio.nome}?</h2>
+        <FormLead contexto={`hotsite:${predio.slug}`} mensagem={`Olá, Samuel! Vi o hotsite do ${predio.nome} (${nomeBairro}) e quero saber das unidades.`} botao="Quero ser atendido" />
+      </section>
+    )}
+
+    {bairro && (
+      <section aria-labelledby="bairro-titulo">
+        <h2 id="bairro-titulo">Como é morar {no}</h2>
+        {bairro.texto.map((t) => <p>{t}</p>)}
+        <p><a href={`/bairro/${predio.bairro}`}>Ver todos os imóveis {no}</a></p>
+      </section>
+    )}
+
+    <section aria-labelledby="conferir-titulo">
+      <h2 id="conferir-titulo">O que conferir antes de comprar no {predio.nome}</h2>
+      <ul class="lista-texto">
+        <li><strong>Convenção e regimento:</strong> regras de animais, de aluguel por temporada e de uso das áreas comuns (<a href="/blog/alugar-apartamento-da-praia-por-temporada-lei-e-condominio">temporada</a>, <a href="/blog/pet-no-apartamento-o-que-o-condominio-pode-proibir">pets</a>).</li>
+        <li><strong>Atas recentes:</strong> obras aprovadas, chamadas extras e fundo de reserva (<a href="/blog/taxa-de-condominio-na-praia-como-ler-a-ata">como ler a ata</a>).</li>
+        <li><strong>Vaga de garagem:</strong> se é demarcada, livre ou tem matrícula própria (<a href="/blog/vaga-de-garagem-em-predio-demarcada-livre-ou-com-matricula">tipos de vaga</a>).</li>
+        <li><strong>Fachada e maresia:</strong> estado da pintura, esquadrias e ferragens, comum em prédio perto do mar (<a href="/blog/vistoria-apartamento-praia-o-que-olhar-antes-de-comprar">roteiro de vistoria</a>).</li>
+        <li><strong>Documentos da unidade:</strong> matrícula atualizada, IPTU e quitação do condomínio (<a href="/blog/documentos-para-comprar-apartamento-praia-grande">lista completa</a>).</li>
+      </ul>
+    </section>
+
+    {doBairro.length > 0 && (
+      <section aria-labelledby="bairro-imoveis-titulo">
+        <h2 id="bairro-imoveis-titulo">Outros imóveis {no}</h2>
+        <div class="grade grade-predio">{doBairro.map((i) => <CardImovel imovel={i} />)}</div>
+      </section>
+    )}
+
+    <section aria-labelledby="faq-titulo">
+      <h2 id="faq-titulo">Perguntas sobre o {predio.nome}</h2>
+      {faq.map((q) => (
+        <details class="faq-item">
+          <summary>{q.p}</summary>
+          <p>{q.r}</p>
+        </details>
+      ))}
+    </section>
+
+    {(vizinhosPredio.length > 0 || outrosBairros.length > 0) && (
+      <nav class="predio-links" aria-label="Outros prédios e bairros">
+        {vizinhosPredio.length > 0 && (
+          <p>
+            Outros prédios {no}:{' '}
+            {vizinhosPredio.map((p, n) => (
+              <>
+                {n > 0 ? ' · ' : ''}
+                <a href={`/predio/${p.slug}`}>{p.nome}</a>
+              </>
+            ))}
+          </p>
+        )}
+        {outrosBairros.length > 0 && (
+          <p>
+            Bairros vizinhos:{' '}
+            {outrosBairros.map((b, n) => (
+              <>
+                {n > 0 ? ' · ' : ''}
+                <a href={`/bairro/${b!.slug}`}>{b!.nome}</a>
+              </>
+            ))}{' '}
+            · <a href="/predios">todos os prédios</a>
+          </p>
+        )}
+      </nav>
+    )}
+  </article>
+</Base>

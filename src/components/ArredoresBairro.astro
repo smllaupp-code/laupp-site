@@ -1,0 +1,72 @@
+---
+// "Comércio e serviços perto" + distância até a praia, por bairro (SEO local 09/11, pedido do Samuel).
+// Dados pré-calculados (src/data/arredores_bairros.json, OpenStreetMap). Sem JS, sem biblioteca: só HTML e CSS.
+// Distâncias do CENTRO APROXIMADO do bairro (o mesmo círculo do mapa), nunca do endereço de um imóvel.
+import { CATEGORIAS_ARREDOR, FONTE_OSM, URL_LICENCA_OSM, distanciaTexto, minutosAPe, type ArredoresBairro } from '../lib/arredores';
+
+interface Props {
+  arredores: ArredoresBairro;
+  /** "no Boqueirão", "na Guilhermina"… */
+  no: string;
+}
+const { arredores: a, no } = Astro.props;
+const blocos = CATEGORIAS_ARREDOR.map((c) => ({ ...c, dado: a.categorias[c.chave] })).filter((c) => c.dado && c.dado.itens.length > 0);
+const idTitulo = `arredores-${a.slug}`;
+---
+<section class="conteiner secao arredores" aria-labelledby={idTitulo}>
+  <h2 class="secao-titulo" id={idTitulo}>Comércio e serviços perto {no}</h2>
+  <hr class="filete" />
+  <div class="arredores-praia">
+    <p class="arredores-num"><strong>{distanciaTexto(a.distancia_orla_m)}</strong> <span>até a praia</span></p>
+    <p>
+      Do centro aproximado do bairro até a Av. Presidente Castelo Branco, a avenida da orla, em linha reta (cerca de {minutosAPe(a.distancia_orla_m)} min a pé). O bairro vai da praia para dentro da cidade: a ficha de cada imóvel diz se ele é frente mar,
+      vista mar ou a quantas quadras da praia fica.
+    </p>
+  </div>
+  {blocos.length > 0 && (
+    <ul class="arredores-grade">
+      {blocos.map((c) => (
+        <li class="arredores-cat">
+          <h3>{c.rotulo}</h3>
+          <ol>
+            {c.dado.itens.slice(0, 3).map((i) => (
+              <li>
+                <span class="arredores-nome">{i.nome}</span>
+                <span class="arredores-dist">{distanciaTexto(i.distancia_m)}</span>
+              </li>
+            ))}
+          </ol>
+          {c.dado.total > c.dado.itens.slice(0, 3).length && (
+            <p class="arredores-total">{c.dado.total} no raio de {distanciaTexto(c.dado.raio_m)}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+  <p class="arredores-fonte">
+    Distâncias em linha reta a partir do centro aproximado do bairro, não do endereço de um imóvel.
+    O mapa é colaborativo e pode não ter todos os lugares: confirme horário e endereço antes de ir.
+    <a href="/mapa-de-praia-grande">Comparar os bairros da orla</a>.
+  </p>
+</section>
+
+<style>
+  .arredores-praia { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; align-items: center; max-width: 820px; margin: 0 auto 24px; }
+  .arredores-praia p { margin: 0; line-height: 1.6; color: var(--tx-2); font-size: var(--fs-3); max-width: var(--medida); }
+  .arredores-num { display: flex; flex-direction: column; align-items: flex-start; }
+  .arredores-num strong { font-family: var(--fonte-titulo, 'Lora', serif); font-size: var(--fs-5); color: var(--tx-1); font-weight: 600; line-height: 1.1; }
+  .arredores-num span { font-size: var(--fs-1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--tx-2); }
+  .arredores-grade { list-style: none; padding: 0; margin: 0 auto; max-width: 1000px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .arredores-cat { border: 1px solid var(--cor-borda); border-radius: var(--r-2); padding: 16px 18px; background: var(--cor-fundo); }
+  .arredores-cat h3 { margin: 0 0 10px; font-size: var(--fs-3); color: var(--tx-1); font-weight: 600; }
+  .arredores-cat ol { list-style: none; padding: 0; margin: 0; }
+  .arredores-cat ol li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--cor-borda); font-size: var(--fs-2); color: var(--tx-1); }
+  .arredores-cat ol li:first-child { border-top: 0; }
+  .arredores-dist { white-space: nowrap; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+  .arredores-total { margin: 8px 0 0; font-size: var(--fs-1); color: var(--tx-2); }
+  .arredores-fonte { max-width: 820px; margin: 18px auto 0; font-size: var(--fs-1); color: var(--tx-2); line-height: 1.6; }
+  .arredores-fonte a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 560px) {
+    .arredores-praia { grid-template-columns: 1fr; }
+  }
+</style>

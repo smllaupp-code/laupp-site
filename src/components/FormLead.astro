@@ -1,0 +1,56 @@
+---
+// Formulário de contato. Envia ao NOSSO servidor (/api/lead); o servidor valida, confere o Turnstile e entrega
+// (e-mail ao corretor + ImobDeal quando ligado). Funciona sem JS (POST normal → volta com ?enviado=1);
+// com JS, envia por fetch, mostra a resposta na hora e oferece o WhatsApp.
+// O widget do Turnstile só carrega quando o visitante chega perto do formulário (não pesa na abertura da página).
+import { config } from '../lib/config';
+import '../styles/correcoes_0911b.css';
+
+interface Props {
+  codigo?: number;
+  enviado?: boolean;
+  /** "imovel" | "contato" | "bairro:{slug}" — vai junto do lead. */
+  contexto?: string;
+  mensagem?: string;
+  botao?: string;
+  /** Versão curta (nome + WhatsApp + o que procura): sem campo de e-mail. */
+  curto?: boolean;
+}
+const { codigo, enviado = false, contexto, mensagem, botao = 'Tenho interesse', curto = false } = Astro.props;
+const carimbo = Date.now();
+const siteKey = config().turnstileSiteKey;
+const textoPadrao = mensagem ?? (codigo ? `Olá, tenho interesse no imóvel de código ${codigo}.` : '');
+const id = `f${codigo ?? contexto ?? 'geral'}`.replace(/[^a-z0-9]/gi, '');
+---
+<form class="form-lead" action="/api/lead" method="post" data-lead novalidate>
+  {codigo && <input type="hidden" name="codigo" value={codigo} />}
+  <input type="hidden" name="contexto" value={contexto ?? (codigo ? 'imovel' : 'contato')} />
+  <input type="hidden" name="voltar" value={Astro.url.pathname} />
+  <input type="hidden" name="t" value={carimbo} />
+  <input type="hidden" name="origem" value="" data-origem />
+  <div class="isca" aria-hidden="true">
+    <label>Não preencha este campo<input type="text" name="site" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <slot name="antes" />
+  <label class="campo">Nome
+    <input id={`${id}-nome`} name="nome" type="text" autocomplete="name" required minlength="2" maxlength="80" />
+  </label>
+  <label class="campo">WhatsApp com DDD
+    <input id={`${id}-tel`} name="telefone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="(13) 99999-9999" />
+  </label>
+  {!curto && (
+    <label class="campo">E-mail (opcional)
+      <input id={`${id}-email`} name="email" type="email" autocomplete="email" maxlength="120" />
+    </label>
+  )}
+  <slot name="extras" />
+  <label class="campo">{curto ? 'O que você procura?' : 'Mensagem'}
+    <textarea id={`${id}-msg`} name="mensagem" rows="3" maxlength="1000" placeholder={curto ? 'Ex.: 2 quartos, frente mar, até R$ 500 mil' : undefined}>{textoPadrao}</textarea>
+  </label>
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="lead" data-size="flexible" data-appearance="interaction-only" data-theme="auto" data-language="pt-br" data-turnstile></div>}
+  <button type="submit" class="btn btn-ouro">{botao}</button>
+  <p id={`${id}-aviso`} class:list={['aviso-form', { ok: enviado }]} role="status" aria-live="polite" data-aviso>
+    {enviado ? 'Recebi seu contato. Respondo pelo WhatsApp em breve.' : ''}
+  </p>
+  <a class="btn btn-borda form-zap" href="#" rel="noopener noreferrer" target="_blank" data-zap-resposta hidden>Chamar no WhatsApp</a>
+</form>

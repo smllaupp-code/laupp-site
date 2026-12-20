@@ -1,0 +1,10 @@
+---
+// Seletor claro / escuro / sistema. A escolha fica no aparelho (localStorage 'laupp-tema'); o JS está em /js/site.js.
+import Icone from './Icone.astro';
+---
+<fieldset class="tema" data-tema>
+  <legend class="sr-only">Tema do site</legend>
+  <button type="button" aria-pressed="false" aria-label="Tema claro" title="Claro" data-valor="light"><Icone nome="sol" tamanho={18} traco={1.5} /></button>
+  <button type="button" aria-pressed="false" aria-label="Tema escuro" title="Escuro" data-valor="dark"><Icone nome="lua" tamanho={18} traco={1.5} /></button>
+  <button type="button" aria-pressed="true" aria-label="Tema do sistema" title="Sistema" data-valor="system"><Icone nome="sistema" tamanho={18} traco={1.5} /></button>
+</fieldset>

@@ -1,0 +1,140 @@
+---
+// /blog — índice dos guias (P2). Agrupado por seção, do mais recente para o mais antigo.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Migalha from '../../components/Migalha.astro';
+import { IMAGEM_BLOG } from '../../lib/curadoria';
+import { paginar } from '../../lib/filtros';
+import { capaDoPost, slugTag, tagsDoPost } from '../../lib/blog';
+import { MARCA } from '../../lib/config';
+import { ORIGEM_CANONICA, schemaLista, schemaTrilha } from '../../lib/seo';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.atualizado.getTime() - a.data.atualizado.getTime() || a.data.titulo.localeCompare(b.data.titulo, 'pt-BR'));
+const SECOES = ['Financiamento e documentação', 'Guia do comprador', 'Condomínio', 'Turismo', 'Praia Grande'] as const;
+const grupos = SECOES.map((s) => ({ secao: s, posts: posts.filter((p) => p.data.secao === s) })).filter((g) => g.posts.length > 0);
+const idSecao = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+const esquemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'Blog do Samuel Laupp: guias para comprar imóvel em Praia Grande',
+    url: `${ORIGEM_CANONICA}/blog`,
+    inLanguage: 'pt-BR',
+    author: { '@id': `${ORIGEM_CANONICA}/sobre#samuel` },
+    publisher: { '@id': `${ORIGEM_CANONICA}/#imobiliaria` },
+  },
+  schemaLista(posts.map((p) => ({ nome: p.data.titulo, url: `${ORIGEM_CANONICA}/blog/${p.id}` })), 'Guias do blog'),
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Blog', url: `${ORIGEM_CANONICA}/blog` },
+  ]),
+];
+const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 60);
+const secaoSel = SECOES.find((x) => x === Astro.url.searchParams.get('secao')) ?? '';
+const norm = (t: string): string => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const tagSel = (Astro.url.searchParams.get('tag') ?? '').slice(0, 40);
+const lista = posts.filter((p) => (!secaoSel || p.data.secao === secaoSel) && (!tagSel || tagsDoPost(p).some((t) => slugTag(t) === tagSel)) && (!q || norm(`${p.data.titulo} ${p.data.descricao}`).includes(norm(q))));
+const todasTags = [...new Map(posts.flatMap((p) => tagsDoPost(p)).map((t) => [slugTag(t), t])).entries()].slice(0, 24);
+const pag = paginar(lista, /^\d{1,3}$/.test(Astro.url.searchParams.get('pagina') ?? '') ? Number(Astro.url.searchParams.get('pagina')) : 1, 9);
+// SEO local 09/11 (Parte 3, item 4): /blog?tag=, /blog?secao= e /blog?q= são listas filtradas (23+ URLs repetindo os
+// mesmos posts) → `noindex, follow` e sem canonical; só /blog e /blog?pagina=N ficam indexáveis.
+const filtrado = Astro.url.searchParams.has('tag') || Astro.url.searchParams.has('secao') || !!q;
+const recentes = posts.slice(0, 3);
+const destaques = posts.filter((p) => p.data.secao === 'Guia do comprador').slice(0, 3);
+---
+<Base
+  titulo="Blog: guias para comprar imóvel em Praia Grande | Laupp"
+  descricao={`ITBI, FGTS, financiamento, documentos, condomínio e bairros: ${posts.length} guias para comprar apartamento em Praia Grande, escritos pelo corretor Samuel Laupp.`}
+  canonico={filtrado ? undefined : pag.pagina > 1 ? `/blog?pagina=${pag.pagina}` : '/blog'}
+  noindex={filtrado}
+  esquemas={esquemas}
+  ativo="blog"
+>
+  <Migalha itens={[{ nome: 'Blog' }]} />
+  <div class="conteiner pagina-interna">
+    <h1 class="sr-only">Blog: guias para comprar imóvel em Praia Grande</h1>
+    <form class="blog-busca" action="/blog" method="get" role="search">
+      <label class="sr-only" for="blog-q">Buscar por palavra-chave</label>
+      <input id="blog-q" name="q" type="search" value={q} placeholder="Buscar por palavra-chave" maxlength="60" />
+      <button type="submit">Buscar</button>
+    </form>
+    <div class="blog-cp">
+      <div>
+        {lista.length === 0 ? (
+          <p class="fav-vazio">Nenhum guia encontrado. <a href="/blog">Ver todos</a></p>
+        ) : (
+          <ul class="blog-cp-grade">
+            {pag.itens.map((p) => {
+              const im = capaDoPost(p.data);
+              const d = p.data.atualizado;
+              return (
+                <li>
+                  <a class="blog-cp-card" href={`/blog/${p.id}`}>
+                    <span class="blog-cp-foto">
+                      {im && <img src={im.src} alt={im.alt} width="800" height="450" loading="lazy" decoding="async" />}
+                      <span class="blog-cp-data"><b>{String(d.getUTCDate()).padStart(2, '0')}</b>{MESES[d.getUTCMonth()]}</span>
+                    </span>
+                    <strong>{p.data.titulo}</strong>
+                    <small>{p.data.descricao}</small>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {pag.totalPaginas > 1 && (
+          <nav aria-label="Páginas" class="paginas">
+            <ul class="paginacao">
+              {Array.from({ length: pag.totalPaginas }, (_, k) => k + 1).map((n) => (
+                <li>{n === pag.pagina ? <span aria-current="page">{n}</span> : <a href={((qs) => (qs ? `/blog?${qs}` : '/blog'))(new URLSearchParams({ ...(q ? { q } : {}), ...(secaoSel ? { secao: secaoSel } : {}), ...(tagSel ? { tag: tagSel } : {}), ...(n > 1 ? { pagina: String(n) } : {}) }).toString())} aria-label={`Página ${n}`}>{n}</a>}</li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+      <aside class="blog-lateral" aria-label="Barra lateral do blog">
+        <div class="abas-blog">
+          <input type="radio" name="aba-blog" id="aba-dest" checked />
+          <label for="aba-dest">Destaques</label>
+          <input type="radio" name="aba-blog" id="aba-rec" />
+          <label for="aba-rec">Recentes</label>
+          <ul class="aba-painel-blog" data-aba="dest">
+            {destaques.map((p) => <li><a href={`/blog/${p.id}`}>{p.data.titulo}<small>{p.data.descricao}</small></a></li>)}
+          </ul>
+          <ul class="aba-painel-blog" data-aba="rec">
+            {recentes.map((p) => <li><a href={`/blog/${p.id}`}>{p.data.titulo}<small>{p.data.descricao}</small></a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Tags</h2>
+          <ul class="post-tags">{todasTags.map(([s, t]) => <li><a href={`/blog?tag=${s}`} aria-current={tagSel === s ? 'page' : undefined}>{t}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>Categorias</h2>
+          <ul>
+            {grupos.map((g) => <li><a href={`/blog?secao=${encodeURIComponent(g.secao)}`}>{g.secao} <span class="cat-n">{g.posts.length}</span></a></li>)}
+          </ul>
+        </div>
+      </aside>
+    </div>
+    {pag.pagina === 1 && !q && !secaoSel && !tagSel && (
+      <section class="blog-sobre" aria-labelledby="blog-sobre-titulo">
+        <h2 id="blog-sobre-titulo">Sobre estes guias</h2>
+        <p>
+          Os guias respondem às dúvidas que mais aparecem no atendimento de quem compra apartamento em Praia Grande: quanto custa o
+          <a href="/blog/itbi-praia-grande">ITBI</a>, como usar o <a href="/blog/fgts-comprar-apartamento-praia-grande">FGTS</a>, como
+          <a href="/blog/como-financiar-apartamento-praia-grande">financiar</a>, quais <a href="/blog/documentos-para-comprar-apartamento-praia-grande">documentos</a>
+          pedir e o que olhar no <a href="/blog/taxa-de-condominio-na-praia-como-ler-a-ata">condomínio</a> antes de fechar.
+        </p>
+        <p>
+          Há também guias de bairro, como <a href="/blog/morar-no-canto-do-forte-praia-grande">morar no Canto do Forte</a> e
+          <a href="/blog/morar-no-boqueirao-em-praia-grande">morar no Boqueirão</a>, e a comparação entre
+          <a href="/blog/frente-ao-mar-ou-quadra-do-mar-o-que-muda-no-preco-em-praia-grande">frente ao mar e quadra do mar</a>.
+          Cada guia mostra a data da última revisão. Escritos e revisados por
+          Samuel Laupp.
+        </p>
+      </section>
+    )}
+  </div>
+</Base>

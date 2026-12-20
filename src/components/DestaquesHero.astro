@@ -1,0 +1,56 @@
+---
+// Faixa "Imóveis em destaque" sobre a base do hero (lote 2b, 08/11/2026). Reusa os destaques que a home já carrega
+// (destaques(portal): ordem definida no ImobDeal); só imóveis com foto de capa; não mostra endereço, nº, unidade nem andar.
+// PC: 3 cartões brancos que sobem sobre o hero. Celular: trilho horizontal com scroll-snap logo abaixo da dobra.
+// Fotos lazy e fora do caminho crítico (o LCP segue sendo a foto do hero).
+import type { ImovelCard } from '../lib/modelo';
+import { altFoto, capaDe, imagemLargura, srcset32 } from '../lib/apoio';
+import { reais } from '../lib/formatar';
+import { urlImovel } from '../lib/dados';
+
+interface Props { imoveis: ImovelCard[] }
+const itens = Astro.props.imoveis.filter((i) => !!capaDe(i)).slice(0, 3);
+const rotuloTitulo = (i: ImovelCard): string => {
+  const mar = i.frenteMar ? ' frente mar' : i.vistaMar ? ' vista mar' : '';
+  return `${i.categoriaRotulo}${mar} ${i.venda ? 'à venda' : 'para alugar'}`;
+};
+const rotuloPreco = (i: ImovelCard): string => {
+  const p = i.venda ? i.preco : i.precoAluguel;
+  return i.sobConsulta || p === null ? 'Preço sob consulta' : `${reais(p)}${!i.venda && i.aluguel ? '/mês' : ''}`;
+};
+---
+{
+  itens.length > 0 && (
+    <section class="dest-hero" aria-labelledby="dest-hero-titulo">
+      <div class="conteiner dest-hero-in">
+        <div class="dest-hero-cab">
+          <h2 id="dest-hero-titulo">Selecionados para você</h2>
+          <a class="dest-hero-todos" href="/imoveis">Ver todos os imóveis <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="dest-hero-lista">
+          {itens.map((i) => (
+            <li>
+              <a class="dest-card" href={urlImovel(i)}>
+                <img
+                  src={imagemLargura(capaDe(i)!, 480, 320)}
+                  srcset={srcset32(capaDe(i)!, [320, 480, 640])}
+                  sizes="(max-width: 720px) 280px, 360px"
+                  width="480"
+                  height="320"
+                  alt={altFoto(i)}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="dest-card-corpo">
+                  <span class="dest-card-bairro">{i.bairro ?? 'Praia Grande'}</span>
+                  <span class="dest-card-preco">{rotuloPreco(i)}</span>
+                  <span class="dest-card-titulo">{rotuloTitulo(i)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

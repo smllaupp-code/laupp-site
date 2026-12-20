@@ -1,0 +1,90 @@
+---
+// /vender-imovel-praia-grande — "Venda seu imóvel": calculadora + proposta à vista (investidores) + permuta.
+// Roteiro da sessão Ferramentas (docs/ROTEIRO_PAGINA_VENDA_SEU_IMOVEL_2026-11-10.md), ordem do Samuel em 10/11.
+// - Contato vai para a roleta de CAPTAÇÃO (contexto "captacao:venda"), origem "site: vender imóvel", etiqueta pela intenção.
+// - Endereço: só no 2º passo, opcional, vai ao CRM/e-mail e NUNCA aparece no site, em URL ou em dado estruturado.
+// - Faixa de valor: m² médio de Praia Grande por dormitórios (src/data/m2_praia_grande.json), ±15%; sem fator inventado.
+// - Textos obrigatórios do roteiro: "até 72 horas", "estudamos" (nunca "compramos"/"garantimos"), aviso de não ser laudo.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import VenderFluxo from '../components/VenderFluxo.astro';
+import { MARCA, vendaVisivel } from '../lib/config';
+import { BAIRROS_FIXOS, slugBairro } from '../lib/bairros';
+import { ORIGEM_CANONICA, schemaFaq, schemaTrilha } from '../lib/seo';
+import { obterPortal } from '../lib/dados';
+import { estatisticasVenda, type EstatVenda } from '../lib/venda_dados';
+
+if (!vendaVisivel()) return Astro.rewrite('/404'); // produção só depois do OK do Samuel no texto
+
+const bairros = [...BAIRROS_FIXOS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((b) => ({ nome: b.nome, slug: b.slug, ap: b.apelidos }));
+// Recompensa do fluxo: só contagem e mediana de R$/m² da carteira à venda (nunca código nem preço individual). Falha = sem recompensa, o fluxo segue.
+let stats: EstatVenda | null = null;
+try {
+  stats = estatisticasVenda((await obterPortal()).imoveis, slugBairro);
+} catch {
+  stats = null;
+}
+
+const FAQ = [
+  {
+    p: 'Quanto tempo leva para vender um imóvel em Praia Grande?',
+    r: 'Depende do preço, do estado do imóvel e da documentação. Respondemos ao seu pedido em até 72 horas. Na proposta à vista, a compra só acontece depois da análise de documentos e da vistoria.',
+  },
+  {
+    p: 'Quais documentos preciso para vender meu apartamento?',
+    r: 'Em geral: matrícula atualizada do imóvel, carnê ou certidão do IPTU, declaração de quitação do condomínio e documentos pessoais de todos os proprietários (RG, CPF e certidão de casamento, se houver). O corretor confere a lista do seu caso antes de qualquer proposta.',
+  },
+  {
+    p: 'O que é vender o imóvel à vista para investidor?',
+    r: 'É vender para um comprador que paga sem financiamento. É mais rápido e mais seguro, mas propostas à vista costumam ficar abaixo do valor de anúncio, em troca dessa rapidez. Estudamos a compra à vista de apartamentos de 1 a 3 dormitórios em Praia Grande.',
+  },
+  {
+    p: 'Quais são os custos de quem vende?',
+    r: 'A comissão do corretor, combinada antes por escrito, as certidões e, quando houver lucro na venda, o imposto de renda sobre o ganho de capital. O ITBI e a escritura costumam ser pagos pelo comprador.',
+  },
+  {
+    p: 'Posso trocar meu apartamento por um imóvel melhor?',
+    r: 'Também estudamos permuta, caso você queira fazer um upgrade: seu apartamento entra como parte do pagamento de outro imóvel. Cada caso depende da avaliação dos dois imóveis.',
+  },
+];
+
+const esquemas = [
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Vender imóvel em Praia Grande', url: `${ORIGEM_CANONICA}/vender-imovel-praia-grande` },
+  ]),
+  schemaFaq(FAQ),
+];
+---
+<Base
+  faixa="Venda seu imóvel em Praia Grande"
+  titulo="Venda seu imóvel em Praia Grande: calcule o valor ou receba uma proposta à vista"
+  descricao="Calcule quanto vale seu apartamento em Praia Grande, receba uma proposta à vista ou estude uma permuta. Respondemos em até 72 horas. Atendimento direto com o corretor Samuel Laupp."
+  canonico="/vender-imovel-praia-grande"
+  esquemas={esquemas}
+>
+  <Migalha itens={[{ nome: 'Vender imóvel' }]} />
+  <div class="conteiner pagina-interna venda">
+    <p class="venda-intro">Responda em 1 minuto, toque a toque. <strong>Respondemos em até 72 horas.</strong> O valor sai da avaliação com o corretor, sem custo.</p>
+
+    <VenderFluxo bairros={bairros} stats={stats} />
+
+    <section class="venda-faq" aria-labelledby="venda-faq-titulo">
+      <h2 id="venda-faq-titulo">Perguntas frequentes</h2>
+      {FAQ.map((q) => (
+        <details class="faq-item">
+          <summary>{q.p}</summary>
+          <p>{q.r}</p>
+        </details>
+      ))}
+    </section>
+    <p class="venda-creci">{MARCA.corretor}, corretor de imóveis.</p>
+  </div>
+</Base>
+
+
+<style>
+  .venda-intro { font-size: 1.0625rem; max-width: 46ch; margin: 0 auto 18px; text-align: center; color: var(--r1-corpo-cor, #55646c); line-height: 1.5; }
+  .venda-faq { max-width: 820px; margin: 56px auto 0; }
+  .venda-creci { text-align: center; color: var(--texto-2, #4a5a58); margin-top: 32px; font-size: 0.875rem; }
+</style>

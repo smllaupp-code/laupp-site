@@ -1,0 +1,80 @@
+---
+// /anunciar — captação: proprietário quer vender ou alugar o imóvel. Vai para a roleta de CAPTAÇÃO do ImobDeal
+// (webhook IMOBDEAL_WEBHOOK_CAPTACAO) e SEMPRE por e-mail ao corretor. Turnstile + consentimento LGPD.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import FormLead from '../components/FormLead.astro';
+import { MARCA } from '../lib/config';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { ORIGEM_CANONICA, schemaTrilha } from '../lib/seo';
+
+const enviado = Astro.url.searchParams.get('enviado') === '1';
+const bairros = [...BAIRROS_FIXOS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+const TIPOS = ['Apartamento', 'Kitnet / studio', 'Cobertura', 'Casa', 'Casa em condomínio', 'Sobrado', 'Terreno', 'Comercial'];
+const trilha = schemaTrilha([
+  { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+  { nome: 'Anunciar meu imóvel', url: `${ORIGEM_CANONICA}/anunciar` },
+]);
+---
+<Base faixa="Anunciar meu imóvel"
+  titulo="Anunciar meu imóvel em Praia Grande | Samuel Laupp"
+  descricao={`Quer vender ou alugar seu imóvel em Praia Grande? O corretor Samuel Laupp avalia de graça e anuncia com fotos e atendimento direto.`}
+  canonico="/anunciar"
+  esquemas={[trilha]}
+>
+  <Migalha itens={[{ nome: 'Anunciar seu imóvel' }]} />
+  <div class="conteiner pagina-interna anunciar-grade">
+    <div class="anunciar-esq">
+    <h2 class="titulo-esq">Como funciona?</h2>
+    <ol class="passos3">
+      <li><span class="num">01</span><p>Preencha o formulário abaixo com os dados do seu imóvel (sem o endereço exato: ele é combinado na conversa).</p></li>
+      <li><span class="num">02</span><p>O corretor liga ou chama no WhatsApp para entender o imóvel e marcar a visita de avaliação.</p></li>
+      <li><span class="num">03</span><p>Com o seu OK, o imóvel é anunciado com fotos e acompanhamento até a escritura.</p></li>
+    </ol>
+    <h2 class="titulo-esq">O que você recebe</h2>
+    <div class="beneficios3">
+      <div class="cartao-cp"><h3>Avaliação gratuita</h3><p>Valor de mercado do imóvel, com base em vendas e anúncios reais da região.</p></div>
+      <div class="cartao-cp"><h3>Anúncio com fotos reais</h3><p>Fotos conferidas, ficha completa e divulgação nos portais e nas redes.</p></div>
+      <div class="cartao-cp"><h3>Atendimento direto</h3><p>Quem fala com você é o corretor que mostra o imóvel e acompanha a negociação.</p></div>
+    </div>
+    </div>
+    <section class="form-anunciar" aria-labelledby="form-titulo" id="contato">
+      <h2 class="titulo-form" id="form-titulo">Conte sobre o seu imóvel</h2>
+      <FormLead contexto="captacao" enviado={enviado} botao="Quero anunciar" mensagem="Olá, quero anunciar meu imóvel em Praia Grande.">
+        <Fragment slot="extras">
+          <label class="campo">Quer vender ou alugar?
+            <select name="negocio">
+              <option value="vender">Vender</option>
+              <option value="alugar">Alugar</option>
+              <option value="vender ou alugar">Vender ou alugar</option>
+            </select>
+          </label>
+          <label class="campo">Tipo do imóvel
+            <select name="tipo_imovel">
+              {TIPOS.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          </label>
+          <label class="campo">Quartos
+            <select name="quartos">
+              <option value="">Escolha</option>
+              {['Kitnet / studio', '1', '2', '3', '4 ou mais'].map((q) => <option value={q}>{q}</option>)}
+            </select>
+          </label>
+          <label class="campo">Valor pretendido (opcional)
+            <input name="valor" type="text" inputmode="numeric" maxlength="30" placeholder="Ex.: R$ 450 mil" />
+          </label>
+          <label class="campo">Cidade
+            <input type="text" value="Praia Grande" disabled />
+          </label>
+          <label class="campo">Bairro
+            <select name="bairro_interesse">
+              <option value="">Escolha o bairro</option>
+              {bairros.map((b) => <option value={b.nome}>{b.nome}</option>)}
+              <option value="outro">Outro bairro</option>
+            </select>
+          </label>
+        </Fragment>
+      </FormLead>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,6 @@
+---
+// Número pequeno que leva à página /by (créditos). Uso: <CreditoRef n={1} />
+interface Props { n: number; classe?: string }
+const { n, classe = '' } = Astro.props;
+---
+<sup class={`cred-n ${classe}`.trim()}><a href={`/by#c${n}`} aria-label={`Créditos da imagem, nota ${n}`}>{n}</a></sup>

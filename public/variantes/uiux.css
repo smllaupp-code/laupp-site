@@ -1,0 +1,427 @@
+/* =====================================================================================================
+   VARIANTE "uiux" (skill ui-ux-pro-max) — 09/11/2026
+   Direção: "Editorial costeiro" = minimalismo suíço + serifa editorial de alto padrão.
+   Areia #F5F1E8 e branco como superfícies, navy como cor de ação, dourado só em preço e filetes.
+   Raio único de 4 px, uma sombra quase invisível, hierarquia por tamanho (não por cor).
+   Só CSS. Todo seletor prefixado com html[data-variante="uiux"]. Carrega por último (?v=uiux).
+   ===================================================================================================== */
+
+/* ---------- 0. tokens (claro) ---------- */
+html[data-variante="uiux"] {
+  --u-fundo: #ffffff;
+  --u-areia: #f5f1e8;
+  --u-sup: #ffffff;
+  --u-linha: #e6dfd1;
+  --u-campo: #8c857a;
+  --u-titulo: #0e2a38;
+  --u-texto: #1f2a30;
+  --u-suave: #4f5a60;
+  --u-preco: #8a6a2e;
+  --u-rotulo: #5b6a72;
+  --u-navy: #0e2a38;
+  --u-navy-90: #16384a;
+  --u-ouro: #c1a075;
+  --u-ouro-claro: #d9c09a;
+  --u-acao: #0e2a38;
+  --u-acao-tx: #ffffff;
+  --u-acao-hover: #16384a;
+  --u-foco: #0e2a38;
+  --u-sombra-1: 0 1px 2px rgba(14, 42, 56, 0.04), 0 2px 10px rgba(14, 42, 56, 0.05);
+  --u-sombra-2: 0 2px 6px rgba(14, 42, 56, 0.06), 0 18px 40px rgba(14, 42, 56, 0.12);
+  --u-raio: 4px;
+  --u-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --u-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --u-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --u-secao: clamp(64px, 2.5rem + 4.5vw, 112px);
+  --u-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* tokens do site reaproveitados (o tema escuro do site continua vencendo, por especificidade) */
+  --areia: #f5f1e8;
+  --cp-cinza: #f5f1e8;
+  --cp-filtro: var(--u-areia);
+  --cp-borda: var(--u-linha);
+  --cor-borda: #e6dfd1;
+  --cor-botao: #0e2a38;
+  --cor-botao-texto: #ffffff;
+  --raio-card: 4px;
+  --raio-pill: 4px;
+  --sombra-1: var(--u-sombra-1);
+  --sombra-2: var(--u-sombra-2);
+}
+/* ---------- 0b. tokens (escuro: segue o tema escuro que o site já tem) ---------- */
+html[data-variante="uiux"][data-theme="dark"] {
+  --u-fundo: #0b1a22; --u-areia: #12293a; --u-sup: #12293a; --u-linha: #22394a; --u-campo: #6f8a9a;
+  --u-titulo: #ede7da; --u-texto: #ede7da; --u-suave: #b4bec3; --u-preco: #d4b88c; --u-rotulo: #b4bec3;
+  --u-acao: #ede7da; --u-acao-tx: #0b1a22; --u-acao-hover: #ffffff; --u-foco: #d9c09a;
+  --u-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.3); --u-sombra-2: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-variante="uiux"]:not([data-theme="light"]) {
+    --u-fundo: #0b1a22; --u-areia: #12293a; --u-sup: #12293a; --u-linha: #22394a; --u-campo: #6f8a9a;
+    --u-titulo: #ede7da; --u-texto: #ede7da; --u-suave: #b4bec3; --u-preco: #d4b88c; --u-rotulo: #b4bec3;
+    --u-acao: #ede7da; --u-acao-tx: #0b1a22; --u-acao-hover: #ffffff; --u-foco: #d9c09a;
+    --u-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.3); --u-sombra-2: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ---------- 1. base ---------- */
+html[data-variante="uiux"] body { background: var(--u-fundo); color: var(--u-texto); font-family: var(--u-sans); }
+html[data-variante="uiux"] ::selection { background: var(--u-ouro-claro); color: var(--u-navy); }
+html[data-variante="uiux"] :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--u-foco) !important; outline-offset: 3px !important; }
+html[data-variante="uiux"] .hero3 :focus-visible,
+html[data-variante="uiux"] .rodape :focus-visible,
+html[data-variante="uiux"] .oport3 :focus-visible,
+html[data-variante="uiux"] .js .topo--sobre-hero:not(.topo--solido) :focus-visible { outline-color: var(--u-ouro-claro) !important; }
+html[data-variante="uiux"] .busca4 :focus-visible { outline-color: var(--u-navy) !important; }
+html[data-variante="uiux"] .card:focus-within { outline: none; }
+
+/* botões: navy cheio (ação) e borda fina (secundário); dourado nunca enche botão */
+html[data-variante="uiux"] .btn,
+html[data-variante="uiux"] .btn-cp {
+  border-radius: var(--u-raio) !important;
+  font-family: var(--u-sans) !important; font-weight: 600 !important;
+  letter-spacing: 0.02em !important; text-transform: none !important;
+  transition: background-color 200ms var(--u-ease), color 200ms var(--u-ease), border-color 200ms var(--u-ease), box-shadow 200ms var(--u-ease);
+}
+html[data-variante="uiux"] .btn-ouro {
+  background: var(--u-acao) !important; border-color: var(--u-acao) !important; color: var(--u-acao-tx) !important;
+  font-size: 15px !important; min-height: 48px;
+}
+html[data-variante="uiux"] .btn-ouro:hover { background: var(--u-acao-hover) !important; border-color: var(--u-acao-hover) !important; filter: none !important; box-shadow: inset 0 -2px 0 var(--u-ouro); }
+html[data-variante="uiux"] .btn-borda {
+  background: transparent !important; color: var(--u-titulo) !important; border: 1px solid var(--u-titulo) !important;
+  min-height: 48px; padding: 0 28px; font-size: 15px !important;
+}
+html[data-variante="uiux"] .btn-borda:hover { background: var(--u-titulo) !important; color: var(--u-fundo) !important; }
+
+/* ---------- 2. topo ---------- */
+html[data-variante="uiux"] .topo:not(.topo--sobre-hero),
+html[data-variante="uiux"] .topo--solido { border-bottom: 1px solid var(--u-linha); box-shadow: none; }
+html[data-variante="uiux"] .menu-desk > a {
+  font: 500 13px/1 var(--u-sans) !important; letter-spacing: 0.1em !important; position: relative;
+}
+html[data-variante="uiux"] .topo:not(.topo--sobre-hero) .menu-desk > a,
+html[data-variante="uiux"] .topo--solido .menu-desk > a { color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .menu-desk > a::after {
+  content: ''; position: absolute; left: 50%; right: 50%; bottom: 8px; height: 1px; background: var(--u-ouro);
+  transition: left 200ms var(--u-ease), right 200ms var(--u-ease);
+}
+html[data-variante="uiux"] .menu-desk > a:hover::after,
+html[data-variante="uiux"] .menu-desk > a[aria-current="page"]::after { left: 14px; right: 14px; }
+html[data-variante="uiux"] .topo .topo-fale {
+  border-radius: var(--u-raio) !important; border-width: 1px !important; font: 600 14px/1 var(--u-sans) !important;
+  letter-spacing: 0.01em !important; padding: 0 18px !important;
+}
+html[data-variante="uiux"] .topo:not(.topo--sobre-hero) .topo-fale,
+html[data-variante="uiux"] .topo--solido .topo-fale { color: var(--u-titulo) !important; border-color: var(--u-titulo) !important; background: transparent !important; }
+html[data-variante="uiux"] .topo:not(.topo--sobre-hero) .topo-fale:hover,
+html[data-variante="uiux"] .topo--solido .topo-fale:hover { background: var(--u-titulo) !important; color: var(--u-fundo) !important; }
+html[data-variante="uiux"] .js .topo--sobre-hero:not(.topo--solido) .topo-fale {
+  background: rgba(14, 42, 56, 0.35) !important; border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ---------- 3. hero (foto do Samuel mantida) ---------- */
+html[data-variante="uiux"] .hero3 .hero3-titulo,
+html[data-variante="uiux"] .hero3[data-hero-titulo="serif"] .hero3-titulo {
+  font-family: var(--u-display) !important; font-weight: 600 !important;
+  font-size: clamp(3rem, 1rem + 4.6vw, 5.5rem) !important; line-height: 1 !important;
+  letter-spacing: -0.012em !important; color: #fff !important;
+  text-shadow: 0 1px 2px rgba(6, 20, 30, 0.45), 0 4px 28px rgba(6, 20, 30, 0.5) !important;
+}
+/* o título inteiro em branco: dourado fica só para preço e filetes (DESIGN.md §7, sem palavra destacada) */
+html[data-variante="uiux"] .hero3 .hero3-acento { color: #fff !important; }
+html[data-variante="uiux"] .hero3-bloco { gap: 0; }
+/* celular: 1 linha centralizada (Cormorant é estreita: 9,4vw cabe em 358 px) */
+@media (max-width: 720px) {
+  html[data-variante="uiux"] .hero3 .hero3-titulo,
+  html[data-variante="uiux"] .hero3[data-hero-titulo="serif"] .hero3-titulo { font-size: min(9.2vw, 2.75rem) !important; line-height: 1.05 !important; }
+  html[data-variante="uiux"] .busca4-bloco { margin-top: 20px !important; padding: 18px 16px 16px !important; }
+  html[data-variante="uiux"] .busca4 .b4-campo { border-left: 0 !important; }
+  html[data-variante="uiux"] .busca4 select,
+  html[data-variante="uiux"] .busca4 .combo summary,
+  html[data-variante="uiux"] .busca4 .b4-minmax input,
+  html[data-variante="uiux"] .b4-codigo input { min-height: 48px; border-radius: var(--u-raio) !important; border-color: var(--u-campo) !important; }
+  html[data-variante="uiux"] .busca4 .b4-ver { min-height: 52px !important; width: 100%; }
+}
+/* números em algarismos alinhados na serifa de título (a Cormorant usa algarismos antigos por padrão) */
+html[data-variante="uiux"] h1, html[data-variante="uiux"] h2, html[data-variante="uiux"] h3 { font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+
+/* busca: cartão branco único, raio 4, campos separados por filete, rótulos discretos */
+html[data-variante="uiux"] .busca4-bloco {
+  margin-top: 32px !important; border-radius: var(--u-raio) !important; background: #fff !important;
+  box-shadow: 0 2px 6px rgba(6, 20, 30, 0.08), 0 24px 60px rgba(6, 20, 30, 0.28) !important;
+}
+html[data-variante="uiux"] .busca4 { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
+html[data-variante="uiux"] .busca4 .b4-campo { border-left-color: var(--u-linha) !important; }
+html[data-variante="uiux"] .b4-codigo { border-top-color: var(--u-linha) !important; }
+html[data-variante="uiux"] .busca4 .b4-rot {
+  color: var(--u-rotulo) !important; font: 600 11px/1.2 var(--u-sans) !important; letter-spacing: 0.12em !important;
+}
+html[data-variante="uiux"] .busca4 .combo-val,
+html[data-variante="uiux"] .busca4 select,
+html[data-variante="uiux"] .busca4 .b4-minmax input { font: 500 16px/1.3 var(--u-sans) !important; color: var(--u-navy) !important; }
+html[data-variante="uiux"] .busca4 .b4-ico { color: var(--u-navy) !important; opacity: 0.75; }
+html[data-variante="uiux"] .busca4 .b4-ver {
+  border-radius: var(--u-raio) !important; font-size: 15px !important; letter-spacing: 0.02em !important;
+  background: var(--u-navy) !important; color: #fff !important; border-color: var(--u-navy) !important;
+}
+html[data-variante="uiux"] .busca4 .b4-ver:hover { background: var(--u-navy-90) !important; box-shadow: inset 0 -2px 0 var(--u-ouro); }
+html[data-variante="uiux"] .b4-codigo input { border-radius: var(--u-raio) 0 0 var(--u-raio) !important; }
+html[data-variante="uiux"] .b4-codigo .b4-cod-btn,
+html[data-variante="uiux"] .b4-codigo button { border-radius: 0 var(--u-raio) var(--u-raio) 0 !important; }
+
+/* ---------- 4. ritmo de seções e cabeçalhos ---------- */
+html[data-variante="uiux"] .secao { padding-top: var(--u-secao) !important; padding-bottom: 0; }
+html[data-variante="uiux"] .secao-titulo,
+html[data-variante="uiux"] .conteiner h2.secao-titulo,
+html[data-variante="uiux"] .dest-hero-cab h2 {
+  font-family: var(--u-display) !important; font-weight: 600 !important;
+  font-size: clamp(2.125rem, 1.4rem + 1.9vw, 3.25rem) !important; line-height: 1.08 !important;
+  letter-spacing: -0.01em !important; color: var(--u-titulo) !important; text-transform: none !important;
+}
+html[data-variante="uiux"] .filete { width: 48px !important; height: 1px !important; background: var(--u-ouro) !important; margin: 18px auto 18px !important; }
+html[data-variante="uiux"] .secao-sub {
+  font: 400 17px/1.6 var(--u-sans) !important; color: var(--u-suave) !important; max-width: 40em; margin: 0 auto 40px !important;
+}
+html[data-variante="uiux"] .faixa-cinza { background: var(--u-areia) !important; padding-bottom: var(--u-secao) !important; }
+
+/* ---------- 5. "Selecionados para você" (logo abaixo do topo) ---------- */
+html[data-variante="uiux"] .dest-hero { background: var(--u-areia) !important; padding: 72px 0 88px !important; }
+html[data-variante="uiux"] .dest-hero-cab { margin-bottom: 32px !important; align-items: flex-end; }
+html[data-variante="uiux"] .dest-hero-todos {
+  font: 600 14px/1.2 var(--u-sans) !important; color: var(--u-titulo) !important; text-decoration: none;
+  border-bottom: 1px solid var(--u-ouro) !important; padding-bottom: 4px; min-height: 44px; display: inline-flex; align-items: flex-end;
+}
+html[data-variante="uiux"] .dest-hero-todos:hover { color: var(--u-preco) !important; }
+html[data-variante="uiux"] .dest-card {
+  border-radius: var(--u-raio) !important; border: 1px solid var(--u-linha) !important; background: var(--u-sup) !important;
+  box-shadow: var(--u-sombra-1) !important; overflow: hidden; transition: box-shadow 250ms var(--u-ease), transform 250ms var(--u-ease);
+}
+html[data-variante="uiux"] .dest-card:hover { box-shadow: var(--u-sombra-2) !important; transform: translateY(-2px); }
+html[data-variante="uiux"] .dest-card-corpo { padding: 18px 20px 20px !important; gap: 4px; }
+html[data-variante="uiux"] .dest-card-bairro { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .dest-card-preco { font: 600 1.5rem/1.2 var(--u-serif) !important; color: var(--u-preco) !important; }
+html[data-variante="uiux"] .dest-card-titulo { font: 400 15px/1.45 var(--u-sans) !important; color: var(--u-texto) !important; }
+
+/* ---------- 6. atalhos com ícone ("Separamos alguns imóveis") ---------- */
+html[data-variante="uiux"] .icone6 {
+  color: var(--u-titulo) !important; font: 500 15px/1.3 var(--u-sans) !important; gap: 14px !important;
+  padding: 20px 8px !important; border-radius: var(--u-raio); transition: background-color 200ms var(--u-ease);
+}
+html[data-variante="uiux"] .icone6:hover { background: var(--u-areia); }
+html[data-variante="uiux"] .icone6 svg, html[data-variante="uiux"] .icone6 .icone-linha { color: var(--u-titulo); }
+
+/* ---------- 7. abas (Comprar / Super destaque) ---------- */
+html[data-variante="uiux"] .abas-lista { gap: 0 !important; justify-content: center; border-bottom: 1px solid var(--u-linha); margin-bottom: 32px !important; }
+html[data-variante="uiux"] .abas-lista button {
+  min-height: 48px !important; padding: 0 22px !important; border: 0 !important; border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important; background: transparent !important; color: var(--u-suave) !important;
+  font: 600 13px/1 var(--u-sans) !important; letter-spacing: 0.1em !important; text-transform: uppercase; margin-bottom: -1px;
+}
+html[data-variante="uiux"] .abas-lista button:hover { color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .abas-lista button[aria-selected="true"] { color: var(--u-titulo) !important; border-bottom-color: var(--u-ouro) !important; background: transparent !important; }
+
+/* ---------- 8. cartão de imóvel ---------- */
+html[data-variante="uiux"] .card {
+  border-radius: var(--u-raio) !important; border: 1px solid var(--u-linha) !important; background: var(--u-sup) !important;
+  box-shadow: var(--u-sombra-1) !important; transition: box-shadow 250ms var(--u-ease), transform 250ms var(--u-ease) !important;
+}
+html[data-variante="uiux"] .card:hover { box-shadow: var(--u-sombra-2) !important; transform: translateY(-2px); }
+html[data-variante="uiux"] .card:focus-within { box-shadow: 0 0 0 2px var(--u-foco), var(--u-sombra-2) !important; }
+html[data-variante="uiux"] .card-foto { border-radius: 0 !important; }
+html[data-variante="uiux"] .selo {
+  border-radius: 2px !important; background: rgba(14, 42, 56, 0.92) !important; color: #fff !important;
+  font: 600 10.5px/1.2 var(--u-sans) !important; letter-spacing: 0.12em !important; padding: 6px 9px !important;
+}
+html[data-variante="uiux"] .card-conta { border-radius: 2px !important; background: rgba(14, 42, 56, 0.78) !important; font: 500 12px/1 var(--u-sans) !important; }
+html[data-variante="uiux"] .card-ic { box-shadow: 0 1px 4px rgba(14, 42, 56, 0.18) !important; }
+html[data-variante="uiux"] .card-seta { border-radius: 50% !important; }
+html[data-variante="uiux"] .card-corpo { padding: 18px 20px 16px !important; gap: 6px !important; }
+html[data-variante="uiux"] .card-local {
+  font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; text-transform: uppercase !important; color: var(--u-rotulo) !important;
+}
+html[data-variante="uiux"] .card h2, html[data-variante="uiux"] .card h3 {
+  font: 500 16px/1.4 var(--u-sans) !important; color: var(--u-titulo) !important; letter-spacing: 0 !important;
+}
+@media (min-width: 600px) { html[data-variante="uiux"] .card h2, html[data-variante="uiux"] .card h3 { min-height: 2.8em; } }
+@media (max-width: 599px) {
+  html[data-variante="uiux"] .grade--lista-imoveis .card h3 { min-height: 0 !important; }
+  html[data-variante="uiux"] .grade--lista-imoveis .card-linha { margin-top: 10px !important; }
+}
+html[data-variante="uiux"] .card h3 a { color: inherit !important; text-decoration: none; }
+html[data-variante="uiux"] .card h3 a:hover { text-decoration: underline; text-decoration-color: var(--u-ouro); text-underline-offset: 4px; }
+html[data-variante="uiux"] .card-linha { align-items: baseline !important; margin-top: 6px; }
+html[data-variante="uiux"] .card-preco { font: 600 1.5rem/1.15 var(--u-serif) !important; color: var(--u-preco) !important; letter-spacing: -0.005em !important; }
+html[data-variante="uiux"] .card .codigo { font: 400 12px/1 var(--u-sans) !important; color: var(--u-suave) !important; letter-spacing: 0.02em; }
+html[data-variante="uiux"] .card-icones {
+  border-top: 1px solid var(--u-linha) !important; background: transparent !important; padding: 14px 12px !important; margin: 0 !important;
+}
+html[data-variante="uiux"] .card-icones li { color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .card-icones svg { color: var(--u-titulo) !important; opacity: 0.8; }
+html[data-variante="uiux"] .card-icones b { font: 600 14px/1.2 var(--u-sans) !important; color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .card-icones small { font: 400 12px/1.2 var(--u-sans) !important; color: var(--u-suave) !important; }
+
+/* setas e pontos dos carrosséis */
+html[data-variante="uiux"] .carrossel-btn {
+  border-radius: 50% !important; border: 1px solid var(--u-linha) !important; background: var(--u-sup) !important;
+  color: var(--u-titulo) !important; box-shadow: var(--u-sombra-1) !important; min-width: 44px; min-height: 44px;
+}
+html[data-variante="uiux"] .carrossel-btn:hover { border-color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .centro-acao { margin-top: 40px !important; }
+
+/* ---------- 9. oportunidades ---------- */
+html[data-variante="uiux"] .oport3 { border-radius: var(--u-raio) !important; }
+html[data-variante="uiux"] .oport3-cartao { border-radius: var(--u-raio) !important; box-shadow: var(--u-sombra-2) !important; padding: 28px !important; }
+html[data-variante="uiux"] .oport3-tag { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; }
+html[data-variante="uiux"] .oport3-cartao h3 { font-family: var(--u-display) !important; font-weight: 600 !important; font-size: 1.6rem !important; line-height: 1.15 !important; }
+html[data-variante="uiux"] .oport3-preco { font-family: var(--u-serif) !important; font-weight: 600 !important; }
+html[data-variante="uiux"] .oport3-cartao .btn { background: var(--u-navy) !important; color: #fff !important; border-color: var(--u-navy) !important; }
+@media (max-width: 900px) {
+  /* no celular o cartão fica sobre a foto escura: botão claro para não sumir */
+  html[data-variante="uiux"] .oport3 { border-radius: var(--u-raio) !important; }
+  html[data-variante="uiux"] .oport3-cartao { box-shadow: none !important; padding: 64px 20px 22px !important; }
+  html[data-variante="uiux"] .oport3-cartao .btn { background: #f5f1e8 !important; color: #0e2a38 !important; border-color: #f5f1e8 !important; }
+  html[data-variante="uiux"] .oport3-tag { color: #d9c09a !important; }
+}
+
+/* cabeçalhos no celular */
+@media (max-width: 720px) {
+  html[data-variante="uiux"] .secao-titulo, html[data-variante="uiux"] .conteiner h2.secao-titulo { font-size: 2.125rem !important; }
+  html[data-variante="uiux"] .dest-hero-cab h2 { font-size: 1.875rem !important; white-space: normal !important; }
+  html[data-variante="uiux"] .dest-hero { padding: 48px 0 56px !important; }
+  html[data-variante="uiux"] .secao-sub { font-size: 16px !important; margin-bottom: 28px !important; }
+  html[data-variante="uiux"] .abas-lista button { white-space: nowrap; font-size: 12px !important; padding: 0 12px !important; flex: 1; }
+}
+
+/* ---------- 10. blog ---------- */
+html[data-variante="uiux"] .post3 {
+  border-radius: var(--u-raio) !important; border: 1px solid var(--u-linha) !important; box-shadow: none !important;
+  background: var(--u-sup) !important; transition: box-shadow 250ms var(--u-ease);
+}
+html[data-variante="uiux"] .post3:hover { box-shadow: var(--u-sombra-2) !important; }
+html[data-variante="uiux"] .post3 strong { font-family: var(--u-display) !important; font-weight: 600 !important; font-size: 1.4rem !important; line-height: 1.2 !important; color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .post3-sec { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; color: var(--u-preco) !important; }
+html[data-variante="uiux"] .post3-resumo { font: 400 15px/1.55 var(--u-sans) !important; color: var(--u-suave) !important; }
+
+/* ---------- 11. bairros + buscas populares ---------- */
+html[data-variante="uiux"] .links-home .bairros-lista {
+  border-radius: var(--u-raio) !important; border: 1px solid var(--u-linha) !important; background: var(--u-sup) !important; box-shadow: none !important;
+}
+html[data-variante="uiux"] .links-home .bairros-lista a { min-height: 48px; font: 500 15px/1.3 var(--u-sans); color: var(--u-titulo); }
+html[data-variante="uiux"] .bairros-capa { border-radius: var(--u-raio) !important; }
+html[data-variante="uiux"] .bairros-capa-btn { border-radius: var(--u-raio) !important; }
+html[data-variante="uiux"] .bairros-capa-txt h3,
+html[data-variante="uiux"] .bairros-capa-txt strong { font-family: var(--u-display) !important; }
+/* buscas populares: índice editorial em colunas, linhas com filete (em vez de nuvem de links centralizada) */
+html[data-variante="uiux"] .links-home .buscas-home {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px !important; max-width: none !important;
+  border-top: 1px solid var(--u-linha); padding-bottom: var(--u-secao) !important;
+}
+html[data-variante="uiux"] .links-home .buscas-home li { border-bottom: 1px solid var(--u-linha); }
+html[data-variante="uiux"] .links-home .buscas-home a {
+  display: flex; align-items: center; min-height: 52px; padding: 0 4px; color: var(--u-titulo) !important;
+  font: 400 15px/1.35 var(--u-sans); text-decoration: none !important; transition: color 200ms var(--u-ease), padding-left 200ms var(--u-ease);
+}
+html[data-variante="uiux"] .links-home .buscas-home a:hover { color: var(--u-preco) !important; padding-left: 10px; }
+@media (max-width: 900px) { html[data-variante="uiux"] .links-home .buscas-home { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { html[data-variante="uiux"] .links-home .buscas-home { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 12. rodapé (único lugar do CRECI, discreto) ---------- */
+html[data-variante="uiux"] .rodape { border-top: 0 !important; }
+html[data-variante="uiux"] .rodape-tit { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.14em !important; color: var(--u-ouro-claro) !important; }
+html[data-variante="uiux"] .rodape-col a { opacity: 0.88; text-decoration: none; }
+html[data-variante="uiux"] .rodape-col a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+html[data-variante="uiux"] .rodape-base { border-top: 1px solid rgba(217, 192, 154, 0.22) !important; font-size: 12.5px !important; opacity: 0.85; }
+
+/* ---------- 13. lista /imoveis ---------- */
+html[data-variante="uiux"] .painel { background: var(--u-areia) !important; border-right: 1px solid var(--u-linha) !important; }
+html[data-variante="uiux"] .grupo-tit { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .painel select,
+html[data-variante="uiux"] .painel .combo summary,
+html[data-variante="uiux"] .painel input[type="text"],
+html[data-variante="uiux"] .painel input[type="number"],
+html[data-variante="uiux"] .painel input[type="search"],
+html[data-variante="uiux"] .ordenar select { border-radius: var(--u-raio) !important; border-color: var(--u-campo) !important; background-color: #fff; min-height: 44px; }
+html[data-variante="uiux"] .pilula span {
+  border-radius: var(--u-raio) !important; min-height: 40px !important; padding: 0 14px !important; font: 500 12px/1 var(--u-sans) !important;
+  letter-spacing: 0.06em !important; background: #fff !important; color: var(--u-titulo) !important; border-color: var(--u-campo) !important;
+}
+html[data-variante="uiux"] .pilula input:checked + span { background: var(--u-navy) !important; color: #fff !important; border-color: var(--u-navy) !important; }
+html[data-variante="uiux"] .seg--num span {
+  width: 44px !important; min-width: 44px !important; height: 40px !important; min-height: 40px !important;
+  border-radius: var(--u-raio) !important; font: 500 14px var(--u-sans) !important; background: #fff !important; color: var(--u-titulo) !important; border-color: var(--u-campo) !important;
+}
+html[data-variante="uiux"] .seg input:checked + span { background: var(--u-navy) !important; color: #fff !important; border-color: var(--u-navy) !important; }
+html[data-variante="uiux"] .painel-ver, html[data-variante="uiux"] .painel .btn-ouro, html[data-variante="uiux"] .filtros .btn { min-height: 48px !important; }
+html[data-variante="uiux"] .pagina-topo h1, html[data-variante="uiux"] .resultados h1 {
+  font-family: var(--u-display) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem) !important; line-height: 1.1 !important; color: var(--u-titulo) !important;
+}
+html[data-variante="uiux"] .trilha, html[data-variante="uiux"] .trilha a { font-size: 13px !important; color: var(--u-suave) !important; }
+html[data-variante="uiux"] .grade--lista-imoveis { gap: 28px !important; }
+@media (max-width: 899px) {
+  /* botão flutuante "Filtros": navy (dourado não enche botão) */
+  html[data-variante="uiux"] .barra-lista { background: var(--u-navy) !important; border-radius: var(--u-raio) !important; box-shadow: 0 6px 18px rgba(14, 42, 56, 0.28) !important; height: 48px !important; }
+  html[data-variante="uiux"] .barra-lista button,
+  html[data-variante="uiux"] .barra-lista span { color: #fff !important; font: 600 13px/1 var(--u-sans) !important; letter-spacing: 0.06em !important; }
+  html[data-variante="uiux"] .barra-lista svg { color: #fff !important; stroke: currentColor; }
+  html[data-variante="uiux"] .pagina-topo h1, html[data-variante="uiux"] .resultados h1 { font-size: 2rem !important; }
+}
+
+/* ---------- 14. ficha do imóvel ---------- */
+html[data-variante="uiux"] .galeria-grade { gap: 4px !important; }
+html[data-variante="uiux"] .galeria-acoes .btn, html[data-variante="uiux"] .btn-claro {
+  border-radius: var(--u-raio) !important; box-shadow: var(--u-sombra-1);
+}
+html[data-variante="uiux"] #imovel-titulo {
+  font-family: var(--u-display) !important; font-weight: 600 !important; font-size: clamp(1.9rem, 1.4rem + 1.4vw, 2.75rem) !important; line-height: 1.1 !important; color: var(--u-titulo) !important;
+}
+/* ficha técnica: uma régua só, com filetes de 1 px entre as células (vale para qualquer número de colunas) */
+html[data-variante="uiux"] .fatos { gap: 1px !important; border: 1px solid var(--u-linha); border-radius: var(--u-raio); background: var(--u-linha) !important; overflow: hidden; }
+html[data-variante="uiux"] .fatos li { border: 0 !important; border-radius: 0 !important; background: var(--u-sup) !important; padding: 16px 18px !important; }
+html[data-variante="uiux"] .preco-cel { font-family: var(--u-serif) !important; font-weight: 600 !important; color: var(--u-preco) !important; }
+html[data-variante="uiux"] .preco-cel-custos { font: 400 14px/1.55 var(--u-sans) !important; color: var(--u-suave) !important; }
+html[data-variante="uiux"] .nao-achou { background: var(--u-fundo) !important; color: var(--u-texto) !important; border-top: 1px solid var(--u-linha); }
+html[data-variante="uiux"] .nao-achou h2 { font-family: var(--u-display) !important; font-weight: 600 !important; font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem) !important; color: var(--u-titulo) !important; line-height: 1.1 !important; }
+html[data-variante="uiux"] .nao-achou p, html[data-variante="uiux"] .nao-achou label, html[data-variante="uiux"] .nao-achou .lgpd { color: var(--u-suave) !important; }
+html[data-variante="uiux"] .nao-achou .lgpd a { color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .sim-campos label, html[data-variante="uiux"] .simulador .campo > span:first-child { color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .sim-resultado { background: var(--u-areia) !important; border-radius: var(--u-raio) !important; }
+html[data-variante="uiux"] .simulador { border-radius: var(--u-raio) !important; border-color: var(--u-linha) !important; }
+html[data-variante="uiux"] .fato-v { font-family: var(--u-serif) !important; font-weight: 600 !important; font-size: 1.375rem !important; color: var(--u-titulo) !important; }
+html[data-variante="uiux"] .fato-r { font: 500 11px/1.3 var(--u-sans) !important; letter-spacing: 0.1em !important; color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .fatos svg { color: var(--u-titulo) !important; opacity: 0.8; }
+html[data-variante="uiux"] .descricao h2, html[data-variante="uiux"] #carac-titulo,
+html[data-variante="uiux"] .simulador h2, html[data-variante="uiux"] .parecidos .secao-titulo {
+  font-family: var(--u-display) !important; font-weight: 600 !important; color: var(--u-titulo) !important;
+  text-transform: none !important; letter-spacing: -0.005em !important;
+}
+html[data-variante="uiux"] .descricao h2, html[data-variante="uiux"] #carac-titulo, html[data-variante="uiux"] .simulador h2 { font-size: 2rem !important; line-height: 1.15 !important; }
+html[data-variante="uiux"] .carac-grupo h3 {
+  font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; text-transform: uppercase; color: var(--u-rotulo) !important;
+}
+html[data-variante="uiux"] .caracs li { color: var(--u-texto); }
+html[data-variante="uiux"] .ler-mais { min-height: 44px; }
+html[data-variante="uiux"] .desc-texto { font: 400 17px/1.7 var(--u-sans) !important; color: var(--u-texto) !important; max-width: 68ch; }
+html[data-variante="uiux"] .lateral {
+  background: var(--u-sup) !important; border: 1px solid var(--u-linha) !important; border-radius: var(--u-raio) !important;
+  box-shadow: var(--u-sombra-2) !important; padding: 28px !important;
+}
+html[data-variante="uiux"] .lateral-topo { color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .preco-lateral span:last-child { font: 600 1.75rem/1.1 var(--u-serif) !important; color: var(--u-preco) !important; }
+html[data-variante="uiux"] .rot-valor { font: 600 11px/1.3 var(--u-sans) !important; letter-spacing: 0.12em !important; color: var(--u-rotulo) !important; }
+html[data-variante="uiux"] .form-lead input, html[data-variante="uiux"] .form-lead textarea, html[data-variante="uiux"] .form-lead select,
+html[data-variante="uiux"] .simulador input:not([type="range"]) { border-radius: var(--u-raio) !important; border-color: var(--u-campo) !important; min-height: 44px; }
+html[data-variante="uiux"] .barra-fixa { box-shadow: 0 -4px 20px rgba(14, 42, 56, 0.1) !important; border-top: 1px solid var(--u-linha); }
+
+/* ---------- 15. aviso de cookies e WhatsApp flutuante ---------- */
+html[data-variante="uiux"] #cc-main { --cc-btn-border-radius: 4px; --cc-modal-border-radius: 4px; }
+html[data-variante="uiux"] #cc-main .cm__btn { border-radius: var(--u-raio) !important; font-family: var(--u-sans) !important; font-weight: 600 !important; }
+html[data-variante="uiux"] #cc-main .cm__btn[data-role="all"] { background: #f5f1e8 !important; border-color: #f5f1e8 !important; color: #0e2a38 !important; }
+html[data-variante="uiux"] .zap-flut-btn { box-shadow: 0 4px 14px rgba(14, 42, 56, 0.25) !important; }
+
+/* ---------- 16. movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-variante="uiux"] .card, html[data-variante="uiux"] .dest-card, html[data-variante="uiux"] .post3,
+  html[data-variante="uiux"] .menu-desk > a::after { transition: none !important; }
+  html[data-variante="uiux"] .card:hover, html[data-variante="uiux"] .dest-card:hover { transform: none; }
+}

@@ -1,0 +1,44 @@
+---
+// Ícones-ilustração de linha (64×64, traço fino 1,25 sem escala), usados no "Separamos alguns imóveis para você".
+// Desenho próprio (06/11), decorativo: aria-hidden. Cor = currentColor.
+interface Props {
+  nome: keyof typeof DESENHOS;
+  tamanho?: number;
+}
+const DESENHOS = {
+  // prédio na beira com ondas na frente
+  frenteMar:
+    'M14 40V12h18v28M32 20h12v20M18 17h3M25 17h3M18 23h3M25 23h3M18 29h3M25 29h3M36 25h4M36 31h4M21 40v-5h4v5M8 40h48M6 47c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2M6 54c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2',
+  // janela aberta para o mar com sol
+  vistaMar:
+    'M10 8h44v40H10zM32 8v40M10 48h44M6 52h52M15 38c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 5-1.5M36 38c2 0 3-1.5 5-1.5s3 1.5 5 1.5 3-1.5 4-1.5M15 32h13M36 32h14M43 20a4 4 0 1 1 0 .1M43 12v2M50 20h-2M38 15l1.4 1.4',
+  // sofá com abajur
+  mobiliado:
+    'M8 34v-6a4 4 0 0 1 8 0v4h24v-4a4 4 0 0 1 8 0v6M8 34v8h40v-8M16 32V22a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v10M12 42v4M44 42v4M54 46V22M50 22h8l-2-8h-4zM50 46h8',
+  // prédio em obra com guindaste
+  naPlanta:
+    'M8 54h48M12 54V30h16v24M16 35h3M22 35h3M16 41h3M22 41h3M16 47h3M22 47h3M40 54V10M40 10h16M40 10l-10 6h10M54 10v12M51 22h6l-1 4h-4zM36 54l4-6 4 6M30 16v14',
+  // duas casas com setas de troca
+  permuta:
+    'M6 30l10-8 10 8M9 28v12h14V28M14 40v-6h4v6M38 30l10-8 10 8M41 28v12h14V28M46 40v-6h4v6M24 16c4-6 12-6 16 0M38 12l2 4-4 1M40 48c-4 6-12 6-16 0M26 52l-2-4 4-1',
+  // casa com moeda e chave
+  financiamento:
+    'M8 30l18-14 18 14M12 27v23h28V27M22 50V38h8v12M48 34a8 8 0 1 1 0 .1M48 30v8M45.5 32.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4M8 50h46',
+  // estúdio compacto: prédio estreito com porta
+  kitnet:
+    'M20 54V10h24v44M14 54h36M25 16h5M34 16h5M25 23h5M34 23h5M25 30h5M34 30h5M25 37h5M34 37h5M29 54v-9h6v9',
+  // escada de piscina com ondas
+  piscina:
+    'M22 10a4 4 0 0 1 8 0M22 10v28M30 10v28M22 18h8M22 28h8M36 14a4 4 0 0 1 8 0M36 14v24M44 14v24M36 22h8M6 46c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2M6 54c3 0 4-2 7-2s4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2 4 2 7 2 4-2 7-2',
+  // churrasqueira da varanda gourmet
+  varandaGourmet:
+    'M8 30h48a24 24 0 0 1-48 0zM20 50l-4 8M44 50l4 8M24 22c0-3 3-3 3-6M32 22c0-3 3-3 3-6M40 22c0-3 3-3 3-6M14 30v-8h36v8',
+  // pegada de pet
+  pet:
+    'M32 34c-6 0-12 6-12 11 0 4 3 6 6 6 2 0 4-1 6-1s4 1 6 1c3 0 6-2 6-6 0-5-6-11-12-11zM22 26a4 5 0 1 1 0 .1M42 26a4 5 0 1 1 0 .1M14 34a3.5 4.5 0 1 1 0 .1M50 34a3.5 4.5 0 1 1 0 .1',
+} as const;
+const { nome, tamanho = 60 } = Astro.props;
+---
+<svg class="icone-linha" width={tamanho} height={tamanho} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d={DESENHOS[nome]} vector-effect="non-scaling-stroke" />
+</svg>

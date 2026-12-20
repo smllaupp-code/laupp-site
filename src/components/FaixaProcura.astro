@@ -1,0 +1,17 @@
+---
+// 20/11/2026 (visual v2): faixa de fechamento "Deixa que a gente procura". Só botões (WhatsApp e telefone), sem formulário novo.
+import { MARCA } from '../lib/config';
+const zap = `https://wa.me/${MARCA.telefone.replace(/\D/g, '')}?text=${encodeURIComponent('Olá, Samuel! Quero ajuda para encontrar um imóvel em Praia Grande.')}`;
+---
+<section class="faixa-procura" aria-labelledby="procura-t">
+  <div class="conteiner faixa-procura__in">
+    <div>
+      <h2 id="procura-t">Deixa que eu procuro para você</h2>
+      <p>Me conte o que você busca. Eu separo as opções e mando no seu WhatsApp.</p>
+    </div>
+    <p class="faixa-procura__acoes">
+      <a class="btn btn-whats" href={zap} rel="noopener noreferrer" target="_blank">Falar no WhatsApp</a>
+      <a class="btn btn-borda" href={MARCA.telefoneLink}>Ligar agora</a>
+    </p>
+  </div>
+</section>

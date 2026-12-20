@@ -1,0 +1,59 @@
+/* 20/11/2026: funções inspiradas na análise da concorrência (só a ideia, design nosso).
+   Selo de distância da praia, preço acima da galeria no celular, barra fixa com texto, coluna lateral com selos,
+   hero enxuto e chips de SEO no rodapé. Sem script inline, sem dado inventado. */
+.card-praia { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0; padding: 3px 10px 3px 8px; width: fit-content; border-radius: 999px; background: #e6f1ec; color: #1d5b46; font: 600 var(--fs-1)/1.3 var(--fonte-texto); }
+.card-praia svg { flex: none; }
+.ficha-praia { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0; padding: 6px 14px 6px 10px; border-radius: 999px; background: #e6f1ec; color: #1d5b46; font: 600 var(--fs-2)/1.3 var(--fonte-texto); }
+.seg--praia span { min-width: 56px; }
+.praia-nota { margin: 6px 0 0; font-size: var(--fs-1); color: var(--cor-suave); }
+
+.lateral-selos { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.lateral-selos li, .preco-topo-selos li { padding: 4px 10px; border-radius: 999px; background: var(--areia); border: 1px solid var(--cor-borda); font: 500 var(--fs-1)/1.3 var(--fonte-texto); color: var(--cor-texto); }
+.lateral .corretor-creci { display: block; font-size: var(--fs-1); color: var(--cor-suave); line-height: 1.35; }
+.corretor--samy .iniciais { background: var(--navy); color: var(--dourado-claro); font-family: var(--fonte-titulo); }
+
+.preco-topo-cel { display: none; }
+@media (max-width: 900px) {
+  .preco-topo-cel { display: block; background: var(--navy); color: #fff; padding: 14px 16px 16px; }
+  .preco-topo-valor { margin: 0; font: 600 1.75rem/1.1 var(--fonte-titulo); color: #e6ca97; }
+  .preco-topo-valor.preco-consulta { font-size: 1.25rem; }
+  .preco-topo-custos { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; font-size: var(--fs-2); color: rgba(255, 255, 255, 0.78); }
+  .preco-topo-custos b { color: #fff; font-weight: 600; }
+  .preco-topo-selos { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 10px 0 0; padding: 0; }
+  .preco-topo-selos li { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+  /* o preço do cabeçalho já aparece no cartão de cima; a lateral não repete o que o celular já mostrou */
+  .lateral .lateral-selos { display: none; }
+  .imovel-cabeca .preco-cel, .imovel-cabeca .preco-cel-custos { display: none; }
+  .barra-fixa .btn .barra-txt { display: inline; margin-left: 6px; }
+  .barra-fixa { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .barra-fixa .btn { flex: none; width: auto; min-width: 0; padding: 0 10px; font-size: 0.75rem; letter-spacing: 0.02em; white-space: nowrap; overflow: visible; }
+  .barra-fixa-preco { flex: 1 1 auto; min-width: 0; }
+  .barra-fixa-preco strong { font-size: 0.9375rem; }
+}
+@media (max-width: 360px) { .barra-fixa .btn .barra-txt { display: none; } }
+
+/* ---------- chips de SEO no rodapé ---------- */
+.chips-seo { padding-top: 8px; padding-bottom: 20px; border-top: 1px solid rgba(255, 255, 255, 0.14); margin-top: 8px; }
+.chips-seo .rodape-tit { display: block; margin: 16px 0 10px; }
+.chips-seo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-seo a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; font-size: var(--fs-1); color: inherit; text-decoration: none; }
+.chips-seo a:hover, .chips-seo a:focus-visible { border-color: var(--dourado); color: var(--dourado-claro); }
+
+/* ---------- hero da home mais enxuto (20/11/2026). Voltar: apagar este bloco. ---------- */
+@media (min-width: 721px) {
+  html body.redesign-home section.hero3.hero3 { min-height: clamp(540px, 74svh, 680px) !important; }
+  html body.redesign-home section.hero3 .hero3-titulo.imp-titulo { font-size: clamp(2.25rem, 1.2rem + 3vw, 3.5rem) !important; line-height: 1.05; }
+  html body.redesign-home .imp-assina { margin-bottom: 10px; }
+  html body.redesign-home .hero3 .hero3-bloco .busca4-bloco { margin-bottom: clamp(16px, 3vh, 28px) !important; }
+}
+
+/* 20/11 (Samuel): faixa de fatos no rodapé */
+.rodape-fatos { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 auto; padding: 28px 16px 24px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.rodape-fatos li { padding-left: 16px; border-left: 1px solid rgba(255,255,255,.18); }
+.rodape-fatos li:first-child { border-left: 0; padding-left: 0; }
+.rodape-fatos a { color: inherit; text-decoration: none; display: block; }
+.rodape-fatos strong { display: block; font: 500 clamp(1.25rem, 1rem + 1vw, 1.75rem)/1.1 var(--fonte-titulo, inherit); color: #fff; font-variant-numeric: lining-nums; }
+.rodape-fatos span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.8); }
+.rodape-fatos a:focus-visible { outline: 3px solid #E6CA97; outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .rodape-fatos a:hover span { color: #E6CA97; text-decoration: underline; } }
+@media (max-width: 720px) { .rodape-fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; } .rodape-fatos li:nth-child(3) { border-left: 0; padding-left: 0; } }

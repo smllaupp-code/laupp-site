@@ -1,0 +1,71 @@
+---
+// /by — página única de créditos e fontes do site (24/11/2026; ampliada em 26/11/2026, pedido do Samuel):
+// fotos, mapas, taxas de juros, preço do m² e as fontes dos guias do blog. Nas outras páginas não aparece mais crédito nem fonte; só o atalho "By" no rodapé.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import { CREDITOS } from '../lib/creditos';
+import { LANCS } from '../lib/lanc';
+import { FONTE_OSM, URL_LICENCA_OSM } from '../lib/arredores';
+import { DADOS_M2 } from '../lib/avaliacao';
+const construtoras = [...new Set(LANCS.map((l) => l.credito?.construtora ?? l.construtora).filter((c): c is string => !!c))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const posts = (await getCollection('blog'))
+  .filter((p) => p.data.fontes.length > 0)
+  .sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR'));
+---
+<Base faixa="By"
+  titulo="By: créditos e fontes | Samuel Laupp Imóveis"
+  descricao="Créditos das fotos, dos mapas e dos dados usados no site, e as fontes dos guias do blog."
+  noindex
+  canonico="/by"
+>
+  <Migalha itens={[{ nome: 'By' }]} />
+  <article class="conteiner pagina-texto by-pagina">
+    <p>Esta página junta os créditos e as fontes de todo o site.</p>
+
+    <h2>Fotos e imagens</h2>
+    <ol class="by-lista">
+      {CREDITOS.map((c) => (
+        <li id={`c${c.n}`} value={c.n}>
+          <strong>{c.titulo}</strong>
+          <span>{c.autor}.</span>
+          <span>{c.urlLicenca ? <a href={c.urlLicenca} rel="license noopener noreferrer" target="_blank">{c.licenca}</a> : c.licenca}.</span>
+          {c.n === 3 && construtoras.length > 0 && <span class="by-construtoras">Construtoras: {construtoras.join(', ')}.</span>}
+        </li>
+      ))}
+    </ol>
+
+    <h2>Mapas e comércio perto</h2>
+    <p>Mapas e distâncias: <a href={URL_LICENCA_OSM} rel="noopener noreferrer" target="_blank">{FONTE_OSM}</a>. O mapa é colaborativo e pode não ter todos os lugares.</p>
+
+    <h2>Juros e preços</h2>
+    <p>Taxas de juros e índices (Selic, IPCA, INCC): Banco Central do Brasil, dados abertos.</p>
+    {DADOS_M2.citarFonte && <p>Preço médio do metro quadrado em Praia Grande: FipeZap.</p>}
+
+    {posts.length > 0 && (
+      <>
+        <h2>Fontes dos guias do blog</h2>
+        {posts.map((p) => (
+          <section class="by-guia">
+            <h3><a href={`/blog/${p.id}`}>{p.data.titulo}</a></h3>
+            <ul>
+              {p.data.fontes.map((f) => (
+                <li>{f.url ? <a href={f.url} rel="noopener noreferrer nofollow" target="_blank">{f.nome}</a> : f.nome} <span>({f.data})</span></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </>
+    )}
+    <p class="subtitulo">Atualizada em 26/11/2026.</p>
+  </article>
+</Base>
+
+<style>
+  .by-pagina h2 { margin: 32px 0 8px; }
+  .by-guia { margin: 0 0 16px; }
+  .by-guia h3 { font-size: 1rem; margin: 0 0 4px; }
+  .by-guia ul { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+  .by-guia li { margin-bottom: 4px; }
+  .by-guia li span { white-space: nowrap; }
+</style>

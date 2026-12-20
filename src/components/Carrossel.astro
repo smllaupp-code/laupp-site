@@ -1,0 +1,82 @@
+---
+// Carrossel deslizante (Embla 8.6.0) para faixas de cards. Sem JS: rolagem lateral com encaixe (scroll-snap).
+// variante "quatro" = 4 cartões no computador e 1,15 no celular (home); padrão = 3 / 2 / 1,15.
+interface Props {
+  rotulo: string;
+  variante?: 'padrao' | 'quatro' | 'um' | 'icones' | 'blog';
+}
+const { rotulo, variante = 'padrao' } = Astro.props;
+---
+<section class:list={['carrossel', `carrossel--${variante}`]} data-carrossel aria-roledescription="carrossel" aria-label={`Carrossel: ${rotulo}`}>
+  <div class="carrossel-janela" data-carrossel-janela>
+    <div class="carrossel-trilho">
+      <slot />
+    </div>
+  </div>
+  <div class="carrossel-botoes">
+    <button type="button" class="carrossel-btn" data-carrossel-ant aria-label="Anteriores">‹</button>
+    <div class="carrossel-pontos" data-carrossel-pontos aria-hidden="true"></div>
+    <button type="button" class="carrossel-btn" data-carrossel-prox aria-label="Próximos">›</button>
+  </div>
+</section>
+<script>
+  // O Embla só é carregado e iniciado quando o carrossel chega perto da tela (e fica visível): não pesa na abertura.
+  const iniciar = async (raiz: HTMLElement) => {
+    const janela = raiz.querySelector<HTMLElement>('[data-carrossel-janela]');
+    if (!janela) return;
+    const { default: EmblaCarousel } = await import('embla-carousel');
+    raiz.classList.add('carrossel-ativo');
+    const embla = EmblaCarousel(janela, { align: 'start', containScroll: 'trimSnaps', dragFree: false, slidesToScroll: 'auto' });
+    const ant = raiz.querySelector<HTMLButtonElement>('[data-carrossel-ant]');
+    const prox = raiz.querySelector<HTMLButtonElement>('[data-carrossel-prox]');
+    const pontos = raiz.querySelector<HTMLElement>('[data-carrossel-pontos]');
+    // Auditoria 09/11 (item D): até 5 posições = bolinhas; mais que isso = contador discreto "1/11".
+    const usarContador = () => embla.scrollSnapList().length > 5;
+    const desenharPontos = () => {
+      if (!pontos) return;
+      pontos.textContent = '';
+      if (usarContador()) {
+        pontos.classList.add('carrossel-contador');
+        return;
+      }
+      pontos.classList.remove('carrossel-contador');
+      embla.scrollSnapList().forEach((_, n) => {
+        const p = document.createElement('span');
+        p.className = 'carrossel-ponto';
+        p.addEventListener('click', () => embla.scrollTo(n));
+        pontos.append(p);
+      });
+    };
+    const atualizar = () => {
+      if (ant) ant.disabled = !embla.canScrollPrev();
+      if (prox) prox.disabled = !embla.canScrollNext();
+      if (pontos && usarContador()) pontos.textContent = `${embla.selectedScrollSnap() + 1}/${embla.scrollSnapList().length}`;
+      pontos?.querySelectorAll('.carrossel-ponto').forEach((p, n) => p.classList.toggle('on', n === embla.selectedScrollSnap()));
+      // Sem nada a rolar (poucos cartões): esconde a barra de setas e pontos.
+      raiz.classList.toggle('carrossel-sem-rolagem', !embla.canScrollPrev() && !embla.canScrollNext());
+    };
+    ant?.addEventListener('click', () => embla.scrollPrev());
+    prox?.addEventListener('click', () => embla.scrollNext());
+    embla.on('select', atualizar).on('reInit', () => {
+      desenharPontos();
+      atualizar();
+    });
+    desenharPontos();
+    atualizar();
+  };
+  document.querySelectorAll<HTMLElement>('[data-carrossel]').forEach((raiz) => {
+    if (!('IntersectionObserver' in window)) {
+      void iniciar(raiz);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (itens) => {
+        if (!itens.some((i) => i.isIntersecting)) return;
+        obs.disconnect();
+        void iniciar(raiz);
+      },
+      { rootMargin: '300px 0px' },
+    );
+    obs.observe(raiz);
+  });
+</script>

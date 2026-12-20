@@ -1,0 +1,33 @@
+---
+// /privacidade — finalidade, dados coletados, retenção e como pedir exclusão (LGPD).
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import { MARCA } from '../lib/config';
+---
+<Base faixa="Política de privacidade"
+  titulo="Política de privacidade do site | Samuel Laupp Imóveis"
+  descricao="Como o site do corretor Samuel Laupp, em Praia Grande, usa os dados do formulário, o que guarda no seu aparelho e como pedir a exclusão dos dados (LGPD)."
+  noindex
+  canonico="/privacidade"
+>
+  <Migalha itens={[{ nome: 'Política de privacidade' }]} />
+  <article class="conteiner pagina-texto">
+    <h2>Quais dados pedimos e por quê</h2>
+    <p>No formulário você informa nome, WhatsApp, e-mail (opcional) e mensagem. Usamos esses dados só para responder ao seu pedido sobre imóveis. Junto vai o código do imóvel e de onde veio a visita (por exemplo, a campanha ou o site que trouxe você), para sabermos o que funciona.</p>
+    <h2>Meta Pixel (Facebook e Instagram)</h2>
+    <p>Só se você aceitar no aviso de cookies ("Aceito" ou a opção Anúncios nas preferências), o site carrega o Pixel da Meta para medir e melhorar os anúncios. Ele registra a página vista, o código e o bairro do imóvel visto, a busca feita e o envio de formulário. Nunca enviamos nome, telefone, e-mail ou endereço à Meta. Se você recusar, nada da Meta é carregado; você pode mudar a escolha a qualquer momento no botão abaixo.</p>
+    <p><a class="btn btn-borda" href="/privacidade" data-abrir-consentimento>Preferências de cookies</a></p>
+    <h2>Google Analytics</h2>
+    <p>O site usa o Google Analytics para contar visitas. Antes da sua escolha, o Google fica com o armazenamento de análise e de anúncios NEGADO: não grava cookie de análise nem de publicidade e recebe apenas sinais anônimos, sem identificar você. Se você aceitar, a medição de audiência passa a usar cookies, e os sinais de anúncios só são liberados se você aceitar também a opção Anúncios. Se recusar, continuam negados. Você muda a escolha a qualquer momento no botão acima.</p>
+    <p>Se você chegar por um anúncio ou link com marcação de campanha (como utm_source), guardamos essa origem só na sua aba, sem cookie, até você fechar o navegador. Ela serve para saber de onde veio o seu contato quando você envia um formulário.</p>
+    <h2>Com quem compartilhamos</h2>
+    <p>Os dados vão para o corretor {MARCA.corretor} por e-mail e, quando ligado, para o sistema de gestão de clientes que ele usa (CRM). Não vendemos nem cedemos seus dados a terceiros.</p>
+    <h2>O que fica no seu aparelho</h2>
+    <p>O site guarda no seu navegador, só durante a visita, a origem da visita para o formulário. Cookies de medição de audiência e de anúncios só são gravados depois do seu consentimento.</p>
+    <h2>Por quanto tempo</h2>
+    <p>Mantemos o contato enquanto houver atendimento ou interesse em imóveis, e você pode pedir a exclusão a qualquer momento.</p>
+    <h2>Como pedir a exclusão</h2>
+    <p>Envie "excluir meus dados" pelo WhatsApp <a href={MARCA.telefoneLink}>{MARCA.telefoneVisivel}</a>. Você também deixa de receber mensagens.</p>
+    <p class="subtitulo">Atualizada em 06/11/2026.</p>
+  </article>
+</Base>

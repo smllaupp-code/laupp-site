@@ -1,0 +1,98 @@
+/* Lançamentos: camada de conversão (20/11/2026). Hero em tela cheia, números, 3 CTAs, barra fixa no celular, fluxo em etapas,
+   FAQ, prova, bolso no topo da lista, alternador Grade/Mapa. Prefixos lh-/lf-/lm-. Sem script inline; só tokens do site. */
+
+/* ---------- hero da ficha */
+.lh { position: relative; isolation: isolate; color: var(--branco); background: var(--navy); min-height: min(78vh, 640px); display: flex; align-items: flex-end; overflow: hidden; }
+.lh-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.lh::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 42, 56, .25) 0%, rgba(14, 42, 56, .55) 45%, rgba(14, 42, 56, .92) 100%); }
+.lh-in { padding-block: 72px 28px; width: 100%; }
+.lh-status { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.lh-pill, .lh-ri { font-size: var(--fs-1); font-weight: 600; letter-spacing: .03em; border-radius: var(--r-3); padding: 4px 12px; }
+.lh-pill { background: var(--dourado); color: var(--navy); }
+.lh-ri { border: 1px solid rgba(255, 255, 255, .6); }
+.lh h1 { font-family: var(--fonte-titulo); font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 500; line-height: 1.1; margin: 0 0 6px; color: var(--branco); }
+.lh-local { margin: 0 0 18px; font-size: var(--fs-2); opacity: .92; }
+.lh-num { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-width: 880px; }
+.lh-num li { border-left: 3px solid var(--dourado); padding-left: 12px; }
+.lh-num small { display: block; font-size: var(--fs-1); opacity: .85; }
+.lh-num strong { display: block; font-size: clamp(1.15rem, 3vw, 1.7rem); font-weight: 600; line-height: 1.2; }
+.lh-aviso { font-size: var(--fs-1); margin: 12px 0 0; opacity: .9; }
+.lh-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.lh-cta .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.lh-btn-claro { color: var(--branco); border-color: rgba(255, 255, 255, .75); background: transparent; }
+.lh-btn-claro:hover, .lh-btn-claro:focus-visible { background: rgba(255, 255, 255, .14); }
+.lh-credito { font-size: 11px; opacity: .75; margin: 14px 0 0; }
+.lh-credito a { color: inherit; }
+
+/* barra fixa do celular */
+.lh-barra { display: none; }
+.lh-folga { display: none; }
+@media (max-width: 760px) {
+  .lh { min-height: 82svh; }
+  .lh-in { padding-block: 56px 20px; }
+  .lh-cta .btn { flex: 1 1 100%; }
+  .lh-folga { display: block; height: 76px; }
+  .lh-barra { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--navy); color: var(--branco); box-shadow: 0 -4px 16px rgba(0, 0, 0, .25); }
+  .lh-barra small { display: block; font-size: 12px; opacity: .85; }
+  .lh-barra strong { font-size: 1.1rem; }
+  .lh-barra .btn { min-height: 48px; white-space: nowrap; }
+}
+
+.lc-ficha-topo--sem-galeria { grid-template-columns: minmax(0, 560px); justify-content: center; }
+.lc-quero-tip { font-weight: 600; }
+
+/* ---------- fluxo de pagamento em etapas */
+.lf-etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); counter-reset: etapa; }
+.lf-etapas li { display: flex; gap: 12px; align-items: flex-start; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--r-2); padding: 14px; position: relative; }
+.lf-n { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: var(--branco); display: grid; place-items: center; font-weight: 600; }
+.lf-etapas b { display: block; font-size: var(--fs-1); color: var(--tx-2); text-transform: uppercase; letter-spacing: .05em; }
+.lf-etapas strong { display: block; font-size: var(--fs-3); color: var(--tx-1); margin-top: 2px; }
+.lf-etapas small { display: block; color: var(--tx-2); font-size: var(--fs-1); margin-top: 2px; }
+
+/* ---------- entorno, prova, FAQ */
+.lf-entorno { margin: 0; padding-left: 18px; line-height: 1.7; color: var(--tx-1); }
+.lf-prova { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.lf-prova li { background: var(--cor-fundo-alt); border-radius: var(--r-2); padding: 14px; font-size: var(--fs-2); color: var(--tx-2); }
+.lf-prova b { display: block; color: var(--tx-1); font-size: var(--fs-3); }
+.lf-faq h3 { font-size: var(--fs-3); font-weight: 600; margin: 18px 0 4px; color: var(--tx-1); }
+.lf-faq p { margin: 0; line-height: 1.65; color: var(--tx-1); max-width: var(--medida); }
+.lf-lgpd { margin: 4px 0; }
+
+/* simulador: régua */
+.lc-regua { width: 100%; accent-color: var(--navy); min-height: 32px; }
+.lc-sim-zap { width: 100%; max-width: 420px; justify-content: center; display: inline-flex; min-height: 48px; align-items: center; }
+
+/* ---------- lista: "Cabe no meu bolso" no topo */
+.lb-topo { margin: 20px 0 0; padding: 20px; background: var(--navy); color: var(--branco); border-radius: var(--r-2); }
+.lb-topo h2 { font-family: var(--fonte-titulo); font-size: var(--fs-4); font-weight: 500; margin: 0 0 4px; color: var(--branco); }
+.lb-topo > p { margin: 0 0 12px; opacity: .9; font-size: var(--fs-2); }
+.lb-topo .lc-bolso { margin-top: 0; }
+.lb-topo .lc-campo label, .lb-topo .lc-check { color: var(--branco); }
+.lb-topo .lc-res { color: var(--branco); }
+
+/* ---------- lista: atalhos */
+.lm-atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.lm-atalhos a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--cor-borda); border-radius: var(--r-3); text-decoration: none; color: var(--tx-1); background: var(--cor-superficie); font-size: var(--fs-2); }
+.lm-atalhos a:hover, .lm-atalhos a:focus-visible { border-color: var(--navy); }
+.lm-atalhos a span { margin-left: 6px; color: var(--tx-2); }
+
+/* ---------- lista: alternador Grade/Mapa */
+.lm-visao { display: inline-flex; border: 1px solid var(--cor-borda-campo); border-radius: var(--r-3); overflow: hidden; }
+.lm-visao button { font: inherit; font-size: var(--fs-2); min-height: 44px; padding: 0 18px; border: 0; background: var(--cor-superficie); color: var(--tx-1); cursor: pointer; }
+.lm-visao button[aria-pressed="true"] { background: var(--navy); color: var(--branco); }
+.lm-mapa-sec[hidden] { display: none; }
+.lm-mapa { height: min(72vh, 640px); }
+.lm-pin { background: var(--navy); color: var(--branco); border: 2px solid var(--dourado); border-radius: var(--r-3); font-size: 12px; font-weight: 600; padding: 3px 8px; white-space: nowrap; text-align: center; box-shadow: var(--sh-2); }
+.lm-pop-foto { width: 220px; max-width: 100%; height: auto; display: block; border-radius: 4px; margin-bottom: 6px; }
+.lm-pop b { display: block; }
+.lm-cont { font-size: var(--fs-2); color: var(--tx-1); margin: 8px 0 0; }
+.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background-color: rgba(193, 160, 117, .55); }
+.marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div { background-color: var(--navy); color: var(--branco); font-weight: 600; }
+
+.lc-grade[hidden] { display: none; }
+.lm-pinwrap { background: none; border: 0; }
+.lm-pin { transform: translateY(0); }
+
+/* o painel de filtros não sobe mais sobre o hero: o bloco "Cabe no meu bolso" e os atalhos ficam acima dele */
+.conteiner > .lc-painel-filtros { margin-top: 20px; }
+.lb-topo { margin-top: -40px; position: relative; z-index: 3; }

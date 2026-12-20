@@ -1,0 +1,57 @@
+---
+// Faixa de parceiros (Samuel, 20/11/2026): nomes passando, sem título. Lista aprovada por ele em
+// src/data/parceiros.json (empresas; nunca pessoa física). Só nomes em texto, sem logo de terceiros.
+// Release 1 (27/11/2026, WCAG 2.2.2 e 1.4.3): botão "Pausar" (teclado e toque), pausa no foco e no mouse,
+// parada com movimento reduzido e texto #4f5a60 sobre branco (7,09:1; antes rgba .55 = 3,57:1).
+import parceiros from '../data/parceiros.json';
+const nomes: string[] = parceiros;
+// Velocidade fixa por nome (Samuel, 28/11/2026: "diminuir a velocidade"): 4 s por nome (antes ~2,1 s: 90 s para 43 nomes),
+// para a lista poder crescer sem a faixa acelerar.
+const SEGUNDOS_POR_NOME = 4;
+const duracao = Math.max(60, Math.round(nomes.length * SEGUNDOS_POR_NOME));
+---
+<section class="faixa-parc" aria-label="Parceiros" data-faixa-parc style={`--faixa-dur:${duracao}s`}>
+  <div class="faixa-parc__trilho">
+    <ul class="faixa-parc__lista">
+      {nomes.map((n) => <li>{n}</li>)}
+    </ul>
+    <ul class="faixa-parc__lista" aria-hidden="true">
+      {nomes.map((n) => <li>{n}</li>)}
+    </ul>
+  </div>
+  <button type="button" class="faixa-parc__pausa" aria-pressed="false" data-faixa-pausa>Pausar</button>
+</section>
+<script>
+  // Pausa/continua a faixa (também pelo toque). O texto do botão acompanha o estado.
+  document.querySelectorAll<HTMLElement>('[data-faixa-parc]').forEach((faixa) => {
+    const botao = faixa.querySelector<HTMLButtonElement>('[data-faixa-pausa]');
+    if (!botao) return;
+    botao.addEventListener('click', () => {
+      const pausada = faixa.classList.toggle('faixa-parc--pausada');
+      botao.setAttribute('aria-pressed', pausada ? 'true' : 'false');
+      botao.textContent = pausada ? 'Continuar' : 'Pausar';
+    });
+  });
+</script>
+<style>
+  .faixa-parc { position: relative; overflow: hidden; padding: 22px 0; border-block: 1px solid rgba(14, 42, 56, 0.08); background: var(--fundo, #fff);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .faixa-parc__trilho { display: flex; width: max-content; animation: faixa-parc var(--faixa-dur, 120s) linear infinite; }
+  .faixa-parc:hover .faixa-parc__trilho, .faixa-parc:focus-within .faixa-parc__trilho { animation-play-state: paused; }
+  .faixa-parc.faixa-parc--pausada .faixa-parc__trilho { animation-play-state: paused; }
+  .faixa-parc__lista { display: flex; gap: 48px; list-style: none; margin: 0; padding: 0 24px; }
+  .faixa-parc__lista li { white-space: nowrap; font: 600 clamp(1rem, 0.9rem + 0.4vw, 1.25rem)/1 var(--fonte-titulo, inherit);
+    letter-spacing: 0.02em; color: #4f5a60; }
+  /* Botão no canto direito, fora da máscara de esmaecer (a máscara vale para a seção inteira: o botão fica dentro dos 92%). */
+  .faixa-parc__pausa { position: absolute; right: 10%; top: 50%; transform: translateY(-50%); min-height: 44px; min-width: 44px; padding: 0 14px;
+    font: 600 0.875rem/1 var(--fonte-texto, inherit); color: var(--navy, #0e2a38); background: #fff; border: 1px solid rgba(14, 42, 56, 0.35); border-radius: 22px; cursor: pointer; }
+  .faixa-parc__pausa:focus-visible { outline: 3px solid var(--navy, #0e2a38); outline-offset: 2px; }
+  @keyframes faixa-parc { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .faixa-parc__trilho { animation: none; width: auto; }
+    .faixa-parc__lista { flex-wrap: wrap; justify-content: center; row-gap: 14px; }
+    .faixa-parc__lista[aria-hidden="true"] { display: none; }
+    .faixa-parc__pausa { display: none; }
+  }
+</style>

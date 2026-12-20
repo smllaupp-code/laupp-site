@@ -1,0 +1,103 @@
+---
+// /comparar?c=… — tabela comparativa de até 4 imóveis (dados da listagem do ImobDeal, sem chamar o detalhe). noindex.
+// Destaca o melhor de cada linha (menor preço e preço do m², maior área, mais quartos/suítes/banheiros/vagas, mar).
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import ErroAmigavel from '../components/ErroAmigavel.astro';
+import type { ImovelCard, Portal } from '../lib/modelo';
+import { obterPortal, urlImovel } from '../lib/dados';
+import { codigosDaQuery, imoveisDosCodigos, precoM2 } from '../lib/comparar';
+import { altFoto, imagemLargura } from '../lib/apoio';
+import { numero, reais } from '../lib/formatar';
+import { marcarDegradado } from '../lib/degradado';
+
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+const lista = portal ? imoveisDosCodigos(portal, codigosDaQuery(Astro.url.searchParams.get('c'), 4)) : [];
+interface Linha {
+  rotulo: string;
+  valor: (i: ImovelCard) => number | undefined;
+  texto: (i: ImovelCard) => string;
+  melhor?: 'min' | 'max';
+}
+const sim = (b: boolean): string => (b ? 'Sim' : 'Não');
+const LINHAS: Linha[] = [
+  { rotulo: 'Preço', valor: (i) => (i.venda && i.preco ? i.preco : undefined), texto: (i) => (i.sobConsulta ? 'Sob consulta' : reais(i.venda ? i.preco : i.precoAluguel)), melhor: 'min' },
+  { rotulo: 'Preço do m²', valor: precoM2, texto: (i) => (precoM2(i) ? reais(precoM2(i)) : '—'), melhor: 'min' },
+  { rotulo: 'Área útil', valor: (i) => i.areaPrivativa, texto: (i) => (i.areaPrivativa ? `${numero(i.areaPrivativa)} m²` : '—'), melhor: 'max' },
+  { rotulo: 'Quartos', valor: (i) => i.quartos, texto: (i) => String(i.quartos ?? '—'), melhor: 'max' },
+  { rotulo: 'Suítes', valor: (i) => i.suites, texto: (i) => String(i.suites ?? '—'), melhor: 'max' },
+  { rotulo: 'Banheiros', valor: (i) => i.banheiros, texto: (i) => String(i.banheiros ?? '—'), melhor: 'max' },
+  { rotulo: 'Vagas', valor: (i) => i.vagas, texto: (i) => String(i.vagas ?? '—'), melhor: 'max' },
+  { rotulo: 'Mar', valor: (i) => (i.frenteMar ? 2 : i.vistaMar ? 1 : 0), texto: (i) => (i.frenteMar ? 'Frente mar' : i.vistaMar ? 'Vista mar' : i.quadraMar ? 'Quadra do mar' : '—'), melhor: 'max' },
+  { rotulo: 'Bairro', valor: () => undefined, texto: (i) => i.bairro ?? '—' },
+  { rotulo: 'Mobiliado', valor: () => undefined, texto: (i) => (i.mobiliado ? 'Sim' : i.semiMobiliado ? 'Semi' : 'Não') },
+  { rotulo: 'Aceita financiamento', valor: () => undefined, texto: (i) => sim(i.aceitaFinanciamento) },
+  { rotulo: 'Aceita permuta', valor: () => undefined, texto: (i) => sim(i.aceitaPermuta) },
+];
+function melhor(l: Linha): number | undefined {
+  const vs = lista.map(l.valor).filter((v): v is number => typeof v === 'number' && v > 0);
+  if (!l.melhor || vs.length < 2) return undefined;
+  return l.melhor === 'min' ? Math.min(...vs) : Math.max(...vs);
+}
+---
+<Base faixa="Comparar imóveis" titulo="Comparar imóveis lado a lado | Samuel Laupp Imóveis" descricao="Compare até 4 imóveis de Praia Grande lado a lado: preço, preço do m², área, quartos, suítes, vagas e vista para o mar, com o melhor de cada linha destacado." canonico="/comparar" noindex>
+  <Migalha itens={[{ nome: 'Comparar imóveis' }]} />
+  <div class="conteiner pagina-topo">
+    <p class="subtitulo">O melhor de cada linha aparece destacado. Condomínio e IPTU estão na página de cada imóvel.</p>
+  </div>
+  {!portal && <ErroAmigavel />}
+  <section class="conteiner secao" aria-label="Comparação" data-sem-lista={lista.length ? undefined : 'cmp'}>
+    {lista.length < 2 ? (
+      <div class="vazio">
+        <p>Escolha pelo menos 2 imóveis (até 4) tocando em "Comparar" nos cards.</p>
+        <a class="btn btn-borda" href="/imoveis">Ver imóveis</a>
+      </div>
+    ) : (
+      <section class="tabela-rolagem" tabindex="0" aria-label="Tabela comparativa (deslize para o lado)">
+        <table class="comparar">
+          <caption class="sr-only">Comparação de {lista.length} imóveis</caption>
+          <thead>
+            <tr>
+              <td></td>
+              {lista.map((i) => (
+                <th scope="col">
+                  {i.foto && <img src={imagemLargura(i.foto, 400, 300)} width="400" height="300" alt={altFoto(i)} loading="lazy" decoding="async" />}
+                  <a href={urlImovel(i)}>{i.titulo}</a>
+                  <span class="codigo">Cód. {i.codigo}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {LINHAS.map((l) => {
+              const m = melhor(l);
+              return (
+                <tr>
+                  <th scope="row">{l.rotulo}</th>
+                  {lista.map((i) => {
+                    const ehMelhor = m !== undefined && l.valor(i) === m;
+                    return (
+                      <td class:list={{ melhor: ehMelhor }}>
+                        {l.texto(i)}
+                        {ehMelhor && <span class="sr-only"> (melhor)</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+    )}
+    <p class="botoes botoes-espaco">
+      <button type="button" class="btn btn-borda" data-limpar-cmp>Limpar comparação</button>
+      <a class="btn btn-borda" href="/imoveis">Escolher outros</a>
+    </p>
+  </section>
+</Base>

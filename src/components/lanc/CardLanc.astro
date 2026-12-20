@@ -1,0 +1,80 @@
+---
+// Card de lançamento. 10/11/2026 (Samuel: "igual ou superior à referência"): fita com o número do R.I. (lei 4.591/64),
+// faixa de entrega sob a foto, ficha curta (pagamento, fase, bairro, dormitórios, vagas, mar), entrada, renda e valor total,
+// "Quero saber mais" no WhatsApp e "*Consulte condições e taxas.". Identidade do laupp.com.br (navy, dourado só no preço).
+import './lanc.css';
+import './lanc_vitrine.css';
+import { AVISO_CONDICOES, brl, dormsTexto, metrosTexto, modTexto, msgLanc, riVisivel, urlLanc, vagasTexto, zap, type Lancamento } from '../../lib/lanc';
+
+interface Props {
+  l: Lancamento;
+  prioridade?: boolean;
+  nivelTitulo?: 'h2' | 'h3';
+  comparar?: boolean;
+}
+const { l, prioridade = false, nivelTitulo = 'h3', comparar = true } = Astro.props;
+const Titulo = nivelTitulo;
+const mar = metrosTexto(l);
+const parcela = l.parcelas[0] ?? null;
+const area = l.areaMin === l.areaMax ? `${l.areaMin.toLocaleString('pt-BR')} m²` : `${l.areaMin.toLocaleString('pt-BR')} a ${l.areaMax.toLocaleString('pt-BR')} m²`;
+const pronto = l.fase === 'Pronto para morar';
+const MESES: Record<string, string> = { JAN: 'Janeiro', FEV: 'Fevereiro', MAR: 'Março', ABR: 'Abril', MAI: 'Maio', JUN: 'Junho', JUL: 'Julho', AGO: 'Agosto', SET: 'Setembro', OUT: 'Outubro', NOV: 'Novembro', DEZ: 'Dezembro' };
+const mEnt = /^([A-Za-z]{3})\/(\d{4})$/.exec(l.entrega.trim());
+const entregaCurta = pronto || /imediata/i.test(l.entrega) ? 'Imediata' : mEnt ? `${MESES[mEnt[1].toUpperCase()] ?? mEnt[1]}/${mEnt[2]}` : l.entrega;
+const ri = riVisivel(l.ri); // release 1: "Registro de incorporação 250.768" (sigla explicada)
+---
+<article
+  class="lc-card"
+  data-lanc={l.slug}
+  data-bairro={l.bairro}
+  data-dorms={l.dorms.join(',')}
+  data-vagas={l.vagas.join(',')}
+  data-ano={l.ano}
+  data-mod={l.mod}
+>
+  <a class="lc-foto" href={urlLanc(l)} tabindex="-1" aria-hidden="true">
+    <img
+      src={l.img.thumb.src}
+      width={l.img.thumb.w}
+      height={l.img.thumb.h}
+      alt={`${l.nome}${l.bairro ? `, ${l.bairro}` : ""}, lançamento em Praia Grande`}
+      loading={prioridade ? 'eager' : 'lazy'}
+      fetchpriority={prioridade ? 'high' : 'auto'}
+      decoding="async"
+    />
+    {mar && <span class="lc-selo">{mar}</span>}
+  </a>
+  {ri && <span class="lc-ri" title="Registro do prédio no cartório">{ri}</span>}
+  <p class="lc-faixa"><span>Entrega</span><strong>{entregaCurta}</strong></p>
+  <div class="lc-corpo">
+    <p class="lc-atu">Atualizado em {l.atualizado}</p>
+    <Titulo><a href={urlLanc(l)}>{l.nome}</a></Titulo>
+    <ul class="lc-ficha">
+      <li><span>Pagamento</span>{modTexto(l.mod)}</li>
+      <li><span>Fase</span>{l.fase}</li>
+      <li><span>Bairro</span>{l.bairro}</li>
+      <li><span>Quartos</span>{dormsTexto(l.dorms).replace(/ quartos?$/, '')}</li>
+      {vagasTexto(l.vagas) && <li><span>Vagas</span>{vagasTexto(l.vagas).replace(/ vagas?$/, '')}</li>}
+      <li><span>Área</span>{area}</li>
+      <li><span>Construtora</span>{l.construtora}</li>
+    </ul>
+  </div>
+  <dl class="lc-cond">
+    <dt>Entrada a partir de</dt>
+    <dd>{brl(l.entrada)}</dd>
+    {parcela && (<><dt>Parcelas</dt><dd>{parcela}</dd></>)}
+    <dt>Renda necessária*</dt>
+    <dd>{brl(l.renda)}</dd>
+    <dt class="lc-total-r">Valor total</dt>
+    <dd class="lc-total">{brl(l.total)}</dd>
+  </dl>
+  <p class="lc-aviso">{AVISO_CONDICOES} Valores do apto {l.apto}. A renda é uma estimativa.</p>
+  <div class="lc-bolso-res" data-bolso hidden aria-live="polite"></div>
+  <div class="lc-pe">
+    <a class="lc-quero" href={zap(msgLanc(l))} rel="noopener noreferrer" target="_blank">Quero este apartamento</a>
+    <a class="lc-ver" href={urlLanc(l)}>Ver condições</a>
+    {comparar && (
+      <label class="lc-cmp"><input type="checkbox" data-cmp-lanc={l.slug} /> Comparar</label>
+    )}
+  </div>
+</article>

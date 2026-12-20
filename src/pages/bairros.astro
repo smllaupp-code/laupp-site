@@ -1,0 +1,54 @@
+---
+// /bairros — lista dos bairros com a contagem de imóveis publicados e o parágrafo próprio (só texto real de lib/bairros.ts).
+import Base from '../layouts/Base.astro';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { obterPortal } from '../lib/dados';
+import { noBairro, plural } from '../lib/formatar';
+import { slugBairro, nomeBairro } from '../lib/bairros';
+import { ORIGEM_CANONICA, schemaTrilha } from '../lib/seo';
+import { marcarDegradado } from '../lib/degradado';
+import type { Portal } from '../lib/modelo';
+
+let portal: Portal | undefined;
+try { portal = await obterPortal(); } catch { marcarDegradado(Astro); }
+const conta = (slug: string): number => portal?.imoveis.filter((i) => i.bairro && slugBairro(i.bairro) === slug).length ?? 0;
+// Mais imóveis primeiro; empate na ordem da orla (leste → oeste). Nomes com e sem acento/variantes entram pelo slugBairro (apelidos de lib/bairros.ts).
+// Bairro com 0 imóvel sai da lista principal. Bairro que o portal tem e a lista fixa não (ex.: Jardim Solemar) entra só com nome e contagem, sem texto.
+const fixos = BAIRROS_FIXOS.map((b, k) => ({ slug: b.slug, nome: b.nome, texto: b.texto[0], n: conta(b.slug), k }));
+const conhecidos = new Set(BAIRROS_FIXOS.map((b) => b.slug));
+const extras = new Map<string, { slug: string; nome: string; texto?: string; n: number; k: number }>();
+for (const i of portal?.imoveis ?? []) {
+  if (!i.bairro) continue;
+  const slug = slugBairro(i.bairro);
+  if (!slug || conhecidos.has(slug)) continue;
+  const e = extras.get(slug) ?? { slug, nome: nomeBairro(i.bairro), n: 0, k: 999 };
+  e.n += 1;
+  extras.set(slug, e);
+}
+const itens = [...fixos, ...extras.values()].filter((x) => x.n > 0).sort((x, y) => y.n - x.n || x.k - y.k);
+---
+<Base
+  titulo="Bairros de Praia Grande | Samuel Laupp Imóveis"
+  descricao="Os bairros de Praia Grande com imóveis à venda: quantidade de imóveis publicados e uma apresentação de cada região."
+  canonico="/bairros"
+  esquemas={[schemaTrilha([{ nome: 'Início', url: `${ORIGEM_CANONICA}/` }, { nome: 'Bairros', url: `${ORIGEM_CANONICA}/bairros` }])]}
+  ativo="bairros"
+>
+  <div class="conteiner pagina-texto bairros-pagina">
+    <nav aria-label="Você está em">
+      <ol class="trilha"><li><a href="/">Início</a></li><li aria-hidden="true">/</li><li aria-current="page">Bairros</li></ol>
+    </nav>
+    <h1>Bairros de Praia Grande</h1>
+    <p class="subtitulo">Escolha a região e veja os imóveis publicados.</p>
+    <ul class="bairros-grade">
+      {itens.map((b) => (
+        <li class="bairro-cartao">
+          <h2><a href={`/bairro/${b.slug}`}>{b.nome}</a></h2>
+          <p class="bairro-qtd">{plural(b.n, 'imóvel publicado', 'imóveis publicados')}</p>
+          {b.texto && <p>{b.texto}</p>}
+          <a class="btn btn-borda" href={`/bairro/${b.slug}`}>Ver {noBairro(b.nome)}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,21 @@
+/* Lote 1 (08/11/2026), agente B: funções da ficha. Só aqui; não editar regras do agente A. */
+/* Simulador: reserva de altura para não gerar CLS (conteúdo é renderizado no servidor; o script só preenche os resultados). */
+#financiamento { scroll-margin-top: 90px; }
+/* 14/11: a reserva vale só com o simulador ABERTO; fechado mede só o resumo (antes deixava ~640 px de vazio). */
+#financiamento .simulador[open] { min-height: 420px; }
+@media (max-width: 520px) { #financiamento .simulador { padding: 16px; } #financiamento .simulador[open] { min-height: 640px; } }
+/* Botão "Solicitar visita" no aside (PC). No celular a barra fixa já cumpre esse papel. */
+.lateral-visita { width: 100%; min-height: 44px; justify-content: center; }
+@media (max-width: 900px) { .lateral-visita { display: none; } }
+
+/* Sliders do simulador: trilho visível (borda >= 3:1 sobre o fundo), polegar com contorno e foco visível, claro e escuro. Sem JS, altura fixa (sem CLS). */
+.sim-slider input[type='range'] { -webkit-appearance: none; appearance: none; background: transparent; height: 44px; margin: 0; cursor: pointer; }
+.sim-slider input[type='range']::-webkit-slider-runnable-track { height: 8px; border-radius: var(--r-1); background: var(--cor-borda-campo); border: 0; }
+.sim-slider input[type='range']::-moz-range-track { height: 8px; border-radius: var(--r-1); background: var(--cor-borda-campo); border: 0; }
+.sim-slider input[type='range']::-moz-range-progress { height: 8px; border-radius: var(--r-1); background: var(--navy); }
+.sim-slider input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: var(--r-3); background: var(--navy); border: 3px solid var(--cor-superficie); box-shadow: 0 0 0 2px var(--navy); }
+.sim-slider input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: var(--r-3); background: var(--navy); border: 3px solid var(--cor-superficie); box-shadow: 0 0 0 2px var(--navy); }
+.sim-slider input[type='range']:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 2px; border-radius: var(--r-1); }
+:root[data-theme='dark'] .sim-slider input[type='range']::-webkit-slider-thumb { background: var(--dourado); box-shadow: 0 0 0 2px var(--dourado); }
+:root[data-theme='dark'] .sim-slider input[type='range']::-moz-range-thumb { background: var(--dourado); box-shadow: 0 0 0 2px var(--dourado); }
+:root[data-theme='dark'] .sim-slider input[type='range']::-moz-range-progress { background: var(--dourado); }

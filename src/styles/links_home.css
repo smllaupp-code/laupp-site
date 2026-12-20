@@ -1,0 +1,107 @@
+/* Home: links internos antes do rodapé (SEO 06/11). Cartões simples, título central com filete dourado (classes da home). */
+.links-home { padding-bottom: 8px; }
+.links-home .bairros-home { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.links-home .bairros-home a { display: flex; flex-direction: column; gap: 4px; min-height: 64px; padding: 14px 16px; border: 1px solid var(--cor-borda); border-radius: var(--r-1); background: var(--cor-card); color: var(--cor-titulo); text-decoration: none; justify-content: center; }
+.links-home .bairros-home a:hover, .links-home .bairros-home a:focus-visible { border-color: var(--cor-preco); }
+.links-home .bairros-home strong { font-weight: 500; font-size: var(--fs-3); line-height: 1.3; }
+.links-home .bairros-home span { font-size: var(--fs-2); color: var(--cor-suave); }
+.links-home-buscas { padding-bottom: 56px; }
+.links-home .buscas-home { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; max-width: 64em; }
+.links-home .buscas-home a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cor-texto); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--cor-borda); }
+.links-home .buscas-home a:hover { color: var(--cor-preco); }
+@media (max-width: 1024px) { .links-home .bairros-home { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .links-home .bairros-home { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .links-home .bairros-home a { padding: 10px 12px; min-height: 56px; }
+  .links-home .bairros-home strong { font-size: var(--fs-2); }
+  .links-home .bairros-home span { font-size: var(--fs-1); }
+  .links-home .buscas-home { flex-direction: column; align-items: stretch; gap: 0; }
+  .links-home .buscas-home li { border-bottom: 1px solid var(--cor-borda); }
+  .links-home .buscas-home a { width: 100%; min-height: 48px; padding-block: 8px; text-decoration: none; }
+}
+/* /blog: texto de abertura útil no pé da página 1 (SEOnaut: pouco conteúdo), sem mexer na grade de cima. */
+.blog-sobre { max-width: 52em; margin: 48px auto 8px; }
+.blog-sobre h2 { font-size: var(--fs-4); margin: 0 0 12px; }
+.blog-sobre p { color: var(--cor-texto); line-height: 1.6; margin: 0 0 12px; }
+.contato-como { max-width: 52em; margin: 48px auto 8px; }
+.contato-como h2 { font-size: var(--fs-4); margin: 0 0 12px; }
+.contato-como ol { padding-left: 1.2em; line-height: 1.6; }
+
+/* ============================================================================================================
+   LOTE 1 (08/11/2026): hero, cartão de busca e H1. Última folha do grupo; vence as anteriores sem !important.
+   H1 do hero: definido SÓ aqui (as definições antigas foram removidas de tipografia, v5, v5cp, v5cp2, mobile_cp, crossbrowser).
+   Cartão de busca: o .busca4-bloco é o cartão branco (96 %); o formulário .busca4 e a busca por código ficam dentro dele.
+   ============================================================================================================ */
+.hero3 .hero3-titulo { font-family: var(--fonte-titulo); font-weight: 500; font-size: calc(var(--fs-5) * var(--escala-serifa, 1)); line-height: 1.12; letter-spacing: -0.01em; color: var(--branco); text-align: left; margin: 0; max-width: 24em; white-space: normal; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+@media (min-width: 1000px) { .hero3-bloco { width: min(1080px, 100%); } }
+
+.busca4-bloco { width: 100%; max-width: none; align-items: stretch; gap: 14px; padding: 22px 24px 20px; background: #fff; color: var(--cor-texto); border-radius: var(--r-2); box-shadow: var(--sombra-2); }
+.busca4 { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 16px; width: 100%; padding: 0; background: none; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: inherit; }
+.b4-grade { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.8fr) minmax(0, 1.3fr); gap: 14px 12px; flex: 1 1 560px; }
+.b4-valor { grid-column: auto; }
+.busca4 .b4-ver { flex: 0 0 auto; width: auto; min-width: 176px; margin: 0; background: var(--navy); border-color: var(--navy); color: var(--branco); }
+.busca4 .b4-ver:hover { background: var(--navy-90); border-color: var(--navy-90); color: var(--branco); filter: none; }
+.b4-mais { display: none; }
+.b4-codigo { display: flex; width: 100%; max-width: none; margin: 0; padding-top: 14px; border-top: 1px solid var(--cor-borda); box-shadow: none; border-radius: 0; }
+.b4-codigo input { flex: 0 1 360px; border: 1px solid var(--cor-borda-campo); border-right: 0; border-radius: var(--r-1) 0 0 var(--r-1); min-height: 48px; }
+.b4-codigo .btn { border-radius: 0 var(--r-1) var(--r-1) 0; min-height: 48px; }
+
+@media (max-width: 720px) {
+  .hero3-bloco { width: 100%; }
+  .hero3 .hero3-titulo {
+    text-align: center; white-space: nowrap; max-width: none;
+    /* 07/11 (Samuel): título em UMA linha no celular, tamanho pelo nº de letras (--hero-chars vem do index.astro), teto de 34 px */
+    font-size: min(34px, calc((100vw - 40px) / (var(--hero-chars, 34) * 0.5))); line-height: 1.2;
+  }
+  .busca4-bloco { padding: 20px 18px 18px; gap: 12px; }
+  .busca4 { display: block; }
+  .b4-grade { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .busca4 .b4-ver { width: 100%; margin-top: 18px; min-height: 56px; }
+  .busca4-bloco .b4-extra { display: block; }
+  .busca4-bloco .b4-codigo { display: flex; margin-top: 4px; }
+  /* com JS: só Tipo + Bairros + botão; "Mais filtros" abre Quartos, Valor e a busca por código */
+  .js .b4-mais { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 6px; padding: 0; background: none; border: 0; font: 600 var(--fs-2) var(--fonte-texto); color: var(--cor-titulo); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .js .busca4-bloco:not(.b4-aberto) .b4-extra, .js .busca4-bloco:not(.b4-aberto) .b4-codigo { display: none; }
+  .b4-codigo input { flex: 1 1 auto; }
+}
+
+/* ============================================================================================================
+   LOTE 3 (09/11/2026): "Bairros de Praia Grande" deixa de ser grade de caixas cinza. Cartão com foto da cidade
+   (contagem total + "Ver todos") e, ao lado, a lista de bairros com pino, contagem e seta. Mesmos links (SEO).
+   ============================================================================================================ */
+.links-home .bairros-grade { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: stretch; }
+.links-home .bairros-capa { position: relative; display: flex; align-items: flex-end; min-height: 380px; border-radius: var(--r-2); overflow: hidden; color: var(--branco); text-decoration: none; isolation: isolate; box-shadow: var(--sh-3); }
+.links-home .bairros-capa picture, .links-home .bairros-capa img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.links-home .bairros-capa img { object-fit: cover; object-position: 40% 55%; filter: saturate(1.1); transition: transform 0.5s ease; z-index: -2; }
+.links-home .bairros-capa::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(10, 32, 44, 0.9) 0%, rgba(10, 32, 44, 0.74) 50%, rgba(10, 32, 44, 0.42) 64%, rgba(10, 32, 44, 0) 84%); }
+.links-home .bairros-capa:hover img { transform: scale(1.04); }
+.links-home .bairros-capa:focus-visible { outline: 3px solid var(--dourado); outline-offset: 3px; }
+.links-home .bairros-capa-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 28px; }
+.links-home .bairros-capa-eyebrow { font: 600 var(--fs-1)/1.2 var(--fonte-texto); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dourado-claro); }
+.links-home .bairros-capa strong { font: 700 var(--fs-5)/1.1 var(--fonte-titulo); color: var(--branco); }
+.links-home .bairros-capa-txt > span:nth-of-type(2) { font-size: var(--fs-2); color: var(--branco); }
+.links-home .bairros-capa-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: var(--r-3); background: rgba(255, 255, 255, 0.12); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 600 var(--fs-2)/1 var(--fonte-texto); color: var(--branco); }
+.links-home .bairros-capa:hover .bairros-capa-btn { background: #fff; color: var(--navy); }
+.links-home .bairros-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-content: start; padding: 8px 24px; border: 1px solid var(--cor-borda); border-radius: var(--r-2); background: var(--cor-card); }
+.links-home .bairros-lista li { min-width: 0; border-bottom: 1px solid var(--cor-borda); }
+.links-home .bairros-lista a { flex-direction: row; align-items: center; gap: 10px; min-height: 52px; padding: 0 2px; border: 0; border-radius: 0; background: none; justify-content: flex-start; }
+.links-home .bairros-lista a:hover, .links-home .bairros-lista a:focus-visible { border-color: transparent; color: var(--cor-preco); }
+.links-home .bairros-lista a:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: var(--r-1); }
+.links-home .bairros-lista strong { flex: 1 1 auto; min-width: 0; font-weight: 500; font-size: var(--fs-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.links-home .bairros-pin { flex: 0 0 auto; color: var(--cor-preco); }
+.links-home .bairros-lista .bairros-n { flex: 0 0 auto; font-size: var(--fs-1); color: var(--cor-suave); }
+.links-home .bairros-seta { flex: 0 0 auto; color: var(--cor-suave); transition: transform 0.18s ease; }
+.links-home .bairros-lista a:hover .bairros-seta { transform: translateX(3px); color: var(--cor-preco); }
+@media (prefers-reduced-motion: reduce) { .links-home .bairros-capa img, .links-home .bairros-seta { transition: none; } .links-home .bairros-capa:hover img { transform: none; } }
+/* ordem da orla (leste -> oeste) descendo coluna por coluna */
+@media (min-width: 721px) { .links-home .bairros-lista { grid-template-rows: repeat(var(--linhas, 7), auto); grid-auto-flow: column; } }
+@media (max-width: 900px) { .links-home .bairros-grade { grid-template-columns: minmax(0, 1fr); } .links-home .bairros-capa { min-height: 300px; } .links-home .bairros-capa::after { background: linear-gradient(0deg, rgba(10, 32, 44, 0.92) 0%, rgba(10, 32, 44, 0.8) 55%, rgba(10, 32, 44, 0.2) 88%, rgba(10, 32, 44, 0) 100%); } }
+@media (max-width: 720px) {
+  .links-home .bairros-lista { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; padding: 4px 16px; }
+  .links-home .bairros-lista a { min-height: 50px; }
+  .links-home .bairros-capa-txt { padding: 22px; }
+}
+
+/* filtros da lista: "Tipo de imóvel" agora é fieldset/legend (WCAG 1.3.1) */
+fieldset.grupo { min-width: 0; }
+.grupo-tit { padding: 0; }

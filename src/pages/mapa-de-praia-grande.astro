@@ -1,0 +1,99 @@
+---
+// /mapa-de-praia-grande — os 12 bairros da orla lado a lado: distância até a praia e o comércio/serviço mais perto
+// (pedido do Samuel, 09/11: "um mapa ou uma página para saber os principais comércios e medir a distância da praia").
+// Dados pré-calculados do OpenStreetMap (src/data/arredores_bairros.json). Nunca mostra endereço de imóvel.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import MapaBairro from '../components/MapaBairro.astro';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { noBairro } from '../lib/formatar';
+import { CATEGORIAS_ARREDOR, FONTE_OSM, URL_LICENCA_OSM, arredoresDoBairro, distanciaTexto } from '../lib/arredores';
+import { ORIGEM_CANONICA, schemaLista, schemaTrilha } from '../lib/seo';
+
+const ORLA = BAIRROS_FIXOS.filter((b) => b.orla);
+const linhas = ORLA.map((b) => ({ b, a: arredoresDoBairro(b.slug) }));
+const comDado = linhas.filter((l) => !!l.a);
+const COLUNAS = CATEGORIAS_ARREDOR.filter((c) => ['supermercado', 'farmacia', 'banco', 'saude'].includes(c.chave));
+const consulta = comDado.map((l) => l.a!.consultado_em).filter((d): d is string => !!d).sort()[0];
+const esquemas = [
+  schemaLista(ORLA.map((b) => ({ nome: `${b.nome}, Praia Grande`, url: `${ORIGEM_CANONICA}/bairro/${b.slug}` })), 'Bairros da orla de Praia Grande'),
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Mapa de Praia Grande', url: `${ORIGEM_CANONICA}/mapa-de-praia-grande` },
+  ]),
+];
+---
+<Base
+  titulo="Mapa de Praia Grande: bairros, praia e comércio perto"
+  descricao="Os 12 bairros da orla de Praia Grande no mapa, de leste a oeste: distância até a praia e supermercado, farmácia, banco e hospital mais perto de cada um."
+  canonico="/mapa-de-praia-grande"
+  esquemas={esquemas}
+  ativo="bairros"
+>
+  <Migalha itens={[{ nome: 'Mapa de Praia Grande' }]} />
+  <div class="conteiner pagina-texto">
+    <h1>Mapa de Praia Grande: bairros da orla, praia e comércio perto</h1>
+    <p class="subtitulo">
+      Praia Grande tem 12 bairros de frente para o mar, em fila ao longo da orla, da divisa com São Vicente (leste) à divisa com Mongaguá
+      (oeste). Esta página compara os bairros pelo que mais pesa no dia a dia: a distância até a praia e o comércio e os serviços por perto.
+    </p>
+    <MapaBairro bairros={ORLA.map((b) => b.slug)} rotulo="Mapa dos 12 bairros da orla de Praia Grande (áreas aproximadas; toque num círculo para abrir o bairro)" />
+    {comDado.length > 0 && (
+      <section aria-labelledby="tabela-titulo">
+        <h2 id="tabela-titulo">Distância da praia e o mais perto de cada bairro</h2>
+        <div class="tabela-rolagem" role="region" aria-labelledby="tabela-titulo" tabindex="0">
+          <table class="tabela-arredores">
+            <thead>
+              <tr>
+                <th scope="col">Bairro</th>
+                <th scope="col">Até a praia</th>
+                {COLUNAS.map((c) => <th scope="col">{c.rotulo}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {comDado.map(({ b, a }) => (
+                <tr>
+                  <th scope="row"><a href={`/bairro/${b.slug}`}>{b.nome}</a></th>
+                  <td>{distanciaTexto(a!.distancia_orla_m)}</td>
+                  {COLUNAS.map((c) => {
+                    const i = a!.categorias[c.chave]?.itens[0];
+                    return <td>{i ? <>{i.nome} <span class="dist">{distanciaTexto(i.distancia_m)}</span></> : <span class="dist">sem registro no raio</span>}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="nota-fonte">
+          Distâncias em linha reta a partir do centro aproximado de cada bairro (o mesmo do mapa), não do endereço de um imóvel. "Até a praia" =
+          até a Av. Presidente Castelo Branco, a avenida da orla. Supermercado, farmácia e banco: raio de 1,2 km; hospital e pronto
+          atendimento: raio de 4 km..
+          O mapa é colaborativo e pode não ter todos os lugares: confirme antes de ir. Cada bairro tem a lista completa na sua página.
+        </p>
+      </section>
+    )}
+    <section aria-labelledby="bairros-titulo">
+      <h2 id="bairros-titulo">Os bairros, de leste a oeste</h2>
+      <ul class="predios-lista">
+        {ORLA.map((b) => <li><a href={`/bairro/${b.slug}`}>Imóveis {noBairro(b.nome)}</a></li>)}
+      </ul>
+      <p>
+        Procura um bairro com um perfil específico (perto de supermercado, de escola ou do shopping)? <a href="/contato">Fale com o corretor</a>:
+        ele indica os prédios que combinam com a sua rotina. Veja também os <a href="/predios">prédios por bairro</a> e os
+        <a href="/imoveis/frente-mar">imóveis frente mar</a>.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tabela-rolagem { overflow-x: auto; margin: 12px 0 0; border: 1px solid var(--cor-borda); border-radius: var(--r-2); }
+  .tabela-rolagem:focus-visible { outline: 2px solid var(--cor-foco, #0b63c4); outline-offset: 2px; }
+  .tabela-arredores { border-collapse: collapse; width: 100%; min-width: 760px; font-size: var(--fs-2); }
+  .tabela-arredores th, .tabela-arredores td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--cor-borda); vertical-align: top; color: var(--tx-1); }
+  .tabela-arredores thead th { border-top: 0; font-size: var(--fs-1); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tx-2); font-weight: 600; }
+  .tabela-arredores tbody th a { color: var(--tx-1); text-decoration: underline; text-underline-offset: 3px; }
+  .tabela-arredores .dist { display: block; color: var(--tx-2); font-size: var(--fs-1); font-variant-numeric: tabular-nums; }
+  .nota-fonte { font-size: var(--fs-1); color: var(--tx-2); line-height: 1.6; margin-top: 12px; }
+  .nota-fonte a { color: inherit; }
+</style>

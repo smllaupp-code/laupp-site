@@ -1,0 +1,9 @@
+{
+ "mes": "2026-10",
+ "fonteInterna": "FipeZap, planilha oficial (residencial, venda, Praia Grande), outubro/2026 — números do ROTEIRO_PAGINA_VENDA_SEU_IMOVEL_2026-11-10.md",
+ "citarFonte": false,
+ "notaCitarFonte": "Termos de reuso do FipeZap não confirmados (busca em 09/11 e 10/11). Até o Samuel autorizar, a página mostra a faixa sem citar a FIPE (roteiro, item Cálculo). Trocar citarFonte para true só com a autorização.",
+ "porDormitorios": { "1": 6616, "2": 6740, "3": 7740, "4": 9059 },
+ "media": 6800,
+ "margem": 0.15
+}

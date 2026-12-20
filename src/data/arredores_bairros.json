@@ -1,0 +1,1084 @@
+{
+ "fonte": "© colaboradores do OpenStreetMap (ODbL), via Overpass API",
+ "licenca": "https://www.openstreetmap.org/copyright",
+ "metodo": "Centro aproximado do bairro (Nominatim/OSM) e busca num raio fixo por categoria; distância em linha reta. Praia = linha da Av. Presidente Castelo Branco (orla). Não é o endereço de nenhum imóvel.",
+ "bairros": {
+  "canto-do-forte": {
+   "slug": "canto-do-forte",
+   "nome": "Canto do Forte",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 550,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Carrefour Market",
+       "distancia_m": 460,
+       "praia_m": 230
+      },
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 1040,
+       "praia_m": 70
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Drogaria São Paulo",
+       "distancia_m": 1170,
+       "praia_m": 510
+      }
+     ]
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Escola Carlos Roberto Dias",
+       "distancia_m": 1110,
+       "praia_m": 980
+      },
+      {
+       "nome": "Escola Municipal São Francisco de Assis",
+       "distancia_m": 1160,
+       "praia_m": 1030
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Caixa Econômica Federal",
+       "distancia_m": 1140,
+       "praia_m": 760
+      }
+     ]
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Hospital Municipal Irmã Dulce",
+       "distancia_m": 1750,
+       "praia_m": 990
+      },
+      {
+       "nome": "Unimed Santos - Pronto Atendimento Praia Grande",
+       "distancia_m": 2840,
+       "praia_m": 800
+      },
+      {
+       "nome": "Hospital IGESP Litoral",
+       "distancia_m": 2910,
+       "praia_m": 900
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 8,
+     "itens": [
+      {
+       "nome": "Boqueirão Praia Shopping",
+       "distancia_m": 1230,
+       "praia_m": 70
+      },
+      {
+       "nome": "Litoral Plaza Shopping",
+       "distancia_m": 1410,
+       "praia_m": 1810
+      },
+      {
+       "nome": "Centro Comercial Beatrix Boulevard",
+       "distancia_m": 1530,
+       "praia_m": 380
+      },
+      {
+       "nome": "Shopping Pátio São Vicente",
+       "distancia_m": 4780,
+       "praia_m": 5300
+      },
+      {
+       "nome": "Brisamar Shopping",
+       "distancia_m": 5060,
+       "praia_m": 5580
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "boqueirao": {
+   "slug": "boqueirao",
+   "nome": "Boqueirão",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 250,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 300,
+       "praia_m": 70
+      },
+      {
+       "nome": "Carrefour",
+       "distancia_m": 410,
+       "praia_m": 50
+      },
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 550,
+       "praia_m": 160
+      },
+      {
+       "nome": "Dia",
+       "distancia_m": 940,
+       "praia_m": 1180
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Drogaria São Paulo",
+       "distancia_m": 270,
+       "praia_m": 510
+      },
+      {
+       "nome": "Droga Raia",
+       "distancia_m": 580,
+       "praia_m": 190
+      }
+     ]
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Nova Charm",
+       "distancia_m": 760,
+       "praia_m": 990
+      },
+      {
+       "nome": "Padaria Bello Panne",
+       "distancia_m": 950,
+       "praia_m": 730
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 5,
+     "itens": [
+      {
+       "nome": "Escola Carlos Roberto Dias",
+       "distancia_m": 780,
+       "praia_m": 980
+      },
+      {
+       "nome": "Celestin Freinet",
+       "distancia_m": 810,
+       "praia_m": 670
+      },
+      {
+       "nome": "Escola Municipal São Francisco de Assis",
+       "distancia_m": 820,
+       "praia_m": 1030
+      },
+      {
+       "nome": "Fortec",
+       "distancia_m": 1180,
+       "praia_m": 1100
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Caixa Econômica Federal",
+       "distancia_m": 530,
+       "praia_m": 760
+      },
+      {
+       "nome": "Banco do Brasil",
+       "distancia_m": 720,
+       "praia_m": 960
+      }
+     ]
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Hospital Municipal Irmã Dulce",
+       "distancia_m": 840,
+       "praia_m": 990
+      },
+      {
+       "nome": "Unimed Santos - Pronto Atendimento Praia Grande",
+       "distancia_m": 1640,
+       "praia_m": 800
+      },
+      {
+       "nome": "Hospital IGESP Litoral",
+       "distancia_m": 1720,
+       "praia_m": 900
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 8,
+     "itens": [
+      {
+       "nome": "Boqueirão Praia Shopping",
+       "distancia_m": 190,
+       "praia_m": 70
+      },
+      {
+       "nome": "Centro Comercial Beatrix Boulevard",
+       "distancia_m": 330,
+       "praia_m": 380
+      },
+      {
+       "nome": "Litoral Plaza Shopping",
+       "distancia_m": 1760,
+       "praia_m": 1810
+      },
+      {
+       "nome": "Shopping Pátio São Vicente",
+       "distancia_m": 5460,
+       "praia_m": 5300
+      },
+      {
+       "nome": "Brisamar Shopping",
+       "distancia_m": 5730,
+       "praia_m": 5580
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "guilhermina": {
+   "slug": "guilhermina",
+   "nome": "Guilhermina",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 280,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 5,
+     "itens": [
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 700,
+       "praia_m": 160
+      },
+      {
+       "nome": "Atacadão",
+       "distancia_m": 720,
+       "praia_m": 980
+      },
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 860,
+       "praia_m": 860
+      },
+      {
+       "nome": "Carrefour",
+       "distancia_m": 890,
+       "praia_m": 50
+      },
+      {
+       "nome": "Assaí Atacadista",
+       "distancia_m": 980,
+       "praia_m": 1250
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Droga Raia",
+       "distancia_m": 670,
+       "praia_m": 190
+      },
+      {
+       "nome": "Drogaria São Paulo",
+       "distancia_m": 890,
+       "praia_m": 810
+      }
+     ]
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Gualchi Padaria e Conveniência.",
+       "distancia_m": 110,
+       "praia_m": 190
+      },
+      {
+       "nome": "Padaria Bello Panne",
+       "distancia_m": 700,
+       "praia_m": 730
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Celestin Freinet",
+       "distancia_m": 750,
+       "praia_m": 670
+      },
+      {
+       "nome": "ETEC Praia Grande",
+       "distancia_m": 920,
+       "praia_m": 830
+      },
+      {
+       "nome": "Instituto Neymar jr",
+       "distancia_m": 940,
+       "praia_m": 1070
+      },
+      {
+       "nome": "Fortec",
+       "distancia_m": 1030,
+       "praia_m": 1100
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Bradesco",
+       "distancia_m": 780,
+       "praia_m": 840
+      }
+     ]
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Unimed Santos - Pronto Atendimento Praia Grande",
+       "distancia_m": 590,
+       "praia_m": 800
+      },
+      {
+       "nome": "Hospital IGESP Litoral",
+       "distancia_m": 690,
+       "praia_m": 900
+      },
+      {
+       "nome": "Hospital Municipal Irmã Dulce",
+       "distancia_m": 1200,
+       "praia_m": 990
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 5,
+     "itens": [
+      {
+       "nome": "Centro Comercial Beatrix Boulevard",
+       "distancia_m": 970,
+       "praia_m": 380
+      },
+      {
+       "nome": "Boqueirão Praia Shopping",
+       "distancia_m": 1280,
+       "praia_m": 70
+      },
+      {
+       "nome": "Litoral Plaza Shopping",
+       "distancia_m": 2700,
+       "praia_m": 1810
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "aviacao": {
+   "slug": "aviacao",
+   "nome": "Aviação",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 260,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Dia",
+       "distancia_m": 540,
+       "praia_m": 680
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Balneária",
+       "distancia_m": 1060,
+       "praia_m": 950
+      },
+      {
+       "nome": "Nova Tupy",
+       "distancia_m": 1140,
+       "praia_m": 10
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Colégio Adventista da Praia Grande",
+       "distancia_m": 630,
+       "praia_m": 330
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Hospital IGESP Litoral",
+       "distancia_m": 1730,
+       "praia_m": 900
+      },
+      {
+       "nome": "Unimed Santos - Pronto Atendimento Praia Grande",
+       "distancia_m": 1730,
+       "praia_m": 800
+      },
+      {
+       "nome": "Hospital Municipal Irmã Dulce",
+       "distancia_m": 2960,
+       "praia_m": 990
+      },
+      {
+       "nome": "Pronto Socorro Quietude",
+       "distancia_m": 3390,
+       "praia_m": 1150
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Centro Comercial Beatrix Boulevard",
+       "distancia_m": 2830,
+       "praia_m": 380
+      },
+      {
+       "nome": "Boqueirão Praia Shopping",
+       "distancia_m": 3100,
+       "praia_m": 70
+      },
+      {
+       "nome": "Litoral Plaza Shopping",
+       "distancia_m": 4490,
+       "praia_m": 1810
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "vila-tupi": {
+   "slug": "vila-tupi",
+   "nome": "Vila Tupi",
+   "centro_tipo": "beach",
+   "distancia_orla_m": 70,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Nova Tupy",
+       "distancia_m": 400,
+       "praia_m": 10
+      },
+      {
+       "nome": "Sujeirinha",
+       "distancia_m": 1190,
+       "praia_m": 1100
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": []
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Pronto Socorro Quietude",
+       "distancia_m": 2140,
+       "praia_m": 1150
+      },
+      {
+       "nome": "Hospital IGESP Litoral",
+       "distancia_m": 3270,
+       "praia_m": 900
+      },
+      {
+       "nome": "Unimed Santos - Pronto Atendimento Praia Grande",
+       "distancia_m": 3270,
+       "praia_m": 800
+      },
+      {
+       "nome": "Hospital Casa da Saúde",
+       "distancia_m": 3800,
+       "praia_m": 100
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Centro Comercial Beatrix Boulevard",
+       "distancia_m": 4320,
+       "praia_m": 380
+      },
+      {
+       "nome": "Boqueirão Praia Shopping",
+       "distancia_m": 4550,
+       "praia_m": 70
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "cidade-ocian": {
+   "slug": "cidade-ocian",
+   "nome": "Cidade Ocian",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 310,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 4,
+     "itens": [
+      {
+       "nome": "Cuca",
+       "distancia_m": 100,
+       "praia_m": 400
+      },
+      {
+       "nome": "Dia",
+       "distancia_m": 300,
+       "praia_m": 520
+      },
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 420,
+       "praia_m": 500
+      },
+      {
+       "nome": "Rede Krill",
+       "distancia_m": 1040,
+       "praia_m": 1230
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 5,
+     "itens": [
+      {
+       "nome": "Droga Raia",
+       "distancia_m": 70,
+       "praia_m": 380
+      },
+      {
+       "nome": "Farma Conde",
+       "distancia_m": 220,
+       "praia_m": 520
+      },
+      {
+       "nome": "Litoral Farma",
+       "distancia_m": 400,
+       "praia_m": 540
+      },
+      {
+       "nome": "Nova Farma",
+       "distancia_m": 1060,
+       "praia_m": 1300
+      },
+      {
+       "nome": "Drogaria Moreno",
+       "distancia_m": 1180,
+       "praia_m": 1350
+      }
+     ]
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Julipan",
+       "distancia_m": 1110,
+       "praia_m": 1400
+      },
+      {
+       "nome": "Pão Delicia",
+       "distancia_m": 1180,
+       "praia_m": 1470
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": []
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Itaú",
+       "distancia_m": 250,
+       "praia_m": 540
+      },
+      {
+       "nome": "Caixa Econômica Federal",
+       "distancia_m": 290,
+       "praia_m": 590
+      },
+      {
+       "nome": "Bradesco",
+       "distancia_m": 490,
+       "praia_m": 580
+      }
+     ]
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Pronto Socorro Quietude",
+       "distancia_m": 860,
+       "praia_m": 1150
+      },
+      {
+       "nome": "Hospital Casa da Saúde",
+       "distancia_m": 1890,
+       "praia_m": 100
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 0,
+     "itens": []
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "vila-mirim": {
+   "slug": "vila-mirim",
+   "nome": "Vila Mirim",
+   "centro_tipo": "beach",
+   "distancia_orla_m": 250,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Assaí Atacadista",
+       "distancia_m": 810,
+       "praia_m": 370
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Escola Municipal Governador Orestes Quércia",
+       "distancia_m": 1190,
+       "praia_m": 780
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Hospital Casa da Saúde",
+       "distancia_m": 550,
+       "praia_m": 100
+      },
+      {
+       "nome": "Pronto Socorro Quietude",
+       "distancia_m": 2050,
+       "praia_m": 1150
+      },
+      {
+       "nome": "UPA Samambaia",
+       "distancia_m": 3400,
+       "praia_m": 1030
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 0,
+     "itens": []
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "maracana": {
+   "slug": "maracana",
+   "nome": "Maracanã",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 470,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Mercado Extra",
+       "distancia_m": 180,
+       "praia_m": 600
+      },
+      {
+       "nome": "JD Pires",
+       "distancia_m": 650,
+       "praia_m": 640
+      },
+      {
+       "nome": "Supermercado São Jose Caiçara",
+       "distancia_m": 1100,
+       "praia_m": 570
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "Dois Corações",
+       "distancia_m": 440,
+       "praia_m": 600
+      },
+      {
+       "nome": "Panificadora Nossa Senhora de Praia Grande",
+       "distancia_m": 1200,
+       "praia_m": 610
+      }
+     ]
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Escola Municipal Ruth Vilaça Correia Leite Cardoso",
+       "distancia_m": 570,
+       "praia_m": 990
+      },
+      {
+       "nome": "Etec de Praia Grande - Extensão Balneário Maracanã",
+       "distancia_m": 590,
+       "praia_m": 1030
+      }
+     ]
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 3,
+     "itens": [
+      {
+       "nome": "Hospital Casa da Saúde",
+       "distancia_m": 1340,
+       "praia_m": 100
+      },
+      {
+       "nome": "UPA Samambaia",
+       "distancia_m": 1590,
+       "praia_m": 1030
+      },
+      {
+       "nome": "Pronto Socorro Quietude",
+       "distancia_m": 3470,
+       "praia_m": 1150
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 0,
+     "itens": []
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "vila-caicara": {
+   "slug": "vila-caicara",
+   "nome": "Vila Caiçara",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 390,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Extra",
+       "distancia_m": 170,
+       "praia_m": 550
+      }
+     ]
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 2,
+     "itens": [
+      {
+       "nome": "UPA Samambaia",
+       "distancia_m": 1190,
+       "praia_m": 1030
+      },
+      {
+       "nome": "Hospital Casa da Saúde",
+       "distancia_m": 3810,
+       "praia_m": 100
+      }
+     ]
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 0,
+     "itens": []
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "jardim-real": {
+   "slug": "jardim-real",
+   "nome": "Real",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 310,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 0,
+     "itens": []
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 0,
+     "itens": []
+    }
+   },
+   "consultado_em": "2026-11-09"
+  },
+  "florida": {
+   "slug": "florida",
+   "nome": "Flórida",
+   "centro_tipo": "administrative",
+   "distancia_orla_m": 170,
+   "categorias": {
+    "supermercado": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "farmacia": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "padaria": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "escola": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "banco": {
+     "raio_m": 1200,
+     "total": 0,
+     "itens": []
+    },
+    "saude": {
+     "raio_m": 4000,
+     "total": 0,
+     "itens": []
+    },
+    "shopping": {
+     "raio_m": 6000,
+     "total": 1,
+     "itens": [
+      {
+       "nome": "Mongaguá Praia Shopping",
+       "distancia_m": 5190,
+       "praia_m": 2830
+      }
+     ]
+    }
+   },
+   "consultado_em": "2026-11-09"
+  }
+ }
+}

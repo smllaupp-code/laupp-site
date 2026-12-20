@@ -1,0 +1,105 @@
+---
+// /portfolio/{id} — página pública da seleção de imóveis que o corretor manda ao cliente (portfólio do ImobDeal).
+// O ImobDeal devolve esse endereço (domínio do tenant = laupp.com.br) e a rota pública da API é GET /portfolio-case/{id}.
+// SEGURANÇA: o JSON do portfólio traz o imóvel completo (rua, número, unidade, coordenada). NADA disso é usado: do portfólio
+// só saem o título, o texto do corretor e o CÓDIGO de cada imóvel; os cartões vêm da listagem do site (já sanitizada).
+// Imóvel que não está publicado no site some da seleção. Página fora do Google (noindex) e sem cache de borda.
+import Base from '../../layouts/Base.astro';
+import CardImovel from '../../components/CardImovel.astro';
+import ErroAmigavel from '../../components/ErroAmigavel.astro';
+import Migalha from '../../components/Migalha.astro';
+import { config } from '../../lib/config';
+import { obterPortal, porCodigo } from '../../lib/dados';
+import type { ImovelCard } from '../../lib/modelo';
+import { marcarDegradado } from '../../lib/degradado';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+if (!/^[A-Za-z0-9_-]{3,15}$/.test(id)) return Astro.rewrite('/404');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+interface Corretor { nome: string; creci?: string; whatsapp?: string }
+let titulo = 'Seleção de imóveis para você';
+let texto = '';
+let corretor: Corretor | undefined;
+let cards: ImovelCard[] = [];
+let ausentes = 0;
+let estado: 'ok' | 'nao_achou' | 'erro' = 'ok';
+
+try {
+  const cfg = config();
+  const r = await fetch(`${cfg.apiBase}/portfolio-case/${id}`, {
+    headers: { 'x-tenant': cfg.tenant, accept: 'application/json' },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (r.status === 404 || r.status === 403) {
+    estado = 'nao_achou';
+  } else if (!r.ok) {
+    estado = 'erro';
+  } else {
+    const d = (await r.json()) as Record<string, unknown>;
+    // Título e descrição para o CLIENTE ficam em sharedLink (aba Link do CRM). d.name é o nome INTERNO do portfólio
+    // (costuma ser o nome completo do cliente): nunca vai para a página, o <title> nem a prévia do WhatsApp.
+    const sl = (d.sharedLink ?? {}) as Record<string, unknown>;
+    const texto1 = (...vs: unknown[]): string => { for (const v of vs) if (typeof v === 'string' && v.trim()) return v.trim(); return ''; };
+    const t = texto1(sl.title, d.title);
+    if (t) titulo = t.slice(0, 120);
+    texto = texto1(sl.description, d.description, d.messageText).slice(0, 600);
+    const u = d.user as Record<string, unknown> | undefined;
+    if (u && typeof u.fullName === 'string') {
+      const zap = [u.whatsapp, u.phone].map((x) => (typeof x === 'string' ? x.replace(/\D/g, '') : '')).find((x) => x.length >= 10) ?? '';
+      corretor = {
+        nome: u.fullName.slice(0, 80),
+        creci: typeof u.creci === 'string' ? u.creci.slice(0, 20) : undefined,
+        whatsapp: /^\d{10,13}$/.test(zap) ? (zap.length <= 11 ? `55${zap}` : zap) : undefined,
+      };
+    }
+    const itens = Array.isArray(d.items) ? (d.items as Record<string, unknown>[]) : [];
+    const codigos = itens
+      .map((i) => (i.building as Record<string, unknown> | undefined)?.code)
+      .filter((c): c is number => typeof c === 'number');
+    const portal = await obterPortal();
+    for (const c of codigos) {
+      const card = porCodigo(portal, c);
+      if (card) cards.push(card);
+      else ausentes += 1;
+    }
+  }
+} catch {
+  estado = 'erro';
+}
+
+if (estado === 'nao_achou') Astro.response.status = 404;
+else if (estado === 'erro') marcarDegradado(Astro);
+
+const msgZap = encodeURIComponent(`Olá! Vi a seleção "${titulo}" e quero conversar sobre os imóveis.`);
+---
+<Base titulo={`${titulo} | Samuel Laupp Imóveis`} descricao="Seleção de imóveis em Praia Grande preparada pelo corretor para você." noindex>
+  <Migalha itens={[{ nome: 'Seleção para você' }]} />
+  <div class="conteiner pagina-topo">
+    <h1>{titulo}</h1>
+    {texto && <p class="subtitulo">{texto}</p>}
+  </div>
+  {estado === 'erro' && <ErroAmigavel />}
+  {estado === 'nao_achou' && (
+    <section class="conteiner secao"><div class="vazio"><p>Esta seleção não está mais disponível. Fale com o corretor para receber uma nova.</p><a class="btn btn-borda" href="/imoveis">Ver imóveis</a></div></section>
+  )}
+  {estado === 'ok' && (
+    <section class="conteiner secao" aria-label="Imóveis da seleção">
+      {cards.length ? (
+        <div class="grade">{cards.map((c, n) => <CardImovel imovel={c} prioridade={n === 0} />)}</div>
+      ) : (
+        <div class="vazio"><p>Os imóveis desta seleção não estão mais anunciados. Fale com o corretor para ver opções atuais.</p><a class="btn btn-borda" href="/imoveis">Ver imóveis</a></div>
+      )}
+      {ausentes > 0 && cards.length > 0 && <p class="subtitulo">{ausentes === 1 ? '1 imóvel da seleção saiu do ar.' : `${ausentes} imóveis da seleção saíram do ar.`}</p>}
+      {corretor && (
+        <p class="subtitulo">
+          Seleção preparada por {corretor.nome}{corretor.creci ? ` (CRECI ${corretor.creci})` : ''}.
+          {corretor.whatsapp && <> <a class="btn" href={`https://wa.me/${corretor.whatsapp}?text=${msgZap}`} rel="noopener noreferrer">Falar no WhatsApp</a></>}
+        </p>
+      )}
+    </section>
+  )}
+</Base>

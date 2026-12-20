@@ -1,0 +1,35 @@
+---
+// /imoveis/{coleção} — páginas de intenção indexáveis (frente mar, vista mar, kitnet, 2 quartos, faixa de preço…).
+import PaginaLista from '../../components/PaginaLista.astro';
+import type { Portal } from '../../lib/modelo';
+import { obterPortal, porCodigo, urlImovel } from '../../lib/dados';
+import { canonicaDaColecao, colecaoPorSlug } from '../../lib/colecoes';
+import { marcarDegradado } from '../../lib/degradado';
+
+// 10/11/2026: o botão "Ver no site" do ImobDeal monta /imoveis/{id}-{título}-cod-{código}. Procura o imóvel pelo
+// código e manda direto para a página do site (1 salto). Imóvel fora do site: lista de imóveis (302).
+const linkImobdeal = /-cod-(\d{1,7})$/.exec(Astro.params.filtro ?? '');
+if (linkImobdeal) {
+  try {
+    const card = porCodigo(await obterPortal(), Number(linkImobdeal[1]));
+    if (card) return Astro.redirect(urlImovel(card), 301);
+  } catch {
+    /* API fora do ar: cai na lista */
+  }
+  return Astro.redirect('/imoveis', 302);
+}
+
+const colecao = colecaoPorSlug(Astro.params.filtro ?? '');
+if (!colecao) return Astro.rewrite('/404');
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+// Auditoria 09/11 (item P): conjunto igual ao de outra coleção (ou ao /imoveis) -> canonical para a preferida.
+const canonicoOutra = portal ? canonicaDaColecao(colecao, portal.imoveis) : undefined;
+---
+<PaginaLista portal={portal} colecao={{ caminho: `/imoveis/${colecao.slug}`, filtro: colecao.filtro, h1: colecao.h1, titulo: colecao.titulo, descricao: colecao.descricao, canonicoOutra }}>
+  <p slot="intro" class="subtitulo">{colecao.texto}</p>
+</PaginaLista>

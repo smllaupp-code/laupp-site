@@ -1,0 +1,501 @@
+---
+// Ficha do imóvel /imovel/{codigo}-{slug} (Onda A, item A6). Lê a listagem (cache 120 s) para achar o id e o detalhe (cache 300 s).
+// Endereço, CEP, unidade e coordenadas NUNCA chegam aqui: o detalhe passa pelo sanitizador (lista de permitidos).
+// Ordem: mosaico → âncoras → cabeçalho + fatos → descrição → características → prédio → região → financiamento → parecidos → "Não achou?".
+import Base from '../../layouts/Base.astro';
+import CardImovel from '../../components/CardImovel.astro';
+import Carrossel from '../../components/Carrossel.astro';
+import ErroAmigavel from '../../components/ErroAmigavel.astro';
+import FormLead from '../../components/FormLead.astro';
+import Galeria from '../../components/Galeria.astro';
+import FichaFaq from '../../components/FichaFaq.astro';
+import FichaBairro from '../../components/FichaBairro.astro';
+import { perguntasFicha } from '../../components/ficha_faq';
+import Icone from '../../components/Icone.astro';
+import Indisponivel from '../../components/Indisponivel.astro';
+import Simulador from '../../components/Simulador.astro';
+import { naoAceitaFinanciamento } from '../../lib/financiamento_texto';
+import MapaBairro from '../../components/MapaBairro.astro';
+import { taxaJuros, type TaxaJuros } from '../../lib/taxas';
+import type { ImovelCard, ImovelDetalhe, Portal } from '../../lib/modelo';
+import { obterDetalhe, obterPortal, parecidos as listarParecidos, porCodigo, recentes, urlImovel } from '../../lib/dados';
+import { capaDe, contatoDaFicha, imagemLargura, praiaTxt, precoPorM2, selosCard, srcset43 } from '../../lib/apoio';
+import { numero, plural, reais, reaisCentavos } from '../../lib/formatar';
+import { slugBairro } from '../../lib/bairros';
+import { MARCA, config } from '../../lib/config';
+import AvaliacoesGoogle from '../../components/AvaliacoesGoogle.astro';
+import { lerAvaliacoesGoogle } from '../../lib/avaliacoes';
+import { descricaoImovel, ORIGEM_CANONICA, schemaImovel, schemaTrilha, tituloImovelUnico } from '../../lib/seo';
+import { imoveisDoPredio, predioNoTexto } from '../../lib/predios';
+import { tituloAnuncio } from '../../lib/titulo_anuncio';
+import { CATALOGO_CARACS } from '../../lib/vitrine';
+import { caracteristicasExtrasDoCrm } from '../../lib/frescor';
+import '../../styles/correcoes_0911b.css';
+import { marcarDegradado } from '../../lib/degradado';
+import { ehRoboDePreviaDeLink } from '../../lib/robo_preview';
+
+const param = Astro.params.slug ?? '';
+const codigo = /^(\d{1,7})(?:-|$)/.exec(param)?.[1];
+if (!codigo) return Astro.rewrite('/404');
+
+let portal: Portal | undefined;
+let imovel: ImovelDetalhe | undefined;
+let card: ImovelCard | undefined;
+let estado: 'ok' | 'indisponivel' | 'erro' = 'ok';
+let erroDiag = '';
+const avaliacoesGoogle = await lerAvaliacoesGoogle();
+try {
+  portal = await obterPortal();
+  card = porCodigo(portal, Number(codigo));
+  if (!card) {
+    estado = 'indisponivel';
+  } else {
+    const canonico = urlImovel(card);
+    // Robô de pré-visualização (WhatsApp...) recebe a ficha direto no link curto: com 301 ele perde a foto e o título. A tag canonical aponta a URL completa.
+    if (Astro.url.pathname !== canonico && !ehRoboDePreviaDeLink(Astro.request.headers.get('user-agent'))) return Astro.redirect(canonico, 301);
+    const det = await obterDetalhe(card);
+    // rev15 (diagnóstico): de onde veio o dado e quão velho. Visível com `curl -I`; sem dado sensível.
+    if (det.ok && det.origem) Astro.response.headers.set('x-laupp-dado', `${det.origem}; idade=${det.obtidoEm === undefined ? 'n/d' : Math.max(0, Math.round((Date.now() - det.obtidoEm) / 1000))}s; atualizado=${det.imovel.atualizadoEm ?? 'n/d'}`);
+    if (det.ok) {
+      // Capa da curadoria primeiro (a foto reprovada nunca abre o mosaico); as demais seguem na ordem do ImobDeal.
+      const idDe = (u: string): string => u.split('/').slice(-2, -1)[0] ?? u;
+      const capaId = capaDe(card) ? idDe(capaDe(card)!) : '';
+      // O CRM manda a capa (mainPhoto) e de novo como fotos[0] com outro id: nos 12 imoveis conferidos fotos[0] e fotos[1] sao a MESMA imagem. Tira a segunda.
+      const semRepetida = det.imovel.fotos.filter((_, k) => !(k === 1 && det.imovel.fotos.length > 2));
+      const fotosOrd = [...semRepetida.filter((f) => idDe(f) === capaId), ...semRepetida.filter((f) => idDe(f) !== capaId)];
+      const vistos = new Set<string>();
+      imovel = { ...det.imovel, fotos: fotosOrd.filter((f) => { const k = idDe(f); if (vistos.has(k)) return false; vistos.add(k); return true; }) };
+    }
+    else estado = 'indisponivel'; // 404/403 do ImobDeal: sem nova tentativa
+  }
+} catch (e) {
+  console.error('laupp_ficha_erro', e instanceof Error ? (e.stack ?? e.message) : String(e));
+  erroDiag = e instanceof Error ? e.message : String(e);
+  estado = 'erro';
+}
+// P14: imóvel que saiu da listagem (vendido, alugado ou despublicado) = 410 Gone, com parecidos e noindex.
+// Fica fora do sitemap no mesmo ciclo (o sitemap só lista o que está na listagem).
+if (estado === 'indisponivel') Astro.response.status = 410;
+if (estado === 'erro') marcarDegradado(Astro);
+// Diagnóstico só fora da produção (prévia/teste): mostra a causa do 503 sem abrir log do Worker.
+if (estado === 'erro' && erroDiag && config().ambiente !== 'producao') Astro.response.headers.set('x-laupp-erro', erroDiag.replace(/[^\x20-\x7e]/g, '?').slice(0, 180));
+
+const origem = ORIGEM_CANONICA;
+const sugestoes = portal ? recentes(portal, 3).filter((s) => s.codigo !== Number(codigo)) : [];
+const corretorGeral = portal?.corretoresDaImobiliaria[0];
+const url = imovel ? `${origem}${urlImovel(imovel)}` : '';
+// Regra Samy x Samuel por preço (lib/contato.ts): venda abaixo do limite = Samy (assistente virtual); o resto = corretor.
+const contato = imovel ? contatoDaFicha(imovel, imovel.corretor) : undefined;
+const zap = contato?.link;
+const samy = contato?.samy === true;
+const praia = praiaTxt(imovel?.distanciaMar ?? card?.distanciaMar);
+const parecidos = portal && imovel ? listarParecidos(portal, imovel, 8) : [];
+const enviado = Astro.url.searchParams.get('enviado') === '1';
+// Simulador só para venda com preço público; a taxa vem do Banco Central com cache de 1 dia (nunca trava a página).
+const taxa: TaxaJuros | undefined = imovel && imovel.venda && !imovel.sobConsulta && imovel.preco ? await taxaJuros() : undefined;
+// 12/11/2026 (Samuel): imóvel que não aceita financiamento bancário não mostra o simulador. O campo do ImobDeal
+// vem desmarcado na maioria dos cadastros (ninguém preenche), então vale o que o anúncio diz no texto.
+const semFinanciamento = imovel ? naoAceitaFinanciamento([imovel.titulo, imovel.subtitulo ?? '', ...imovel.descricao].join(' ')) : false;
+const precoPrincipal = imovel ? (imovel.venda ? imovel.preco : imovel.precoAluguel) : null;
+const textoPreco = !imovel || imovel.sobConsulta || precoPrincipal === null ? 'Preço sob consulta' : `${reais(precoPrincipal)}${!imovel.venda ? '/mês' : ''}`;
+const textoPrecoCent = !imovel || imovel.sobConsulta || precoPrincipal === null ? 'Preço sob consulta' : `${reaisCentavos(precoPrincipal)}${!imovel.venda ? '/mês' : ''}`;
+const iniciais = (imovel?.corretor.nome ?? 'S L')
+  .split(' ')
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((p) => p[0])
+  .join('')
+  .toUpperCase();
+
+type IconeFato = 'regua' | 'cama' | 'chuveiro' | 'carro' | 'ondas' | 'olho' | 'predio';
+interface Fato { icone: IconeFato; v: string; r: string }
+const fatos: Fato[] = imovel
+  ? ([
+      imovel.areaPrivativa ? { icone: 'regua', v: `${numero(imovel.areaPrivativa)} m²`, r: 'área útil' } : undefined,
+      imovel.areaConstruida && !imovel.areaPrivativa ? { icone: 'regua', v: `${numero(imovel.areaConstruida)} m²`, r: 'área construída' } : undefined,
+      imovel.areaTotal && imovel.areaTotal !== imovel.areaPrivativa ? { icone: 'predio', v: `${numero(imovel.areaTotal)} m²`, r: 'área total (com área comum)' } : undefined,
+      imovel.areaTerreno ? { icone: 'regua', v: `${numero(imovel.areaTerreno)} m²`, r: 'terreno' } : undefined,
+      imovel.quartos !== undefined ? { icone: 'cama', v: String(imovel.quartos), r: imovel.quartos === 1 ? 'quarto' : 'quartos' } : undefined,
+      imovel.banheiros !== undefined ? { icone: 'chuveiro', v: String(imovel.banheiros), r: imovel.banheiros === 1 ? 'banheiro' : 'banheiros' } : undefined,
+      imovel.vagas !== undefined ? { icone: 'carro', v: String(imovel.vagas), r: imovel.vagas === 1 ? 'vaga' : 'vagas' } : undefined,
+      imovel.suites ? { icone: 'cama', v: String(imovel.suites), r: imovel.suites === 1 ? 'suíte' : 'suítes' } : undefined,
+      praia ? undefined : imovel.frenteMar ? { icone: 'ondas', v: 'Frente', r: 'para o mar' } : imovel.vistaMar ? { icone: 'olho', v: 'Vista', r: 'para o mar' } : undefined,
+      imovel.andar ? (imovel.andar.endsWith('andar') ? { icone: 'predio', v: imovel.andar.replace(' andar', ''), r: 'andar' } : { icone: 'predio', v: imovel.andar.charAt(0).toUpperCase() + imovel.andar.slice(1), r: 'pavimento' }) : undefined,
+    ].filter((x) => !!x) as Fato[]).slice(0, 6)
+  : [];
+
+// Condições de pagamento: selos próprios na lateral do preço (guia: campos podem vir omitidos).
+const pagamento = imovel
+  ? [
+      imovel.aceitaFinanciamento ? 'Aceita financiamento' : undefined,
+      imovel.aceitaParcelamento ? 'Aceita parcelamento direto' : undefined,
+      imovel.aceitaPermuta ? 'Aceita permuta' : undefined,
+    ].filter((x): x is string => !!x)
+  : [];
+const condicoes = imovel
+  ? [
+      imovel.mobiliado ? 'Mobiliado' : imovel.semiMobiliado ? 'Semimobiliado' : undefined,
+      imovel.decorado ? 'Decorado' : undefined,
+      imovel.aceitaPet ? 'Aceita animais' : undefined,
+      imovel.naPlanta ? 'Na planta' : undefined,
+    ].filter((x): x is string => !!x)
+  : [];
+// Características: tira o que já está na ficha (quartos, suítes, banheiros, vagas) e o que já está no bloco do preço (financiamento, parcelamento, permuta).
+const RE_FICHA = /^(\d+\s+(dormit|quarto|su[ií]te|banheiro|vaga)|aceita (financiamento|parcelamento|permuta))/i;
+const daApi = imovel ? imovel.caracteristicas.filter((c) => !RE_FICHA.test(c)).map((c) => c.charAt(0).toUpperCase() + c.slice(1)) : [];
+const jaTem = (c: string): boolean => daApi.some((d) => d.toLowerCase().startsWith(c.toLowerCase()));
+const caracteristicas = [...new Set([...condicoes.filter((c) => !jaTem(c)), ...daApi])];
+// A6: agrupadas em Internas · Condomínio e lazer · Extras (o contrato traz textos livres; agrupo por palavra-chave).
+const RE_LAZER = /piscina|academia|sal[aã]o|sauna|playground|zelador|elevador|acessibilidade|portaria|churrasqueira|jogos|festas|brinquedoteca|coworking|bicicl|quadra|[áa]rea de lazer|gourmet|espa[cç]o|jardim|gerador|c[âa]mera|cftv|interfone|vigil/i;
+const RE_EXTRA = /^(aceita|vista|frente|quadra do mar|na planta|mobiliad|semimobiliad|decorad)/i;
+const gruposTexto = [
+  { nome: 'Internas', itens: caracteristicas.filter((c) => !RE_LAZER.test(c) && !RE_EXTRA.test(c)) },
+  { nome: 'Condomínio e lazer', itens: caracteristicas.filter((c) => RE_LAZER.test(c) && !RE_EXTRA.test(c)) },
+  { nome: 'Extras', itens: caracteristicas.filter((c) => RE_EXTRA.test(c)) },
+].filter((g) => g.itens.length > 0);
+// v5: com a API Vitrine no ar, as características vêm estruturadas (37 chaves em 4 grupos); sem ela, o agrupamento por texto acima.
+const NOMES_GRUPO = { imovel: 'Internas', condominio: 'Externas', lazer: 'Lazer', negocio: 'Extras' } as const;
+const estruturadas = imovel?.carac ?? [];
+const gruposEstrut = (Object.keys(NOMES_GRUPO) as (keyof typeof NOMES_GRUPO)[])
+  .map((g) => ({ nome: NOMES_GRUPO[g], itens: CATALOGO_CARACS.filter((c) => c.grupo === g && estruturadas.includes(c.chave)).map((c) => c.rotulo) }))
+  .filter((g) => g.itens.length > 0);
+// rev15: a Vitrine manda no que cobre; o que o CRM tem a mais (ex.: aceita pet, ventilador) entra num grupo extra em vez de sumir.
+const extrasCrm = caracteristicasExtrasDoCrm(caracteristicas, gruposEstrut.flatMap((g) => g.itens));
+const gruposCarac = gruposEstrut.length > 0 ? (extrasCrm.length > 0 ? [...gruposEstrut, { nome: 'Outras', itens: extrasCrm }] : gruposEstrut) : gruposTexto;
+const cadastradoEm = imovel?.criadoEm ? new Date(imovel.criadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+
+const titulo = imovel
+  ? tituloImovelUnico(imovel, portal?.imoveis ?? [])
+  : estado === 'indisponivel'
+    ? 'Imóvel não está mais disponível'
+    : 'Imóveis em Praia Grande';
+// B11: description montada por campos, sem reticências no meio da frase.
+const descricao = imovel
+  ? descricaoImovel(imovel, textoPreco)
+  : 'Este imóvel não está mais disponível. Veja outras opções em Praia Grande com o corretor Samuel Laupp.';
+// P8: imóvel → página do prédio quando o título, o subtítulo ou a descrição citam um prédio do lote (mesmo bairro).
+const predio = imovel ? predioNoTexto([imovel.titulo, imovel.subtitulo ?? '', ...imovel.descricao].join(' '), slugBairro(imovel.bairro)) : undefined;
+const unidadesPredio = predio && portal ? imoveisDoPredio(portal.imoveis, predio, slugBairro).length : 0;
+const trilha = imovel
+  ? [
+      { nome: 'Início', url: `${origem}/` },
+      { nome: 'Imóveis', url: `${origem}/imoveis` },
+      ...(imovel.bairro ? [{ nome: imovel.bairro, url: `${origem}/bairro/${slugBairro(imovel.bairro)}` }] : []),
+      { nome: `Cód. ${imovel.codigo}`, url },
+    ]
+  : [];
+const m2 = imovel ? precoPorM2(imovel) : undefined;
+const selos = imovel ? selosCard(imovel) : [];
+const ancoras = imovel
+  ? [
+      { id: 'fotos', r: 'Fotos' },
+      { id: 'detalhes', r: 'Detalhes' },
+      ...(gruposCarac.length > 0 || imovel.construtora ? [{ id: 'caracteristicas', r: 'Características' }] : []),
+      { id: 'regiao', r: 'Região' },
+      ...(taxa && imovel.preco ? [{ id: 'financiamento', r: 'Financiamento' }] : []),
+      ...(parecidos.length > 0 ? [{ id: 'parecidos', r: 'Parecidos' }] : []),
+    ]
+  : [];
+---
+<Base
+  titulo={titulo}
+  descricao={descricao}
+  canonico={imovel ? urlImovel(imovel) : undefined}
+  imagem={imovel?.fotos[0] ? imagemLargura(imovel.fotos[0], 1200, 630) : undefined}
+  imagemW={imovel?.fotos[0] ? 1200 : undefined}
+  imagemH={imovel?.fotos[0] ? 630 : undefined}
+  noindex={!imovel}
+  esquemas={imovel ? [schemaImovel(imovel, url), schemaTrilha(trilha)] : []}
+  corretorGeral={imovel?.corretor ?? corretorGeral}
+  zapFlutuante={true}
+  zapLink={samy ? zap : undefined}
+>
+  {imovel?.fotos[0] && <link slot="head" rel="preload" as="image" href={imagemLargura(imovel.fotos[0], 1280, 960)} imagesrcset={srcset43(imovel.fotos[0], [640, 960, 1280])} imagesizes="(max-width: 720px) 100vw, 50vw" fetchpriority="high" />}
+  {estado === 'erro' && <ErroAmigavel h1 />}
+  {estado === 'indisponivel' && <Indisponivel sugestoes={sugestoes} />}
+  {
+    imovel && (
+      <>
+        <div class="so-impressao" aria-hidden="true">
+          <img src="/v/logo-navy.eadc9cf384.webp" width="220" height="40" alt="Samuel Laupp, corretor de imóveis" />
+          <p>{MARCA.nome} · CRECI-SP {MARCA.creci} · {MARCA.telefoneVisivel}</p>
+        </div>
+        <Galeria imovel={imovel} fotos={imovel.fotos} video={imovel.video} />
+        <div class="preco-topo-cel" aria-label="Valores do imóvel">
+          <p class:list={['preco-topo-valor', { 'preco-consulta': textoPreco === 'Preço sob consulta' }]}>{textoPreco}</p>
+          {pagamento.length > 0 && (
+            <ul class="preco-topo-selos">
+              {pagamento.map((c) => <li>{c}</li>)}
+            </ul>
+          )}
+        </div>
+        <div class="conteiner imovel-wrap">
+          <article class="imovel-principal" aria-labelledby="imovel-titulo" data-codigo-imovel={imovel.codigo} data-view-item={JSON.stringify({ item_id: String(imovel.codigo), item_name: imovel.titulo, item_category: imovel.categoriaRotulo, item_category2: imovel.bairro ?? '', price: precoPrincipal ?? 0 })}>
+            <div class="imovel-cabeca" id="detalhes">
+              <nav aria-label="Você está em">
+                <ol class="trilha">
+                  <li><a href="/">Início</a></li>
+                  <li aria-hidden="true">/</li>
+                  <li><a href="/imoveis">{imovel.categoriaRotulo}s {imovel.venda ? 'à venda' : 'para alugar'}</a></li>
+                  {imovel.bairro && (
+                    <>
+                      <li aria-hidden="true">/</li>
+                      <li><a href={`/bairro/${slugBairro(imovel.bairro)}`}>{imovel.bairro}</a></li>
+                    </>
+                  )}
+                </ol>
+              </nav>
+              <h1 id="imovel-titulo">{tituloAnuncio({ categoriaRotulo: imovel.categoriaRotulo, quartos: imovel.quartos, frenteMar: imovel.frenteMar, vistaMar: imovel.vistaMar, bairro: imovel.bairro })}</h1>
+              {praia && <p class="ficha-praia"><Icone nome="ondas" tamanho={18} traco={1.6} /> {praia}</p>}
+              {(imovel.condominio || imovel.iptuMensal || m2) && (
+                <ul class="preco-cel preco-cel-custos custos-etq" aria-label="Valores e código do imóvel">
+                  {m2 && <li>{reais(m2)}/m²</li>}
+                  {imovel.condominio && <li><span class="custos-etq-r">Condomínio</span> {reaisCentavos(imovel.condominio)}</li>}
+                  {imovel.iptuMensal && <li><span class="custos-etq-r">IPTU</span> {reaisCentavos(imovel.iptuMensal)}</li>}
+                  <li><span class="custos-etq-r">Cód.</span> {imovel.codigo}</li>
+                </ul>
+              )}
+            </div>
+
+            <p class="ficha-chip-linha"><span class="ficha-chip-cod">Código {imovel.codigo}</span>{imovel.bairro && <span class="ficha-chip-loc">{imovel.bairro}, Praia Grande - SP</span>}</p>
+            <nav class="ficha-abas" aria-label="Seções da ficha">
+              <a href="#desc-titulo" aria-current="true">Detalhes</a>
+              {(gruposCarac.length > 0 || imovel.construtora) && <a href="#caracteristicas">Características</a>}
+              {taxa && imovel.preco && !semFinanciamento && <a href="#financiamento">Financiamento</a>}
+              <a href="#regiao">Região</a>
+              <a href="#perguntas">Perguntas</a>
+              <a href="#parecidos">Parecidos</a>
+              <a href="#contato">Contato</a>
+            </nav>
+
+            {fatos.length > 0 && (
+              <ul class="fatos" aria-label="Ficha do imóvel">
+                {fatos.map((it) => (
+                  <li>
+                    <Icone nome={it.icone} tamanho={24} traco={1.5} />
+                    <span class="fato-v">{it.v}</span>
+                    <span class="fato-r">{it.r}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {imovel.descricao.length > 0 && (
+              <section class="descricao" aria-labelledby="desc-titulo">
+                <h2 id="desc-titulo">Sobre o imóvel</h2>
+                <div class="desc-texto desc--corte" data-desc id="desc-texto">
+                  {imovel.descricao.map((p) => (
+                    <p>{p}</p>
+                  ))}
+                </div>
+                <button type="button" class="ler-mais" data-ler-mais aria-expanded="false" aria-controls="desc-texto" hidden>Ler mais</button>
+              </section>
+            )}
+
+            {(gruposCarac.length > 0 || imovel.construtora) && (
+              <section id="caracteristicas" aria-labelledby="carac-titulo">
+                <h2 id="carac-titulo">Características</h2>
+                {imovel.construtora && <p class="construtora">Construtora: <strong>{imovel.construtora}</strong></p>}
+                {gruposCarac.map((g) => (
+                  <div class="carac-grupo">
+                    <h3>{g.nome}</h3>
+                    <ul class="caracs">
+                      {g.itens.map((c) => (
+                        <li>
+                          <Icone nome="ok" tamanho={16} traco={2} />
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {imovel.unidades.length > 0 && (
+              <section aria-labelledby="unid-titulo">
+                <h2 id="unid-titulo">Apartamentos disponíveis</h2>
+                <div class="tabela-rolagem">
+                  <table class="unidades">
+                    <thead>
+                      <tr>
+                        <th scope="col">Apartamento</th>
+                        <th scope="col">Quartos</th>
+                        <th scope="col">Área</th>
+                        <th scope="col">Preço</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {imovel.unidades.map((u) => (
+                        <tr>
+                          <td>{u.titulo ?? (u.codigo ? `Cód. ${u.codigo}` : '—')}</td>
+                          <td>{u.quartos ?? '—'}</td>
+                          <td>{u.areaPrivativa ? `${numero(u.areaPrivativa)} m²` : '—'}</td>
+                          <td>{reais(u.preco)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {imovel.plantas.length > 0 && (
+              <section aria-labelledby="plantas-titulo">
+                <h2 id="plantas-titulo">Plantas</h2>
+                <div class="grade">
+                  {imovel.plantas.map((pl, n) => (
+                    <img src={imagemLargura(pl, 800)} width="800" height="600" loading="lazy" decoding="async" alt={`Planta ${n + 1} — ${imovel.titulo}`} class="planta-img" />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {taxa && imovel.preco && !semFinanciamento && (
+              <div id="financiamento">
+                <Simulador preco={imovel.preco} taxa={taxa} codigo={imovel.codigo} />
+              </div>
+            )}
+
+            <FichaBairro bairro={imovel.bairro} qtd={portal?.imoveis.filter((x) => x.bairro === imovel.bairro).length} />
+            <FichaFaq perguntas={perguntasFicha(imovel, { textoPreco, praia, semFinanciamento })} />
+            {cadastradoEm && <p class="ficha-data">Anúncio de {cadastradoEm}</p>}
+
+          </article>
+
+          <aside class="lateral" aria-label="Preço e contato" id="contato" data-contato>
+            <div class="lateral-topo">
+              <span>Código</span>
+              <span>{imovel.codigo}</span>
+            </div>
+            <p class:list={['preco', 'preco-lateral', { 'preco-consulta': textoPreco === 'Preço sob consulta' }]}>
+              <span class="rot-valor">Valor</span>
+              <span class="lateral-valor-linha">
+                <span>{textoPreco}</span>
+                {m2 && <span class="lateral-m2">{reais(m2)}/m²</span>}
+              </span>
+            </p>
+            {(imovel.condominio || imovel.iptuMensal || (imovel.venda && imovel.aluguel && imovel.precoAluguel)) && (
+              <dl class="custos">
+                {imovel.venda && imovel.aluguel && imovel.precoAluguel && !imovel.sobConsulta && (
+                  <>
+                    <dt>Aluguel</dt>
+                    <dd>{reais(imovel.precoAluguel)}/mês</dd>
+                  </>
+                )}
+                {imovel.condominio && (
+                  <>
+                    <dt>Condomínio</dt>
+                    <dd>{reaisCentavos(imovel.condominio)}/mês</dd>
+                  </>
+                )}
+                {imovel.iptuMensal && (
+                  <>
+                    <dt>IPTU</dt>
+                    <dd>{reaisCentavos(imovel.iptuMensal)}/mês</dd>
+                  </>
+                )}
+              </dl>
+            )}
+            {pagamento.length > 0 && <ul class="lateral-selos" aria-label="Condições de pagamento">{pagamento.map((c) => <li>{c}</li>)}</ul>}
+            {samy ? (
+              <div class="corretor corretor--samy">
+                <span class="iniciais" aria-hidden="true">S</span>
+                <span>
+                  <span class="corretor-nome">Samy - Assistente</span>
+                </span>
+              </div>
+            ) : (
+            <div class="corretor">
+              {imovel.corretor.foto && !/avatar|default|placeholder|sem-foto|no-photo|silhueta|user\.png/i.test(imovel.corretor.foto) ? (
+                <>
+                  <img
+                    src={imovel.corretor.foto}
+                    alt={`Foto de ${imovel.corretor.nome}`}
+                    width="56"
+                    height="56"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false;"
+                  />
+                  <span class="iniciais iniciais--ouro" aria-hidden="true" hidden>
+                    {iniciais || 'SL'}
+                  </span>
+                </>
+              ) : (
+                <span class="iniciais iniciais--ouro" aria-hidden="true">
+                  {iniciais || 'SL'}
+                </span>
+              )}
+              <span>
+                <span class="corretor-nome">{imovel.corretor.nome}</span>
+                <span class="corretor-creci">Corretor responsável</span>
+                <a class="corretor-tel" href={MARCA.telefoneLink}>{MARCA.telefoneVisivel}</a>
+                <a class="corretor-nota" href={MARCA.perfilGoogle} rel="noopener noreferrer" target="_blank"><span aria-hidden="true">★</span> {MARCA.notaGoogle} · {MARCA.avaliacoesGoogle} avaliações no Google</a>
+              </span>
+            </div>
+            )}
+            {zap && (
+              <a class="btn btn-whats" href={zap} rel="noopener noreferrer" target="_blank">
+                <Icone nome="zap" tamanho={20} traco={1.6} /> Conversar no WhatsApp
+              </a>
+            )}
+            <a class="btn btn-borda lateral-visita" href="#ligamos" data-abrir-visita>Agendar visita</a>
+            <div class="lateral-ligamos" id="ligamos">
+              <p class="lateral-ligamos-t">Ligamos para você</p>
+              <FormLead codigo={imovel.codigo} enviado={enviado} contexto="imovel" botao="Quero que me liguem" />
+            </div>
+            <p class="compartilhar-cp">Compartilhar:
+              <a href={`https://wa.me/?text=${encodeURIComponent(url)}`} rel="noopener noreferrer" target="_blank">WhatsApp</a> ·
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener noreferrer" target="_blank">Facebook</a>
+            </p>
+          </aside>
+        </div>
+
+        {avaliacoesGoogle.length > 0 && <AvaliacoesGoogle avaliacoes={avaliacoesGoogle} compacto id="aval-ficha-titulo" />}
+        {parecidos.length > 0 && (
+          <section class="parecidos" id="parecidos" aria-labelledby="parecidos-titulo">
+            <div class="conteiner secao">
+              <h2 class="secao-titulo" id="parecidos-titulo">Imóveis parecidos</h2>
+              <hr class="filete" />
+              <Carrossel rotulo="Imóveis parecidos">
+                {parecidos.map((p) => (
+                  <div class="carrossel-item">
+                    <CardImovel imovel={p} />
+                  </div>
+                ))}
+              </Carrossel>
+              {imovel.bairro && (
+                <p class="centro-acao">
+                  <a class="btn btn-borda" href={`/bairro/${slugBairro(imovel.bairro)}`}>Mais imóveis em {imovel.bairro}</a>
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section class="nao-achou" aria-labelledby="nao-achou-titulo">
+          <div class="conteiner nao-achou-in">
+            <div>
+              <h2 id="nao-achou-titulo">Não achou o que procura?</h2>
+              <p>Deixe seu telefone. Eu aviso quando entrar um imóvel assim.</p>
+            </div>
+            <FormLead contexto="perfil" botao="Quero ser avisado" mensagem="" curto />
+          </div>
+        </section>
+
+        <div class="barra-fixa" data-barra-fixa>
+          <p class="barra-fixa-preco">
+            <strong>{textoPreco}</strong>
+          </p>
+          {zap && <a class="btn btn-whats barra-fixa-zap" href={zap} rel="noopener noreferrer" target="_blank" aria-label={samy ? 'Falar com a Samy no WhatsApp' : 'Chamar no WhatsApp'}><Icone nome="zap" tamanho={20} traco={1.6} /><span class="barra-txt">WhatsApp</span></a>}
+          <a class="btn btn-ouro" href="#contato" data-abrir-visita>Agendar visita</a>
+        </div>
+
+
+        <p class="so-impressao so-impressao--pe" aria-hidden="true">Endereço informado no agendamento da visita · {url}</p>
+      </>
+    )
+  }
+  {imovel && <script>import '../../scripts/ficha.ts';</script>}
+</Base>

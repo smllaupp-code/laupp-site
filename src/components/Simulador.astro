@@ -1,0 +1,122 @@
+---
+// Simulador de financiamento (SAC e Price) na página do imóvel à venda. Taxa média do Banco Central (SGS 20772)
+// vem do servidor (cache de 1 dia). O cálculo roda no aparelho; nada é enviado. Aviso: simulação, sujeita ao banco.
+import type { TaxaJuros } from '../lib/taxas';
+import { reais } from '../lib/formatar';
+
+interface Props {
+  preco: number;
+  taxa: TaxaJuros;
+  codigo?: number;
+  /** Home: bloco aberto, sem cabeçalho recolhível, com botão de WhatsApp. */
+  aberto?: boolean;
+  whatsapp?: string;
+}
+const { preco, taxa, codigo, aberto = false, whatsapp } = Astro.props;
+const entradaPadrao = Math.round(preco * 0.2);
+// 09/11: campos de dinheiro em texto com milhar ("750.000") e "R$" na frente; o script lê só os dígitos.
+const milhar = (n: number): string => Math.round(n).toLocaleString('pt-BR');
+---
+<details class="simulador sim-recolhivel" data-simulador open={aberto}>
+  <summary class="sim-resumo"><h2 id="sim-titulo">Simular financiamento</h2><span class="sim-resumo-dica">Abrir simulador</span></summary>
+  <div class="sim-corpo">
+  <p class="sim-nota">{aberto ? 'Taxa de exemplo' : 'Taxa média do mercado'}: <strong>{taxa.anual.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% ao ano</strong> (referência {taxa.referencia}). Ajuste os valores:</p>
+  <div class="sim-campos">
+    <label class="campo">Valor do imóvel
+      <span class="sim-moeda"><span class="sim-moeda-pre">R$</span><input type="text" name="valor" value={milhar(preco)} inputmode="numeric" autocomplete="off" maxlength="15" data-moeda /></span>
+    </label>
+    <label class="campo">Entrada
+      <span class="sim-moeda"><span class="sim-moeda-pre">R$</span><input type="text" name="entrada" value={milhar(entradaPadrao)} inputmode="numeric" autocomplete="off" maxlength="15" data-moeda /></span>
+    </label>
+    <label class="campo">Prazo (anos)
+      <input type="number" name="anos" min="5" max="35" step="1" value="30" inputmode="numeric" />
+    </label>
+    <label class="campo">Juros (% ao ano)
+      <input type="number" name="taxa" min="1" max="30" step="0.01" value={taxa.anual} inputmode="decimal" />
+    </label>
+  </div>
+  <div class="sim-sliders">
+    <div class="sim-slider">
+      <div class="sim-slider-t"><label for="sim-entrada-r">Entrada</label><output data-out="entrada-r" for="sim-entrada-r">20%</output></div>
+      <input id="sim-entrada-r" type="range" name="entrada_r" min="0" max="80" step="5" value="20" />
+    </div>
+    <div class="sim-slider">
+      <div class="sim-slider-t"><label for="sim-anos-r">Prazo</label><output data-out="anos-r" for="sim-anos-r">30 anos</output></div>
+      <input id="sim-anos-r" type="range" name="anos_r" min="5" max="35" step="1" value="30" />
+    </div>
+  </div>
+  <dl class="sim-resultado" aria-live="polite" data-sim-resultado>
+    <dt>Valor financiado</dt><dd data-r="financiado">{reais(preco - entradaPadrao)}</dd>
+    <dt>Price (parcela fixa)</dt><dd data-r="price">—</dd>
+    <dt>SAC (1ª → última parcela)</dt><dd data-r="sac">—</dd>
+    <dt>Juros no total (Price)</dt><dd data-r="juros-price">—</dd>
+    <dt>Juros no total (SAC)</dt><dd data-r="juros-sac">—</dd>
+  </dl>
+  <p class="sim-aviso">Simulação aproximada, sem seguros e taxas do banco, sujeita à análise de crédito. {aberto ? 'Simulação, não é proposta. ' : ''}Para uma proposta real, fale com o corretor: ele indica o banco e ajuda com o FGTS.{codigo ? ` Cód. ${codigo}.` : ''}</p>
+  {whatsapp && <p class="sim-cta"><a class="btn btn-ouro" href={whatsapp} rel="noopener" target="_blank">Simular com o Samuel no WhatsApp</a></p>}
+  </div>
+</details>
+<script>
+  import { simular } from '../lib/taxas';
+  import { mascaraMoeda, milhar, soDigitos } from '../scripts/busca_util';
+  const caixa = document.querySelector<HTMLElement>('[data-simulador]');
+  if (caixa) {
+    // Máscara de milhar enquanto digita (registrada no campo, roda antes do "input" da caixa abaixo).
+    mascaraMoeda(caixa);
+    const f = (n: string) => caixa.querySelector<HTMLInputElement>(`input[name="${n}"]`);
+    // Dinheiro: só os dígitos ("750.000" → 750000). Prazo e juros seguem como campo numérico.
+    const reaisDe = (n: string): number => Number(soDigitos(f(n)?.value ?? '')) || 0;
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const r = (n: string) => caixa.querySelector<HTMLElement>(`[data-r="${n}"]`);
+    const escrever = (n: string, texto: string): void => {
+      const el = r(n);
+      if (el) el.textContent = texto;
+    };
+    const calcular = () => {
+      const valor = reaisDe('valor');
+      const entrada = Math.min(reaisDe('entrada'), valor);
+      const anos = Math.min(Math.max(Number(f('anos')?.value) || 30, 1), 35);
+      const taxa = Math.min(Math.max(Number(f('taxa')?.value) || 0, 0), 30);
+      const financiado = valor - entrada;
+      if (financiado <= 0) {
+        escrever('financiado', brl.format(0));
+        ['price', 'sac', 'juros-price', 'juros-sac'].forEach((k) => escrever(k, '—'));
+        return;
+      }
+      const s = simular(financiado, taxa, anos * 12);
+      escrever('financiado', brl.format(financiado));
+      escrever('price', `${brl.format(s.price)}/mês`);
+      escrever('sac', `${brl.format(s.sacPrimeira)} → ${brl.format(s.sacUltima)}`);
+      escrever('juros-price', brl.format(s.jurosPrice));
+      escrever('juros-sac', brl.format(s.jurosSac));
+    };
+    // Controles deslizantes de entrada (% do valor) e prazo (anos) andam junto com os campos.
+    const rEntrada = f('entrada_r');
+    const rAnos = f('anos_r');
+    // Parte já percorrida da trilha em navy (CSS lê --pct; setProperty via CSSOM é permitido pela CSP).
+    const pintar = (el: HTMLInputElement | null): void => {
+      if (!el) return;
+      const min = Number(el.min) || 0;
+      const max = Number(el.max) || 100;
+      el.style.setProperty('--pct', `${((Number(el.value) - min) / Math.max(1, max - min)) * 100}%`);
+    };
+    const sincronizar = (origem: EventTarget | null) => {
+      const valor = reaisDe('valor');
+      if (origem === rEntrada && rEntrada) f('entrada')!.value = milhar(String(Math.round((valor * Number(rEntrada.value)) / 100 / 1000) * 1000));
+      if (origem === rAnos && rAnos) f('anos')!.value = rAnos.value;
+      if (origem !== rEntrada && rEntrada && valor > 0) rEntrada.value = String(Math.min(80, Math.round((reaisDe('entrada') / valor) * 20) * 5));
+      if (origem !== rAnos && rAnos) rAnos.value = String(Math.min(35, Math.max(5, Number(f('anos')?.value) || 30)));
+      const so = (n: string) => caixa.querySelector<HTMLElement>(`[data-out="${n}"]`);
+      if (rEntrada && so('entrada-r')) so('entrada-r')!.textContent = `${rEntrada.value}%`;
+      if (rAnos && so('anos-r')) so('anos-r')!.textContent = `${rAnos.value} anos`;
+      pintar(rEntrada);
+      pintar(rAnos);
+    };
+    caixa.addEventListener('input', (ev) => {
+      sincronizar(ev.target);
+      calcular();
+    });
+    sincronizar(null);
+    calcular();
+  }
+</script>

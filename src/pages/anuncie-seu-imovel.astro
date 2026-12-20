@@ -1,0 +1,72 @@
+---
+// /anuncie-seu-imovel — captação curta de proprietário (vender ou alugar). Contexto "captacao:anuncie":
+// mesma entrega do /anunciar (roleta de CAPTAÇÃO + Imob8 + e-mail), com aceite LGPD obrigatório e WhatsApp.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import FormLead from '../components/FormLead.astro';
+import { MARCA } from '../lib/config';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { ORIGEM_CANONICA, schemaTrilha } from '../lib/seo';
+
+const enviado = Astro.url.searchParams.get('enviado') === '1';
+const bairros = [...BAIRROS_FIXOS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+const TIPOS = ['Apartamento', 'Kitnet / studio', 'Cobertura', 'Casa', 'Casa em condomínio', 'Sobrado', 'Terreno', 'Comercial'];
+const zap = `https://wa.me/${MARCA.whatsappPadrao}?text=${encodeURIComponent('Olá, Samuel! Quero anunciar meu imóvel em Praia Grande.')}`;
+const trilha = schemaTrilha([
+  { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+  { nome: 'Anuncie seu imóvel', url: `${ORIGEM_CANONICA}/anuncie-seu-imovel` },
+]);
+---
+<Base faixa="Anuncie seu imóvel"
+  titulo="Anuncie seu imóvel em Praia Grande | Samuel Laupp"
+  descricao="Vai vender ou alugar em Praia Grande? Conte sobre o imóvel em 1 minuto e o corretor Samuel Laupp chama no WhatsApp com a avaliação."
+  canonico="/anuncie-seu-imovel"
+  esquemas={[trilha]}
+>
+  <Migalha itens={[{ nome: 'Anuncie seu imóvel' }]} />
+  <div class="conteiner pagina-interna anuncie-grade">
+    <div class="anuncie-esq">
+      <h2 class="anuncie-titulo">Anuncie seu imóvel em Praia Grande</h2>
+      <p class="anuncie-sub">Preencha em 1 minuto. O corretor chama no WhatsApp, avalia sem custo e anuncia com fotos reais.</p>
+      <ol class="anuncie-passos">
+        <li><strong>1.</strong> Você conta o básico (sem endereço exato).</li>
+        <li><strong>2.</strong> O corretor chama no WhatsApp e combina a visita de avaliação.</li>
+        <li><strong>3.</strong> Com o seu OK, o imóvel é anunciado e acompanhado até a escritura.</li>
+      </ol>
+      <a class="btn btn-borda" href={zap} rel="noopener noreferrer" target="_blank">Prefiro chamar no WhatsApp</a>
+    </div>
+    <section class="anuncie-form" aria-labelledby="anuncie-form-titulo" id="contato">
+      <h2 id="anuncie-form-titulo">Conte sobre o seu imóvel</h2>
+      <FormLead contexto="captacao:anuncie" enviado={enviado} botao="Quero anunciar" mensagem="Olá, quero anunciar meu imóvel em Praia Grande.">
+        <Fragment slot="extras">
+          <label class="campo">Vender ou alugar?
+            <select name="negocio"><option value="vender">Vender</option><option value="alugar">Alugar</option><option value="vender ou alugar">Vender ou alugar</option></select>
+          </label>
+          <label class="campo">Tipo do imóvel
+            <select name="tipo_imovel">{TIPOS.map((t) => <option value={t}>{t}</option>)}</select>
+          </label>
+          <label class="campo">Bairro
+            <select name="bairro_interesse">
+              <option value="">Escolha o bairro</option>
+              {bairros.map((b) => <option value={b.nome}>{b.nome}</option>)}
+              <option value="outro">Outro bairro</option>
+            </select>
+          </label>
+          <label class="anuncie-lgpd"><input type="checkbox" name="lgpd" value="sim" required /> <span>Autorizo o corretor Samuel Laupp a entrar em contato pelo WhatsApp sobre o meu imóvel (LGPD). <a href="/privacidade">Política de privacidade</a>.</span></label>
+        </Fragment>
+      </FormLead>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .anuncie-grade { display: grid; gap: 32px; grid-template-columns: 1fr; padding-block: 24px 56px; }
+  @media (min-width: 900px) { .anuncie-grade { grid-template-columns: 1.1fr 1fr; align-items: start; } }
+  .anuncie-titulo { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; margin: 0 0 12px; }
+  .anuncie-sub { font-size: 1.125rem; margin: 0 0 20px; }
+  .anuncie-passos { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; }
+  .anuncie-form { background: var(--superficie, #fff); border: 1px solid rgba(0,0,0,.1); border-radius: 12px; padding: 20px; }
+  .anuncie-form h2 { margin: 0 0 12px; font-size: 1.25rem; }
+  .anuncie-lgpd { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9375rem; margin: 8px 0 12px; }
+  .anuncie-lgpd input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+</style>

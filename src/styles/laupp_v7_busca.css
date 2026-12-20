@@ -1,0 +1,63 @@
+/* v7 frente B (19/12/2026, Engenheiro): abas Comprar/Vender, "Todos os tipos" sem corte, busca completa no celular, rótulo do código. */
+html body .busca4-bloco .b7-abas { display: flex; gap: 4px; padding: 0 clamp(10px, 1.4vw, 16px); margin: 0 0 -1px; position: relative; z-index: 1; }
+html body .b7-aba { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; font: 600 1rem/1 var(--fonte-texto, inherit); color: #14282c; background: rgba(255, 255, 255, 0.72); border: 1px solid #d5dde0; border-bottom: 0; border-radius: 12px 12px 0 0; text-decoration: none; cursor: pointer; }
+html body .b7-aba[aria-selected='true'] { background: #fff; color: #14282c; box-shadow: inset 0 3px 0 #a8844c; }
+html body .b7-aba:hover:not([aria-selected='true']) { background: #fff; }
+html body .b7-aba:focus-visible { outline: 2px solid #14282c; outline-offset: 2px; }
+
+/* "Todos os tipos" cortado: menos recuo para o ícone, coluna maior, fonte levemente menor */
+html body .busca4 .b4-campo { padding-left: 46px; padding-right: 8px; }
+html body .busca4 .b4-ico { left: 14px; }
+html body .busca4 .combo-val, html body .busca4 .combo-val b { white-space: nowrap; overflow: visible; text-overflow: clip; font-size: 0.95rem; }
+html body .busca4 .combo summary { padding-right: 14px !important; }
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade, html body .busca4 .b4-grade { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.3fr) minmax(0, 0.95fr) minmax(0, 1.6fr) !important; }
+}
+
+/* código: destaque discreto */
+html body .b4-codigo { position: relative; flex-wrap: wrap; border-top: 1px solid #e3e8ea; margin-top: 10px; padding-top: 10px; }
+html body .b7-cod-rot { flex: 0 0 100%; margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: #14282c; }
+html body .b7-cod-rot::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #a8844c; vertical-align: middle; }
+
+/* celular: busca completa (Tipo, Bairro, Quartos, Valor) em grade de 2 colunas */
+@media (max-width: 720px) {
+  html body .hero3 .hero3-titulo, html body .hero3[data-hero-titulo] .hero3-titulo { white-space: normal !important; text-align: left; font-size: clamp(2.1rem, 9.2vw, 2.7rem) !important; line-height: 1.08; max-width: 100%; overflow-wrap: break-word; }
+  html body .busca4-bloco .b4-grade { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px 10px; }
+  html body .busca4-bloco .b4-valor { grid-column: 1 / -1; }
+  html body .busca4-bloco .b4-extra, html body .js .busca4-bloco:not(.b4-aberto) .b4-extra { display: block !important; }
+  html body .js .busca4-bloco:not(.b4-aberto) .b4-codigo { display: flex !important; }
+  html body .busca4 .b4-mais, html body .js .b4-mais { display: none !important; }
+  html body .busca4 .b4-minmax { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html body .busca4 .b4-ver { width: 100%; min-height: 56px; font-size: 1.05rem; }
+  html body .busca4-bloco { max-width: 100%; box-sizing: border-box; }
+  html body .busca4 .combo-val, html body .busca4 .combo-val b { font-size: 0.92rem; }
+  html body .b7-aba { flex: 1 1 0; }
+}
+
+/* v7b (Engenheiro, 19/12): correções após ver as fotos. Código: uma linha (campo + lupa), sem rótulo duplicado (a faixa 'Já tem o código?' fica abaixo). */
+html body .b4-codigo { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 10px; }
+html body .b4-codigo .b7-cod-rot { display: none; }
+html body .b4-codigo input { flex: 1 1 auto; min-width: 0; }
+html body .b4-codigo .b4-cod-btn { flex: 0 0 auto; }
+@media (max-width: 720px) {
+  html body .busca4 .b4-campo { position: relative; display: block; padding: 0 !important; min-height: 0; border: 0 !important; background: none !important; }
+  html body .busca4 .b4-ico { display: none !important; }
+  html body .busca4 .b4-rot { display: block; position: static !important; margin: 0 0 4px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a6a2e; }
+  html body .busca4 .b4-campo :is(select, summary, .combo) { width: 100% !important; max-width: 100%; box-sizing: border-box; min-height: 48px; }
+  html body .busca4 .b4-campo select, html body .busca4 .b4-campo summary { border: 1px solid #cfd8da; border-radius: 10px; padding: 0 12px !important; display: flex; align-items: center; justify-content: space-between; background: #fff; font-size: 0.95rem; }
+  html body .busca4 .combo-val { overflow: hidden !important; text-overflow: ellipsis; white-space: nowrap; }
+  html body .busca4 .b4-minmax input { width: 100% !important; min-width: 0; box-sizing: border-box; min-height: 48px; border: 1px solid #cfd8da; border-radius: 10px; padding: 0 12px; }
+  html body .busca4 .b4-grade { padding: 4px 0; }
+}
+@media (max-width: 720px) {
+  html body .busca4-bloco .b4-quartos { grid-column: 1 / -1; }
+  html body .busca4-bloco .b4-codigo input { width: calc(100% - 58px) !important; flex: 1 1 0; }
+  html body .busca4-bloco .b4-codigo { margin-top: 12px; padding-top: 12px; }
+}
+
+/* v7c (Engenheiro, 19/12): contraste do titulo no celular; borda do campo Minimo sem corte */
+@media (max-width: 720px) {
+  html body .hero3 .hero3-titulo, html body .hero3[data-hero-titulo] .hero3-titulo { color: #fff !important; text-shadow: 0 2px 14px rgba(8, 20, 24, 0.75), 0 1px 3px rgba(8, 20, 24, 0.6); }
+  html body .busca4 .b4-minmax { overflow: visible; }
+  html body .busca4 .b4-minmax input { border-radius: 10px !important; border-right: 1px solid #cfd8da !important; }
+}

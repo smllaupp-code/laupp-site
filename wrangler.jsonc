@@ -1,0 +1,15 @@
+// Só para desenvolvimento local (astro dev). O deploy de teste no Pages usa .deploy/wrangler.toml gerado por scripts/publicar_teste.mjs.
+{
+  "name": "laupp-site-dev",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "assets": { "directory": "./dist/client", "binding": "ASSETS" },
+  "vars": {
+    "AMBIENTE": "dev",
+    "LEAD_DRY_RUN": "1",
+    "SAMY_ATIVA": "0",
+    "IMOBDEAL_FONTE": "local",
+    "COOKIE_DEMO": "1"
+  }
+}

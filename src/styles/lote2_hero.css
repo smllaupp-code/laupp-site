@@ -1,0 +1,397 @@
+/* ============================================================================================================
+   LOTE 2 VISUAL (08/11/2026): hero de tela cheia, cabeçalho transparente sobre a foto (só a home), H1 com acento,
+   cartão de busca em UMA linha (PC) e aviso de cookies compacto na cor da marca.
+   Última folha: vence as anteriores. Só estrutura/função; nenhuma cor nova (navy #0e2a38, dourado #c1a075 / #d9c09a / #8a6a2e).
+   ============================================================================================================ */
+
+/* UM só branco para texto e bordas sobre a foto/navy (antes: 1, 0,92 e 0,94 de alfa = 3 cores) */
+:root { --branco-hero: #fff; }
+
+/* ---------- cabeçalho transparente sobre o hero (a regra .topo--sobre-hero vem de ondaA.css) ---------- */
+.js .topo--sobre-hero:not(.topo--solido) { border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.js .topo--sobre-hero:not(.topo--solido) .menu > a { text-shadow: 0 1px 8px rgba(8, 24, 34, 0.45); }
+.js .topo--sobre-hero:not(.topo--solido) .menu > a[aria-current='page'] { box-shadow: inset 0 -2px var(--dourado); }
+
+/* ---------- hero: 100svh (mín. 640, máx. 900 no PC) ---------- */
+.hero3 { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: clamp(640px, 100svh, 900px); isolation: isolate; background: var(--navy); }
+.hero3::before { display: none; }
+.hero3 .hero3-foto { object-position: center 42%; }
+/* overlay navy: topo e base mais fechados (legibilidade do menu e do cartão), faixa central ~42 % */
+.hero3::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14, 42, 56, 0.6) 0%, rgba(14, 42, 56, 0.42) 24%, rgba(14, 42, 56, 0.36) 50%, rgba(14, 42, 56, 0.44) 72%, rgba(14, 42, 56, 0.68) 100%); }
+.hero3-in { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: calc(var(--topo-alt) + 24px); padding-bottom: 56px; }
+.hero3-bloco { width: min(1040px, 100%); display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; }
+
+.hero3-eyebrow { margin: 0 0 18px; font: 600 var(--fs-1)/1.3 var(--fonte-texto); letter-spacing: 0.18em; text-transform: uppercase; color: var(--branco-hero); text-shadow: 0 1px 8px rgba(8, 24, 34, 0.5); }
+.hero3 .hero3-titulo { margin: 0; text-align: center; max-width: none; white-space: normal; font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--fs-6); line-height: 1.08; letter-spacing: -0.015em; color: var(--branco-hero); text-shadow: 0 2px 22px rgba(8, 24, 34, 0.5); }
+.hero3-acento { display: block; color: var(--dourado-claro); }
+.hero3-sub { margin: 20px 0 0; max-width: 40em; font: 400 var(--fs-4)/1.5 var(--fonte-texto); color: var(--branco-hero); text-shadow: 0 1px 10px rgba(8, 24, 34, 0.5); }
+
+/* ---------- cartão de busca ---------- */
+.busca4-bloco { width: 100%; max-width: 1040px; margin-top: 40px; padding: 8px 8px 0; gap: 0; background: #fff; border-radius: var(--r-2); box-shadow: var(--sh-3); text-align: left; }
+.busca4 { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; }
+.b4-grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 0.85fr) minmax(0, 1.1fr); gap: 0; flex: 1 1 auto; }
+.b4-campo { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 72px; padding: 10px 12px 10px 54px; border-left: 1px solid var(--cor-borda); }
+.b4-campo:first-child { border-left: 0; }
+.b4-ico { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); display: inline-flex; color: var(--cor-preco); pointer-events: none; }
+.b4-ico svg { display: block; }
+.busca4 .b4-rot { margin: 0 0 4px !important; font: 600 var(--fs-1)/1.2 var(--fonte-texto) !important; letter-spacing: 0.12em !important; text-transform: uppercase; color: var(--cor-preco) !important; }
+.b4-campo select, .b4-campo input, .busca4 .combo summary, .b4-minmax input { min-height: 28px !important; height: auto; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background-color: transparent !important; font: 500 var(--fs-3)/1.4 var(--fonte-texto) !important; color: var(--cor-texto); box-shadow: none; }
+.b4-campo select { padding-right: 20px !important; background-position: right 0 center !important; }
+.busca4 .combo summary { padding-right: 20px !important; background-position: right 0 center !important; }
+.busca4 .combo-val, .busca4 .combo-val b { font-size: var(--fs-3); font-weight: 500; }
+.b4-minmax { display: flex; align-items: center; }
+.b4-minmax input { width: 50%; min-width: 0; }
+.b4-minmax input:last-child { padding-left: 12px !important; border-left: 1px solid var(--cor-borda) !important; margin-left: 12px; }
+.b4-campo :focus-visible, .busca4 .combo summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 5px; border-radius: var(--r-1); }
+.busca4 .b4-ver { flex: 0 0 auto; align-self: center; min-width: 196px; min-height: 56px; margin: 8px 8px 8px 12px; padding: 0 28px; border-radius: var(--r-2); font: 700 var(--fs-2)/1 var(--fonte-texto); letter-spacing: 0.1em; text-transform: uppercase; background: var(--navy); border: 1px solid var(--navy); color: var(--branco); }
+.busca4 .b4-ver:hover { background: var(--navy-90); border-color: var(--navy-90); }
+
+/* busca por código: linha secundária discreta, sem botão concorrente */
+.b4-codigo { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 6px 12px 6px 20px; border-top: 1px solid var(--cor-borda); border-radius: 0; box-shadow: none; background: none; }
+.b4-codigo input { flex: 0 1 340px; min-height: 40px; padding: 0 4px; border: 0; border-radius: 0; background: transparent; font: 400 var(--fs-2) var(--fonte-texto); color: var(--cor-texto); box-shadow: none; }
+.b4-codigo input:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: var(--r-1); }
+.b4-cod-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 40px; padding: 0; border: 1px solid var(--cor-borda-campo); border-radius: var(--r-2); background: transparent; color: var(--navy); cursor: pointer; }
+.b4-cod-btn:hover { background: var(--areia); }
+.b4-cod-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+/* ---------- celular ---------- */
+@media (max-width: 720px) {
+  .hero3 { min-height: 100svh; justify-content: flex-start; }
+  .hero3 .hero3-foto { object-position: 30% 50%; }
+  .hero3-in { align-items: flex-start; padding: calc(var(--topo-alt) + 16px) 16px 24px; }
+  .hero3-bloco { width: 100%; }
+  .hero3-eyebrow { margin-bottom: 12px; }
+  .hero3 .hero3-titulo { font-size: var(--fs-5); white-space: normal; max-width: none; }
+  .hero3-sub { margin-top: 12px; font-size: var(--fs-3); line-height: 1.45; }
+  .busca4-bloco { margin-top: 28px; padding: 16px 16px 14px; border-radius: var(--r-2); }
+  .busca4 { display: block; }
+  .b4-grade { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .b4-campo { display: block; min-height: 0; padding: 0; border-left: 0; }
+  .b4-ico { display: none; }
+  .busca4 .b4-rot { margin: 0 0 6px !important; font-size: var(--fs-1) !important; letter-spacing: 0.1em !important; }
+  .b4-campo select, .b4-campo input, .busca4 .combo summary, .b4-minmax input { min-height: 52px !important; padding: 0 14px !important; border: 1px solid var(--cor-borda-campo) !important; border-radius: var(--r-2) !important; background-color: #fff !important; font-size: var(--fs-3) !important; }
+  .b4-campo select, .busca4 .combo summary { padding-right: 34px !important; background-position: right 14px center !important; }
+  .b4-minmax input:first-child { border-radius: var(--r-2) 0 0 var(--r-2) !important; border-right: 0 !important; }
+  .b4-minmax input:last-child { margin-left: 0; padding-left: 14px !important; border-left: 1px solid var(--cor-borda-campo) !important; border-radius: 0 var(--r-2) var(--r-2) 0 !important; }
+  .busca4 .b4-ver { width: 100%; min-width: 0; min-height: 56px; margin: 16px 0 0; font-size: var(--fs-2); }
+  .js .b4-mais { min-height: 48px; margin-top: 4px; }
+  .b4-codigo { padding: 12px 0 0; margin-top: 8px; }
+  .b4-codigo input { flex: 1 1 auto; min-height: 52px; padding: 0 14px; border: 1px solid var(--cor-borda-campo); border-radius: var(--r-2); font-size: var(--fs-3); }
+  .b4-cod-btn { width: 52px; height: 52px; }
+}
+
+/* ---------- aviso de cookies: compacto, cor da marca (texto e botões inalterados) ---------- */
+#cc-main .cm.cm--box { background: var(--navy) !important; color: var(--branco) !important; border: 0 !important; border-top: 1px solid rgba(255, 255, 255, 0.12) !important; box-shadow: var(--sh-2) !important; }
+#cc-main .cm .cm__desc { color: var(--branco-hero) !important; font-size: var(--fs-2) !important; line-height: 1.4 !important; }
+#cc-main .cm .cm__desc a, #cc-main .cm .cm__link-group, #cc-main .cm .cm__btn[data-role='show'] { color: var(--dourado-claro) !important; }
+#cc-main .cm .cm__btn[data-role='all'] { background: var(--dourado) !important; border-color: var(--dourado) !important; color: var(--navy) !important; border-radius: var(--r-2) !important; font-weight: 700 !important; }
+#cc-main .cm .cm__btn[data-role='necessary'] { background: transparent !important; border: 1px solid var(--branco-hero) !important; color: var(--branco-hero) !important; border-radius: var(--r-2) !important; text-decoration: none !important; }
+#cc-main .cm .cm__btn[data-role='show'] { background: transparent !important; border-color: transparent !important; text-decoration: underline; }
+@media (min-width: 721px) {
+  #cc-main .cm.cm--box { padding: 8px max(24px, calc((100vw - 1164px) / 2 + 16px)) !important; }
+  #cc-main .cm .cm__btns { gap: 8px !important; }
+  #cc-main .cm .cm__btn { flex: 0 0 auto !important; min-height: 40px !important; padding: 0 20px !important; font-size: var(--fs-2) !important; }
+}
+@media (max-width: 720px) {
+  #cc-main .cm.cm--box { padding: 10px 16px 12px !important; }
+  #cc-main .cm .cm__body { gap: 6px !important; }
+  #cc-main .cm .cm__desc { font-size: var(--fs-2) !important; line-height: 1.35 !important; }
+  #cc-main .cm .cm__btns { flex-direction: row !important; flex-wrap: nowrap !important; gap: 8px !important; padding: 0 !important; width: 100% !important; }
+  #cc-main .cm .cm__btn { margin: 0 !important; flex: 1 1 0 !important; min-width: 0 !important; min-height: 44px !important; padding: 0 8px !important; font-size: var(--fs-2) !important; }
+  #cc-main .cm .cm__btn[data-role='all'] { min-width: 0 !important; min-height: 44px !important; font-size: var(--fs-2) !important; }
+}
+
+/* ============================================================================================================
+   LOTE 2b (08/11/2026): título em 2 variantes (data-hero-titulo), overlay só onde há texto, faixa de destaques sobre o hero.
+   Variante padrão e foto: src/lib/curadoria.ts (HERO_TITULO_VARIANTE, HERO_FOTO).
+   ============================================================================================================ */
+
+/* Lora 700 e Inter 800 já existem nos mesmos arquivos variáveis (eixo wght 400-700 e 100-900); só amplia a faixa declarada. */
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/fonts/lora-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Lora'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/fonts/lora-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ---------- título: serif (Lora 700) | sans (Inter 800) ---------- */
+.hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--fs-6); line-height: 1.06; letter-spacing: -0.01em; }
+.hero3[data-hero-titulo='sans'] .hero3-titulo { font-family: var(--fonte-texto); font-weight: 800; font-size: var(--fs-6); line-height: 1.04; letter-spacing: -0.02em; }
+@media (max-width: 720px) {
+  .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { font-size: var(--fs-5); }
+  .hero3[data-hero-titulo='sans'] .hero3-titulo { font-size: var(--fs-5); }
+}
+
+/* ---------- overlay: véu navy LOCAL atrás do bloco de texto (eyebrow, H1, subtítulo); o resto do céu fica limpo ---------- */
+.hero3::after { background:
+  radial-gradient(ellipse 36% 34% at 50% 31%, rgba(14, 42, 56, 0.8) 0%, rgba(14, 42, 56, 0.76) 62%, rgba(14, 42, 56, 0) 100%),
+  linear-gradient(180deg, rgba(14, 42, 56, 0.5) 0%, rgba(14, 42, 56, 0) 20%, rgba(14, 42, 56, 0) 62%, rgba(14, 42, 56, 0.5) 100%); }
+.hero3 .hero3-titulo { text-shadow: 0 2px 4px rgba(8, 24, 34, 0.55), 0 2px 26px rgba(8, 24, 34, 0.55); }
+.hero3-acento { text-shadow: 0 1px 3px rgba(8, 24, 34, 0.7), 0 2px 22px rgba(8, 24, 34, 0.6); }
+@media (max-width: 720px) {
+  .hero3::after { background:
+    linear-gradient(180deg, rgba(14, 42, 56, 0.8) 0%, rgba(14, 42, 56, 0.76) 48%, rgba(14, 42, 56, 0.3) 68%, rgba(14, 42, 56, 0.16) 86%, rgba(14, 42, 56, 0.3) 100%); }
+}
+
+/* ---------- faixa "Imóveis em destaque": PC sobe sobre a base do hero ---------- */
+.hero3-in { padding-bottom: 200px; }
+.dest-hero { position: relative; z-index: 3; margin-top: -176px; padding-bottom: 8px; }
+.dest-hero-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; height: 42px; }
+.dest-hero-cab h2 { margin: 0; font: 700 var(--fs-1)/1.2 var(--fonte-texto); letter-spacing: 0.16em; text-transform: uppercase; color: var(--branco); text-shadow: 0 1px 10px rgba(8, 24, 34, 0.7); }
+.dest-hero-todos { font: 600 var(--fs-2)/1.2 var(--fonte-texto); color: var(--branco); text-decoration: none; text-shadow: 0 1px 10px rgba(8, 24, 34, 0.7); border-bottom: 1px solid var(--dourado-claro); padding-bottom: 2px; }
+.dest-hero-todos:hover { color: var(--dourado-claro); }
+.dest-hero-todos:focus-visible, .dest-card:focus-visible { outline: 3px solid var(--dourado-claro); outline-offset: 3px; border-radius: var(--r-2); }
+.dest-hero-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.dest-hero-lista li { min-width: 0; }
+.dest-card { display: flex; flex-direction: column; height: 100%; background: #fff; border-radius: var(--r-2); overflow: hidden; color: var(--cor-texto); text-decoration: none; box-shadow: var(--sh-3); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.dest-card:hover { transform: translateY(-3px); box-shadow: var(--sh-3); }
+.dest-card img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; background: var(--areia); }
+.dest-card-corpo { display: flex; flex-direction: column; gap: 3px; padding: 14px 18px 18px; }
+.dest-card-bairro { font: 600 var(--fs-1)/1.3 var(--fonte-texto); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cp-ouro-texto); }
+.dest-card-preco { font: 700 var(--fs-4)/1.25 var(--fonte-titulo); color: var(--navy); }
+.dest-card-titulo { font: 400 var(--fs-2)/1.4 var(--fonte-texto); color: var(--cor-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .dest-card { transition: none; } .dest-card:hover { transform: none; } }
+
+/* celular: sem sobreposição; trilho horizontal com scroll-snap logo abaixo da dobra, texto escuro sobre a areia */
+@media (max-width: 720px) {
+  .hero3-in { padding-bottom: 24px; }
+  .dest-hero { margin-top: 0; padding: 24px 0 4px; }
+  .dest-hero-cab { height: auto; margin-bottom: 12px; }
+  .dest-hero-cab h2 { color: var(--navy); text-shadow: none; }
+  .dest-hero-todos { color: var(--navy); text-shadow: none; font-size: var(--fs-2); }
+  .dest-hero-lista { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; margin: 0 -16px; padding: 4px 16px 16px; -webkit-overflow-scrolling: touch; }
+  .dest-hero-lista li { flex: 0 0 280px; scroll-snap-align: start; }
+}
+
+/* altura do hero: o conteúdo manda; deixa a faixa de destaques aparecer na primeira tela */
+@media (min-width: 721px) { .hero3 { min-height: clamp(600px, calc(100svh - 160px), 760px); } }
+@media (max-width: 720px) { .hero3 { min-height: 0; } .hero3-in { padding-bottom: 32px; } .dest-hero-cab h2, .dest-hero-todos { white-space: nowrap; } .dest-hero-cab h2 { font-size: var(--fs-1); } .dest-hero-todos { font-size: var(--fs-1); } }
+
+/* banner de cookies no celular: Aceito, Recusar e Preferências lado a lado, mesma altura (44 px) e alinhados */
+@media (max-width: 720px) {
+  #cc-main .cm .cm__btn-group { display: flex !important; flex: 1 1 auto !important; flex-direction: row !important; gap: 8px !important; align-items: stretch !important; margin: 0 !important; }
+  #cc-main .cm .cm__btn-group:first-child { flex: 2 1 0 !important; }
+  #cc-main .cm .cm__btn-group + .cm__btn-group { flex: 1 1 0 !important; }
+  #cc-main .cm .cm__btn, #cc-main .cm .cm__btn[data-role='show'], #cc-main .cm .cm__btn[data-role='all'], #cc-main .cm .cm__btn[data-role='necessary'] { display: inline-flex !important; align-items: center; justify-content: center; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 6px !important; font-size: var(--fs-1) !important; line-height: 1 !important; box-sizing: border-box !important; }
+  #cc-main .cm .cm__btns { align-items: stretch !important; }
+}
+
+/* ============================================================================================================
+   LOTE 2d (08/11/2026): hero imersivo alinhado à esquerda (margem do logo), gradiente navy contínuo (sem halo),
+   destaques FORA do hero (primeira seção abaixo, fundo claro), cabeçalho com menu completo + "Fale conosco".
+   Foto ativa e posição do recorte: src/lib/curadoria.ts (HERO_VERSAO, HERO_POSICAO). Só tokens existentes.
+   ============================================================================================================ */
+
+/* ---------- hero ---------- */
+.hero3 { min-height: clamp(640px, 100svh, 820px); align-items: stretch; justify-content: flex-end; }
+.hero3 .hero3-foto { object-position: var(--hero-pos-pc, center 50%); }
+/* UM gradiente navy contínuo sobre a foto toda: esquerda -> direita (leitura do texto) + baixo -> cima (busca) + topo leve (menu) */
+.hero3::after { background:
+  linear-gradient(90deg, rgba(14, 42, 56, 0.84) 0%, rgba(14, 42, 56, 0.66) 36%, rgba(14, 42, 56, 0.28) 66%, rgba(14, 42, 56, 0.04) 100%),
+  linear-gradient(0deg, rgba(14, 42, 56, 0.7) 0%, rgba(14, 42, 56, 0.3) 28%, rgba(14, 42, 56, 0) 52%),
+  linear-gradient(180deg, rgba(14, 42, 56, 0.5) 0%, rgba(14, 42, 56, 0) 20%); }
+.hero3-in { width: 100%; align-items: flex-start; justify-content: flex-end; padding-top: calc(var(--topo-alt) + 40px); padding-bottom: 64px; }
+.hero3-bloco { width: min(1160px, 100%); align-items: flex-start; text-align: left; }
+.hero3-eyebrow { margin-bottom: 20px; }
+.hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { text-align: left; font-size: clamp(3rem, 1rem + 5.6vw, 5.75rem); line-height: 1.04; text-shadow: 0 2px 4px rgba(8, 24, 34, 0.45); }
+.hero3-acento { text-shadow: 0 1px 3px rgba(8, 24, 34, 0.55); }
+.hero3-sub { margin-top: 20px; max-width: 34em; font-size: var(--fs-4); text-shadow: 0 1px 6px rgba(8, 24, 34, 0.5); }
+.busca4-bloco { margin-top: 36px; }
+@media (min-width: 721px) { .busca4-bloco { max-width: 1120px; } .b4-grade { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 0.95fr) minmax(0, 1.3fr); } .busca4 .b4-ver { min-width: 168px; padding: 0 20px; } .busca4-bloco { max-width: 1160px; } }
+@media (max-width: 720px) {
+  .hero3 { min-height: max(100svh, 760px); justify-content: flex-start; }
+  .hero3 .hero3-foto { object-position: var(--hero-pos-cel, 50% 50%); }
+  .hero3::after { background:
+    linear-gradient(90deg, rgba(14, 42, 56, 0.4) 0%, rgba(14, 42, 56, 0) 100%),
+    linear-gradient(180deg, rgba(14, 42, 56, 0.86) 0%, rgba(14, 42, 56, 0.74) 30%, rgba(14, 42, 56, 0.3) 46%, rgba(14, 42, 56, 0.1) 60%, rgba(14, 42, 56, 0.6) 100%); }
+  .hero3-in { flex: 1 1 auto; padding: calc(var(--topo-alt) + 24px) 16px 28px; justify-content: flex-start; }
+  .hero3-bloco { flex: 1 1 auto; }
+  .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { font-size: var(--fs-6); }
+  .hero3-sub { font-size: var(--fs-3); }
+  .busca4-bloco { margin-top: auto; }
+}
+
+/* rótulos da busca: contraste AA sobre o cartão branco (placeholders e valor padrão legíveis) */
+.busca4 .combo-val, .busca4 select, .busca4 .combo-val--ativo { color: var(--navy); }
+.b4-minmax input::placeholder, .b4-codigo input::placeholder { color: var(--cinza-texto); opacity: 1; }
+.busca4 .b4-rot { color: var(--cp-ouro-texto) !important; }
+.b4-campo { min-height: 76px; }
+
+/* ---------- destaques: seção própria abaixo do hero, fundo claro ---------- */
+.dest-hero { margin-top: 0; padding: 72px 0 80px; background: var(--areia); }
+.dest-hero-cab { height: auto; align-items: flex-end; margin-bottom: 28px; }
+.dest-hero-cab h2, .dest-hero-cab h2 { font: 700 var(--fs-5)/1.15 var(--fonte-titulo); letter-spacing: -0.005em; text-transform: none; color: var(--cor-titulo); text-shadow: none; }
+.dest-hero-todos { color: var(--cor-titulo); text-shadow: none; border-bottom-color: var(--dourado); }
+.dest-hero-todos:hover { color: var(--cor-preco); }
+.dest-hero-todos:focus-visible, .dest-card:focus-visible { outline-color: var(--navy); }
+.dest-card { background: var(--cor-superficie); border: 1px solid var(--cor-borda); box-shadow: var(--sh-2); }
+.dest-card:hover { box-shadow: var(--sh-3); }
+.dest-card-bairro { color: var(--cor-preco); }
+.dest-card-preco { color: var(--cor-titulo); }
+@media (max-width: 720px) {
+  .dest-hero { padding: 48px 0 56px; }
+  .dest-hero-cab { align-items: flex-end; }
+  .dest-hero-cab h2 { font-size: var(--fs-5); white-space: normal; }
+  .dest-hero-todos { font-size: var(--fs-2); }
+}
+
+/* ---------- cabeçalho como produto: menu completo + "Fale conosco" (WhatsApp) ---------- */
+.topo .topo-fale { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; margin-left: 8px; border-radius: var(--r-3); font: 600 var(--fs-2)/1 var(--fonte-texto); letter-spacing: 0.02em; text-transform: none; text-decoration: none; background: transparent; border: 1.5px solid var(--navy); color: var(--navy); white-space: nowrap; }
+.topo .topo-fale:hover { background: var(--navy); color: var(--branco); filter: none; }
+.topo .topo-fale:focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }
+.js .topo--sobre-hero:not(.topo--solido) .topo-fale { border-color: rgba(255, 255, 255, 0.75); color: var(--branco); background: rgba(14, 42, 56, 0.4); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.js .topo--sobre-hero:not(.topo--solido) .topo-fale:hover { background: var(--whatsapp); border-color: var(--whatsapp); color: var(--branco); }
+:root[data-theme='dark'] .topo:not(.topo--sobre-hero) .topo-fale, :root[data-theme='dark'] .topo--solido .topo-fale { border-color: var(--dourado-claro); color: var(--dourado-claro); }
+.menu-desk > a { white-space: nowrap; }
+@media (max-width: 1100px) { .menu > a { padding: 0 8px; font-size: var(--fs-2); } }
+.rodape-credito { margin: 0 0 8px; font-size: var(--fs-1); opacity: 0.9; }
+.rodape-credito a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 1024px) { .topo .topo-fale { display: none; } }
+
+/* foto (a) Pexels, céu claro: gradiente da esquerda mais fechado para manter H1/dourado >= 3 e texto >= 4,5 */
+@media (min-width: 721px) {
+  .hero3[data-hero-foto='a']::after { background:
+    linear-gradient(90deg, rgba(14, 42, 56, 0.94) 0%, rgba(14, 42, 56, 0.88) 40%, rgba(14, 42, 56, 0.56) 68%, rgba(14, 42, 56, 0.12) 100%),
+    linear-gradient(0deg, rgba(14, 42, 56, 0.7) 0%, rgba(14, 42, 56, 0.3) 28%, rgba(14, 42, 56, 0) 52%),
+    linear-gradient(180deg, rgba(14, 42, 56, 0.5) 0%, rgba(14, 42, 56, 0) 20%); }
+}
+
+/* ============================================================================================================
+   LOTE 3 (09/11/2026): FOTO VIVA. O véu navy pesado (0,94 -> 0,12) apagava o céu e o mar; Samuel achou a Praia Lar e a Casa Paris
+   mais bonitas (as duas mantêm a foto clara). Agora a metade direita fica limpa e o véu só cobre a coluna do texto.
+   Contraste medido no pior pixel atrás do texto (hero_lab.py): PC H1 5,0 / dourado 3,1 / sub 7,6 / CRECI 7,3;
+   celular H1 7,4 / dourado 4,3 / sub 5,7 / CRECI 7,8 (metas 3 e 4,5). Backup: backups\lote3_2026-11-09\.
+   ============================================================================================================ */
+.hero3 .hero3-foto { filter: saturate(1.12) contrast(1.04); }
+@media (min-width: 721px) {
+  .hero3::after, .hero3[data-hero-foto='a']::after { background:
+    linear-gradient(90deg, rgba(10, 32, 44, 0.8) 0%, rgba(10, 32, 44, 0.74) 30%, rgba(10, 32, 44, 0.62) 44%, rgba(10, 32, 44, 0.2) 58%, rgba(10, 32, 44, 0) 70%),
+    linear-gradient(0deg, rgba(10, 32, 44, 0.4) 0%, rgba(10, 32, 44, 0) 30%),
+    linear-gradient(180deg, rgba(10, 32, 44, 0.4) 0%, rgba(10, 32, 44, 0) 16%); }
+  .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { text-shadow: 0 2px 3px rgba(6, 20, 30, 0.35), 0 4px 30px rgba(6, 20, 30, 0.45); }
+  .hero3-sub { text-shadow: 0 1px 2px rgba(6, 20, 30, 0.5), 0 2px 14px rgba(6, 20, 30, 0.45); }
+}
+@media (max-width: 720px) {
+  /* celular (R5 do juiz: "foto quase invisível"): véu só na faixa do texto; céu e prédios limpos no meio.
+     Medido: H1 5,9 / dourado 3,6 / sub 4,8 / CRECI 6,0. */
+  .hero3::after { background:
+    linear-gradient(180deg, rgba(10, 32, 44, 0.64) 0%, rgba(10, 32, 44, 0.62) 36%, rgba(10, 32, 44, 0.1) 48%, rgba(10, 32, 44, 0) 56%, rgba(10, 32, 44, 0.25) 100%); }
+  .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { text-shadow: 0 2px 3px rgba(6, 20, 30, 0.4), 0 3px 22px rgba(6, 20, 30, 0.5); }
+  .hero3-sub { text-shadow: 0 1px 2px rgba(6, 20, 30, 0.55), 0 2px 12px rgba(6, 20, 30, 0.5); }
+}
+
+/* LOTE 3: faixa "Oportunidades únicas" usava --cp-cinza (só claro); no tema escuro o título claro ficava sobre fundo claro (axe color-contrast,
+   já existia em produção). --areia tem o mesmo valor no claro (#f7f5f1) e vira navy no escuro. */
+.faixa-cinza { background: var(--areia); }
+/* preço do cartão "Oportunidades" (PC): dourado escuro sobre o cartão escuro no tema escuro -> dourado claro */
+:root[data-theme='dark'] .oport3-preco { color: var(--dourado-claro); }
+@media not all /* escuro do sistema desligado 09/11 (site só claro) */ { :root:not([data-theme='light']) .oport3-preco { color: var(--dourado-claro); } }
+
+/* 08/11 (verificador 2d): na home do celular o WhatsApp flutuante (64 px, a 90 px do fundo) cobria a ponta do "Buscar imóveis".
+   A home não tem barra fixa embaixo (os 90 px existem por causa da barra da ficha), então ali ele desce para 16 px. */
+@media (max-width: 720px) {
+  body:has(.hero3) .zap-flut { bottom: max(16px, calc(var(--altura-cookie) + 16px)); }
+}
+
+/* HERO 'c' (Gemini, 09/11): véu da coluna do texto um pouco mais forte, para o dourado passar de 3:1 sobre os prédios claros. */
+@media (min-width: 721px) {
+  .hero3[data-hero-foto='c']::after { background:
+    linear-gradient(90deg, rgba(10,32,44,.84) 0%, rgba(10,32,44,.78) 30%, rgba(10,32,44,.66) 44%, rgba(10,32,44,.22) 58%, rgba(10,32,44,0) 70%),
+    linear-gradient(0deg, rgba(10,32,44,.4) 0%, rgba(10,32,44,0) 30%),
+    linear-gradient(180deg, rgba(10,32,44,.4) 0%, rgba(10,32,44,0) 16%); }
+}
+
+
+/* 09/11 (Samuel): subtítulo do topo SEMPRE em 1 linha; o CRECI saiu do topo e fica só no rodapé, discreto. */
+@media (max-width: 720px) { .hero3-sub { white-space: nowrap; font-size: min(16px, 4.1vw); } }
+
+
+/* 09/11 (Samuel): subtítulo removido; título 'Imóveis em Praia Grande' SEMPRE em 1 linha (PC, tablet e celular). */
+.hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { white-space: nowrap; font-size: var(--fs-6); }
+.hero3 .hero3-acento { display: inline; }
+@media (max-width: 720px) { .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { font-size: 7vw; } }
+
+/* Título em 1 linha é mais comprido: parte escura do PC vai até ~68% para o dourado passar de 3:1. */
+@media (min-width: 721px) {
+  .hero3::after, .hero3[data-hero-foto='a']::after, .hero3[data-hero-foto='d']::after { background:
+    linear-gradient(90deg, rgba(10,32,44,.8) 0%, rgba(10,32,44,.74) 38%, rgba(10,32,44,.64) 56%, rgba(10,32,44,.22) 68%, rgba(10,32,44,0) 80%),
+    linear-gradient(0deg, rgba(10,32,44,.4) 0%, rgba(10,32,44,0) 30%),
+    linear-gradient(180deg, rgba(10,32,44,.4) 0%, rgba(10,32,44,0) 16%); }
+}
+
+/* olho-design 09/11: no PC, sombra so atras do titulo (elipse) em vez da faixa escura; foto volta a ter cor. Substitui a regra anterior. */
+@media (min-width: 721px) {
+  .hero3::after, .hero3[data-hero-foto='a']::after, .hero3[data-hero-foto='d']::after { background:
+    radial-gradient(ellipse 54% 20% at 32% 68%, rgba(10,32,44,.8) 0%, rgba(10,32,44,.68) 50%, rgba(10,32,44,0) 100%),
+    linear-gradient(90deg, rgba(10,32,44,.38) 0%, rgba(10,32,44,.2) 45%, rgba(10,32,44,0) 70%),
+    linear-gradient(0deg, rgba(10,32,44,.35) 0%, rgba(10,32,44,0) 25%),
+    linear-gradient(180deg, rgba(10,32,44,.4) 0%, rgba(10,32,44,0) 16%); }
+}
+
+
+/* 09/11 (Samuel): no celular a busca SOBE para logo abaixo do título (antes ia para o pé do topo com margin-top:auto). */
+@media (max-width: 720px) { .busca4-bloco { margin-top: 22px; } }
+
+
+/* 09/11 (Samuel): no PC, titulo e busca SOBEM para a area do ceu; praia e mar livres embaixo. Sombra (elipse) acompanha o titulo. */
+@media (min-width: 721px) {
+  .hero3 { justify-content: flex-start; }
+  .hero3-in { justify-content: flex-start; padding-top: calc(var(--topo-alt) + 64px); padding-bottom: 64px; }
+  .hero3::after, .hero3[data-hero-foto='a']::after, .hero3[data-hero-foto='d']::after { background:
+    radial-gradient(ellipse 56% 17% at 32% 22%, rgba(10,32,44,.8) 0%, rgba(10,32,44,.68) 50%, rgba(10,32,44,0) 100%),
+    linear-gradient(90deg, rgba(10,32,44,.38) 0%, rgba(10,32,44,.2) 45%, rgba(10,32,44,0) 70%),
+    linear-gradient(0deg, rgba(10,32,44,.3) 0%, rgba(10,32,44,0) 22%),
+    linear-gradient(180deg, rgba(10,32,44,.45) 0%, rgba(10,32,44,0) 22%); }
+}
+
+/* 09/11 (Samuel, Moto G): no celular o titulo fica CENTRALIZADO. */
+@media (max-width: 720px) { .hero3-in { align-items: center; } .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { width: 100%; text-align: center; } }
+
+/* 09/11 tarde (Samuel): menu de Tipo/Bairro QUEBRADO — as regras dos campos (.b4-campo input) pegavam também as caixinhas
+   (largura 100%, altura 52px, borda) e empurravam o nome para fora. Caixinha volta ao tamanho próprio e o painel não rola de lado. */
+.busca4 .combo-painel { overflow-x: hidden; text-align: left; }
+.busca4 .combo-painel .chk { display: flex !important; align-items: center; gap: 10px; min-height: 40px; width: 100%; font: 500 var(--fs-2)/1.3 var(--fonte-texto); color: var(--cor-texto); }
+.busca4 .combo-painel .chk input[type='checkbox'] { width: 20px !important; height: 20px !important; min-height: 0 !important; min-width: 20px; flex: 0 0 20px !important; margin: 0 !important; padding: 0 !important; border: 1px solid var(--cor-borda-campo) !important; border-radius: var(--r-1) !important; background: none !important; accent-color: var(--navy); }
+.busca4 .combo-painel .chk-nome { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.busca4 .combo-painel .combo-busca input { width: 100% !important; min-height: 40px !important; padding: 0 12px !important; border: 1px solid var(--cor-borda-campo) !important; border-radius: var(--r-2) !important; margin-bottom: 8px; font: 400 var(--fs-2) var(--fonte-texto) !important; }
+
+/* 09/11 tarde (Samuel, desenho laranja): no PC o título e a busca ficam à ESQUERDA, numa coluna; a busca vira um cartão
+   vertical (Tipo | Bairro / Quartos | Valor / botão largo / código), deixando a praia livre à direita. */
+@media (min-width: 1024px) {
+  .hero3-in { align-items: flex-start !important; text-align: left; }
+  .hero3 .hero3-titulo, .hero3[data-hero-titulo='serif'] .hero3-titulo { text-align: left; }
+  .busca4-bloco { max-width: 580px; margin-top: 28px; padding: 16px 16px 4px; }
+  .busca4 { flex-direction: column; flex-wrap: nowrap; }
+  .b4-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 0; }
+  .b4-campo { min-height: 66px; border-left: 0; border-bottom: 1px solid var(--cor-borda); }
+  .b4-campo:nth-child(2n) { border-left: 1px solid var(--cor-borda); }
+  .busca4 .b4-ver { align-self: stretch; min-width: 0; width: auto; margin: 14px 4px 10px; }
+  .b4-codigo { padding: 6px 4px 8px 8px; }
+  .b4-codigo input { flex: 1 1 auto; }
+}
+
+/* 09/11 17h (auditoria Ferramentas, item G): no tablet em pé (640–1023 px) a barra em UMA linha cortava os campos
+   ("To…", "Mín"). Usa o mesmo cartão de 2 colunas do PC (Tipo | Bairro / Quartos | Valor / botão largo / código). */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .busca4-bloco { max-width: 580px; padding: 16px 16px 4px; }
+  .busca4 { flex-direction: column; flex-wrap: nowrap; }
+  .b4-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 0; }
+  .b4-campo { min-height: 66px; border-left: 0; border-bottom: 1px solid var(--cor-borda); }
+  .b4-campo:nth-child(2n) { border-left: 1px solid var(--cor-borda); }
+  .busca4 .b4-ver { align-self: stretch; min-width: 0; width: auto; margin: 14px 4px 10px; }
+  .b4-codigo { padding: 6px 4px 8px 8px; }
+  .b4-codigo input { flex: 1 1 auto; }
+}
+
+/* 12/11/2026 (Samuel): no PC o título e a busca da home ficam mais à esquerda. Celular e tablet não mudam. */
+@media (min-width: 1280px) {
+  .hero3 .hero3-in { max-width: none; margin-left: 0; margin-right: 0; padding-left: clamp(40px, 5vw, 110px); }
+}
+
+/* 13/11/2026 (Samuel, desenho dele): PC com mouse = título centralizado em cima, busca centralizada embaixo, mar livre no meio. Celular/tablet sem mudança. Backup: backups/hero_central_2026-11-13. */
+@media (min-width: 1280px) and (pointer: fine) {
+  .hero3 { justify-content: stretch; }
+  .hero3 .hero3-in { flex: 1 1 auto; width: 100%; max-width: none; margin: 0; align-items: center; justify-content: flex-start; padding: calc(var(--topo-alt) + 48px) 24px 56px; }
+  .hero3 .hero3-bloco { flex: 1 1 auto; width: min(780px, 100%) !important; max-width: 100%; margin-inline: auto; align-items: center; text-align: center; }
+  .hero3 .hero3-bloco .hero3-titulo { text-align: center; margin-inline: auto; }
+  .hero3 .hero3-bloco .hero3-titulo--digita .hero3-linha { justify-self: center; }
+  .hero3 .hero3-bloco .busca4-bloco { width: 100% !important; min-width: 0 !important; max-width: 780px; margin: auto auto 0 !important; }
+}

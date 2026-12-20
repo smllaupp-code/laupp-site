@@ -1,0 +1,7 @@
+---
+// /quanto-vale-meu-imovel → 301 para a página "Venda seu imóvel" (roteiro Ferramentas 10/11: a URL dava 404).
+import { vendaVisivel } from '../lib/config';
+export const prerender = false;
+if (!vendaVisivel()) return Astro.rewrite('/404');
+return Astro.redirect('/vender-imovel-praia-grande', 301);
+---

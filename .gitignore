@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.deploy/
+.wrangler/
+.astro/
+dev-data/*.json
+.dev.vars
+.lh_tmp/
+.env
+.env.*
+*.png
+backups*/
+dist_*/
+src_PROD*/
+home_temporaria/
+*.log
+snap/

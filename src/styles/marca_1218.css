@@ -1,0 +1,455 @@
+/* 18/12/2026 - correcao da AUDITORIA_SITE_2026-12-18 (Design) feita pela sessao Laupp_Core, a pedido da Imob8.
+   Carregado POR ULTIMO em Base.astro. Para desfazer: remover o import de marca_1218.css do Base.astro
+   (backup completo em D:\ProjetosClaude\backups\site_laupp_visual_20261218_160621).
+   Marca: Cormorant Garamond so em titulo grande (h1/h2); Montserrat no resto. Botao principal Navy. Dourado pequeno = #7D5815. */
+
+/* Montserrat (variavel 400-700, Google Fonts v31, latin + latin-ext), arquivos em public/fonts. */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/montserrat-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(/fonts/montserrat-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --fonte-marca: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --fonte-titulo: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-texto: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --escala-serifa: 1;
+  --navy-botao: #0e2a38;
+  --navy-botao-hover: #091d27;
+  --dourado-texto: #7d5815;
+}
+html[data-tipografia='b'] { --fonte-titulo: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --escala-serifa: 1; }
+
+/* Titulos grandes na marca (Cormorant 600), com tamanho folgado para a serifa fina nao perder leitura. */
+h1, h2,
+.faixa-titulo h1, .pagina-topo h1, .resultados h1,
+.secao-titulo, .conteiner h2.secao-titulo,
+body.redesign-home .atalhos-home__titulo,
+html body.redesign-home .imp-corretor h2 {
+  font-family: var(--fonte-marca);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+h1 { font-size: max(1.875rem, 1em); }
+h2 { font-size: max(1.5rem, 1em); }
+.secao-titulo, .conteiner h2.secao-titulo { font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem); }
+/* Titulos pequenos e interface: Montserrat (Cormorant abaixo de ~24 px perde leitura). */
+h3, h4, h5, h6,
+.card-corpo h3, .hl-cartao h3, .hl-entrada, .card-preco, .dest-card-preco, .preco-topo-valor,
+.rodape-fatos strong, .selo-google-nota, .painel-tit, .aviso-busca-tit {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Algarismos alinhados em preco, metragem e contadores. */
+.card-preco, .dest-card-preco, .preco-topo-valor, .card-icones b, .codigo { font-variant-numeric: tabular-nums; }
+
+/* Botao principal = Navy (dourado so em detalhe). */
+.btn-ouro, .btn.btn-ouro, .b4-ver {
+  background: var(--navy-botao);
+  border-color: var(--navy-botao);
+  color: #fff;
+}
+.btn-ouro:hover, .btn.btn-ouro:hover, .b4-ver:hover { background: var(--navy-botao-hover); border-color: var(--navy-botao-hover); color: #fff; filter: none; }
+
+/* Selos e preco FORA da foto: agora ficam no corpo do cartao (CardImovel.astro). */
+.card-corpo .selos, .selos--corpo { position: static; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; pointer-events: auto; }
+.card-corpo .selo { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: none; }
+.card .card-preco--corpo, html body .card .card-corpo .card-preco {
+  position: static; margin: 2px 0 6px; padding: 0; background: none; border-radius: 0;
+  color: var(--cor-preco, #0e2a38); font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem) !important; line-height: 1.2; font-weight: 700;
+}
+.card .card-preco--corpo.card-preco--consulta { font-size: 1rem !important; font-weight: 600; }
+
+/* Dourado em texto pequeno: tom escuro (contraste >= 4,5:1). */
+.codigo, .b4-rot, .grupo-tit, .cod-ficha { color: var(--dourado-texto); }
+.card-corpo .codigo { color: var(--text-muted, #52616b); }
+
+/* Rotulos em caixa baixa (caixa alta so em tagline e rotulo muito curto). */
+.b4-rot, .grupo-tit, .lateral-topo, .preco-lateral .rot-valor, .form-lead label, .formulario label { text-transform: none; letter-spacing: 0; }
+
+/* Celular: barra Filtros/Ordenar/Mapa fixa embaixo, em largura total, Navy; WhatsApp sobe para nao cobrir. */
+@media (max-width: 899px) {
+  .barra-lista {
+    left: 0; right: 0; transform: none; width: auto; height: 48px; min-height: 48px;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--navy-botao); border: 0; border-radius: 0; box-shadow: 0 -2px 12px rgba(14, 42, 56, 0.18);
+    bottom: var(--altura-cookie, 0px);
+  }
+  .barra-lista button, .barra-lista button[data-abrir-ordenar], .barra-lista button[data-barra-mapa] {
+    display: flex; min-height: 48px; height: 48px; padding: 0 8px; color: #fff; font-size: 0.8125rem; font-weight: 600;
+    text-transform: none; letter-spacing: 0; background: none;
+  }
+  .barra-lista button + button { border-left: 1px solid rgba(255, 255, 255, 0.25); }
+  .barra-lista button[aria-pressed='true'] { background: var(--navy-botao-hover); }
+  body:has(.barra-lista) { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  body:has(.barra-lista) .zap-flut { bottom: calc(64px + env(safe-area-inset-bottom) + var(--altura-cookie, 0px)); }
+}
+
+/* Home: o botao do hero tinha seletor mais forte (home_primeira_tela.css) -> igualar e passar a Navy. */
+html body.redesign-home .busca4 .b4-ver,
+html body .hero3 .busca4 .b4-ver { background: var(--navy-botao); border-color: var(--navy-botao); color: #fff; }
+html body.redesign-home .busca4 .b4-ver:hover,
+html body .hero3 .busca4 .b4-ver:hover { background: var(--navy-botao-hover); border-color: var(--navy-botao-hover); color: #fff; }
+/* Titulo do hero: grande, entao Cormorant 600; sombra para contraste sobre a foto. */
+html body .hero3 .hero3-titulo, html body.redesign-home .imp-titulo, html body .hero3[data-hero-titulo] .hero3-titulo {
+  font-family: var(--fonte-marca); font-weight: 600; letter-spacing: 0; text-shadow: 0 2px 20px rgba(14, 42, 56, 0.6);
+}
+
+/* Faixa de parceiros: o botao Pausar ganha um bloco proprio (fundo opaco) para nao ficar escrito por cima dos nomes. */
+.faixa-parc__pausa { z-index: 3; top: 0; bottom: 0; right: 0; height: 100%; margin: 0; padding: 0 16px 0 40px; border: 0; border-radius: 0; color: #0e2a38; font-weight: 600; font-size: 0.875rem; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 32px); }
+
+/* Hero: mais contraste do texto sobre a foto (meio do gradiente mais escuro + sombra no texto de apoio). */
+html body.redesign-home .hero3::after {
+  background: linear-gradient(180deg, rgba(6, 20, 30, 0.84) 0%, rgba(6, 20, 30, 0.66) 30%, rgba(6, 20, 30, 0.7) 62%, rgba(6, 20, 30, 0.94) 100%);
+}
+html body .hero3 p, html body .hero3 .hero3-sub, html body .hero3 label { text-shadow: 0 1px 12px rgba(6, 20, 30, 0.7); }
+
+/* ===== Redesign 18/12 (Laupp_Core, ordem Imob8): hero e faixa de construtoras ===== */
+/* Titulo do hero: >= 2rem em qualquer tela (era ~1.4rem no celular, fino e claro) e mais peso. */
+html body.redesign-home section.hero3 .hero3-bloco .hero3-titulo.imp-titulo,
+html body.redesign-home .hero3 .hero3-bloco .hero3-titulo--digita.hero3-titulo {
+  font-size: clamp(2.125rem, 8.6vw, 3.75rem) !important; line-height: 1.08 !important; font-weight: 600 !important; color: #fff !important;
+  text-shadow: 0 2px 22px rgba(6, 20, 30, 0.85) !important;
+}
+/* Faixa de parceiros: Pausar vira texto pequeno, sem contorno redondo; fundo opaco so atras do proprio texto. */
+html body .faixa-parc .faixa-parc__pausa, html body .faixa-parc__pausa {
+  border: 0 !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(255,255,255,0), #fff 28px) !important;
+  min-width: 0 !important; font-size: 0.8125rem !important; font-weight: 500 !important; text-decoration: underline; color: #4a5560 !important;
+  top: 0 !important; bottom: 0 !important; right: 0 !important; transform: none !important; height: 100% !important; padding: 0 12px 0 34px !important;
+}
+/* Mesmo titulo, com id para vencer as regras !important antigas (casaparis_1120, correcoes_0911b). */
+html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo.hero3-titulo.imp-titulo {
+  font-size: clamp(2.125rem, 8.6vw, 3.75rem) !important; line-height: 1.08 !important; font-weight: 600 !important;
+}
+
+/* Rotulos: sem caixa alta (auditoria item 8). Botoes e tagline ficam como estao. */
+html body .fato-r, html body .gaveta-grupo, html body main h2, html body main h3, html body .form-lead label, html body .formulario label {
+  text-transform: none !important; letter-spacing: 0 !important;
+}
+/* Dourado em texto pequeno: sempre o tom escuro que passa no contraste (auditoria item 9). */
+html body .cod-ficha, html body .codigo, html body .fato-r, html body .busca4 label, html body .busca4 .b4-rot { color: #7d5815; }
+
+/* ===== Redesign 18/12 etapa 3 (revisao do Design, nota 6 -> 8) ===== */
+/* (1) Campos da busca: Quartos e Valor ganham largura (antes "Qualque" e "Máximc" cortados). */
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.05fr) minmax(0, 1.75fr) !important; }
+}
+html body .busca4 .b4-quartos select, html body .busca4 .b4-valor input, html body .busca4 .b4-quartos .combo-val { text-overflow: clip; min-width: 7ch; }
+/* (4) Mancha no rotulo "Quartos": a sombra de texto do hero nao vale dentro do cartao branco da busca. */
+html body .busca4 label, html body .busca4 .b4-rot, html body .busca4 span, html body .busca4 p { text-shadow: none !important; }
+/* (5) Hero mais baixo: o "Por onde comecar" sobe para a primeira tela. */
+html body.redesign-home section.hero3 { min-height: min(66vh, 600px) !important; }
+@media (min-width: 901px) { html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo { font-size: clamp(3rem, 4.4vw, 4.5rem) !important; } }
+/* (2) Faixa de construtoras: as pontas somem em degrade (nada cortado no meio) e o Pausar fica no canto. */
+html body .faixa-parc .faixa-parc__trilho { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 80%, transparent 92%); mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 80%, transparent 92%); }
+/* (3) Cookies: Aceito e o botao principal (Navy cheio); Recusar fica secundario, com borda. */
+#cc-main .cm .cm__btn[data-role='all'] { background: #0e2a38 !important; color: #fff !important; border: 2px solid #0e2a38 !important; }
+#cc-main .cm .cm__btn[data-role='necessary'] { background: transparent !important; color: #0e2a38 !important; border: 2px solid #0e2a38 !important; }
+
+/* Etapa 3b: valores que venceram as regras antigas (altura do hero, colunas da busca, botoes de cookies). */
+html body.redesign-home section.hero3.hero3.hero3 { min-height: clamp(480px, 62svh, 600px) !important; }
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.35fr) !important; }
+}
+html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='all'] { background: #0e2a38 !important; color: #fff !important; border: 2px solid #0e2a38 !important; }
+html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='necessary'] { background: transparent !important; color: #0e2a38 !important; border: 2px solid #0e2a38 !important; }
+
+/* ===== Redesign 18/12 etapa 4 (ousada) ===== */
+/* Home: ordem nova sem mexer nos dados: hero > construtoras > IMOVEIS EM DESTAQUE > prova social (corretor) > resto. */
+html body.redesign-home main#conteudo { display: flex; flex-direction: column; }
+html body.redesign-home main#conteudo > section.hero3 { order: -10; }
+html body.redesign-home main#conteudo > section.faixa-parc { order: -9; }
+html body.redesign-home main#conteudo > section:has(#destaques-titulo) { order: -8; }
+html body.redesign-home main#conteudo > section.imp-corretor { order: -7; }
+/* Busca: campo Maximo sem corte. */
+html body .busca4 .b4-valor input { min-width: 9ch; text-overflow: clip; padding-right: 4px; }
+html body .busca4 .b4-valor { min-width: 0; }
+/* Ficha no celular: galeria maior (altura de ~4:5 em vez de 4:3) e sem fita cinza entre foto e titulo. */
+@media (max-width: 700px) {
+  html body .galeria-cel, html body .galeria-trilho, html body .galeria-trilho .g-item { height: min(112vw, 470px) !important; }
+  html body .galeria-trilho .g-item img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+/* Etapa 4b: as secoes da home continuam com a largura inteira dentro do flex; Maximo cabe sem encostar no botao. */
+html body.redesign-home main#conteudo > section { width: 100%; box-sizing: border-box; }
+html body .busca4 .b4-valor input { min-width: 0; width: 100%; font-size: 0.95em; }
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.95fr) minmax(0, 1.5fr) !important; }
+}
+
+/* ===== Etapa 5 (nota do Design 7 -> 8) ===== */
+/* (2) Faixa de construtoras: reserva de 96px a direita para o Pausar; o trilho nunca passa por baixo dele. */
+html body .faixa-parc { position: relative; padding-right: 96px; }
+html body .faixa-parc .faixa-parc__trilho { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); }
+html body .faixa-parc .faixa-parc__pausa { right: 12px !important; width: 72px; padding: 0 !important; background: transparent !important; text-align: right; }
+/* (4) Hero no celular: topo bem mais escuro para o titulo. */
+@media (max-width: 700px) {
+  html body.redesign-home .hero3::after { background: linear-gradient(180deg, rgba(6, 20, 30, 0.94) 0%, rgba(6, 20, 30, 0.82) 38%, rgba(6, 20, 30, 0.7) 62%, rgba(6, 20, 30, 0.94) 100%); }
+}
+/* (3) Cookies no celular: faixa compacta (texto em 1 linha com reticencias e botoes pequenos). */
+@media (max-width: 700px) {
+  html #cc-main .cm.cm--bar { padding: 8px 12px !important; }
+  html #cc-main .cm.cm--bar .cm__desc { font-size: 12px !important; line-height: 1.3 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 6px !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn { min-height: 38px !important; padding: 6px 12px !important; font-size: 14px !important; }
+}
+/* (6) Bairro sem corte. */
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.45fr) !important; }
+}
+
+/* Etapa 5b: Pausar nunca por cima do texto (o trilho termina antes dele) e colunas da busca sem corte. */
+html body .faixa-parc { padding-right: 0; }
+html body .faixa-parc .faixa-parc__trilho { margin-right: 96px; overflow: hidden; }
+html body .faixa-parc .faixa-parc__pausa { right: 8px !important; width: 80px; }
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.3fr) !important; }
+  html body .busca4 .b4-valor input { font-size: 0.92em; }
+}
+
+/* Etapa 5c: o trilho e cortado 96px antes da borda (clip-path), entao o Pausar nunca fica sobre os nomes. */
+html body .faixa-parc .faixa-parc__trilho { clip-path: inset(0 96px 0 0); margin-right: 0; -webkit-mask-image: none; mask-image: none; }
+html body .faixa-parc::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 48px; z-index: 2; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); pointer-events: none; }
+/* Busca (1440): botao principal mais estreito devolve largura aos campos. */
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-ver { padding-inline: 16px !important; font-size: 0.95rem !important; white-space: nowrap; }
+  html body .busca4 .b4-valor input { font-size: 0.9em; }
+}
+
+/* Etapa 5d: Pausar com fundo branco opaco (cobre o que passa por baixo); colunas da busca finais. */
+html body .faixa-parc .faixa-parc__trilho { clip-path: none; }
+html body .faixa-parc .faixa-parc__pausa { background: #fff !important; width: 104px; right: 0 !important; z-index: 4; box-shadow: -14px 0 12px 2px #fff; }
+@media (min-width: 901px) {
+  html body.redesign-home .busca4 .b4-grade { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.35fr) minmax(0, 0.95fr) minmax(0, 1.5fr) !important; }
+}
+
+/* ===== Etapa 6 ===== */
+/* (2) Menu igual em todas as paginas: sem caixa alta, mesmo tamanho e espacamento da home. */
+html body header.topo nav a, html body header.topo .menu a, html body header.topo a { text-transform: none !important; letter-spacing: 0 !important; }
+/* (3) Pausar com folga: nunca encosta na borda nem na ultima palavra. */
+html body .faixa-parc .faixa-parc__pausa { padding-right: 24px !important; box-sizing: border-box; width: 112px; }
+/* (4) 390: sem a faixa de construtoras (ruido) e hero mais curto: "Imoveis em destaque" sobe para a 1a tela. */
+@media (max-width: 700px) {
+  html body.redesign-home main#conteudo > section.faixa-parc { display: none; }
+  html body.redesign-home section.hero3.hero3.hero3 { min-height: 0 !important; padding-bottom: 20px !important; }
+  html body.redesign-home main#conteudo > section:has(#destaques-titulo) { padding-top: 8px; }
+  html body.redesign-home #destaques-titulo { margin-top: 0; font-size: 1.6rem; }
+}
+
+/* ===== Etapa 7 (objecoes do Design: home 7, ficha 7,5) ===== */
+/* (3) Ficha: o WhatsApp flutuante nao cobre o cartao de preco (a barra fixa e o botao da lateral ja levam ao WhatsApp). */
+html body:has(.barra-fixa) .zap-flut, html body:has(.preco-lateral) .zap-flut { display: none !important; }
+/* (4) Home 390: a foto da praia aparece (degrade mais leve; o titulo ja tem sombra propria). */
+@media (max-width: 700px) {
+  html body.redesign-home .hero3::after { background: linear-gradient(180deg, rgba(6, 20, 30, 0.62) 0%, rgba(6, 20, 30, 0.22) 34%, rgba(6, 20, 30, 0.28) 62%, rgba(6, 20, 30, 0.78) 100%); }
+  html body.redesign-home section.hero3 .hero3-bloco h1#hero-titulo { text-shadow: 0 2px 14px rgba(6, 20, 30, 0.95), 0 0 2px rgba(6, 20, 30, 0.9) !important; }
+}
+/* (5) 1440: faixa de construtoras com degrade largo nas duas pontas (nome nunca cortado seco na borda). */
+html body .faixa-parc::before { width: 120px; }
+html body .faixa-parc::after { content: ""; position: absolute; right: 112px; top: 0; bottom: 0; width: 90px; z-index: 3; background: linear-gradient(270deg, #fff, rgba(255,255,255,0)); pointer-events: none; }
+/* (6) Cookies: 1 linha no celular (texto com reticencias + Aceito/Recusar lado a lado) e nao cobre a 1a dobra. */
+@media (max-width: 700px) {
+  html #cc-main .cm.cm--bar { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; padding: 6px 10px !important; }
+  html #cc-main .cm.cm--bar .cm__body, html #cc-main .cm.cm--bar .cm__texts { flex: 1 1 auto; min-width: 0; }
+  html #cc-main .cm.cm--bar .cm__desc { margin: 0 !important; font-size: 11.5px !important; line-height: 1.25 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html #cc-main .cm.cm--bar .cm__btn-group { flex: 0 0 auto; display: flex; gap: 6px; margin: 0 !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn { min-height: 34px !important; padding: 4px 10px !important; font-size: 13px !important; flex: 0 0 auto !important; width: auto !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group .cm__btn[data-role='show'] { display: none !important; }
+}
+
+/* ===== 19/12/2026 redesign-2: lista/busca de imoveis (Laupp_Core) ===== */
+/* Filtros: respiro entre grupos, titulos pequenos em navy, chips mais macios. */
+html body .lista-wrap .filtros .grupo { margin: 0 0 22px; }
+html body .lista-wrap .filtros .grupo-tit { display: block; margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #0e2a38; }
+html body .lista-wrap .filtros .grupo + .grupo { padding-top: 18px; border-top: 1px solid rgba(14, 42, 56, 0.08); }
+html body .lista-wrap .filtros .grupo:first-of-type { padding-top: 0; border-top: 0; }
+html body .lista-wrap .filtros label span { transition: background-color .15s, color .15s, border-color .15s; }
+html body .lista-wrap .filtros input:checked + span { background: #0e2a38; color: #fff; border-color: #0e2a38; }
+html body .lista-wrap .filtros input:focus-visible + span { outline: 2px solid #7D5815; outline-offset: 2px; }
+/* Cartoes: titulo da lista mais leve, altura uniforme e linha de bairro/praia sem buraco. */
+html body .lista-wrap .card { border-radius: 14px; box-shadow: 0 1px 2px rgba(14, 42, 56, 0.06); transition: box-shadow .2s, transform .2s; }
+html body .lista-wrap .card:hover { box-shadow: 0 10px 28px rgba(14, 42, 56, 0.14); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { html body .lista-wrap .card, html body .lista-wrap .card:hover { transition: none; transform: none; } }
+html body .lista-wrap .card .card-corpo h3 { font-size: 1.02rem; line-height: 1.35; font-weight: 600; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html body .lista-wrap .card .card-corpo { display: flex; flex-direction: column; }
+/* Titulo H1 da lista e ordenacao alinhados. */
+html body .lista-wrap h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; margin: 8px 0 18px; }
+@media (max-width: 700px) {
+  html body .lista-wrap h1 { font-size: 1.4rem; text-align: left; margin: 4px 0 14px; }
+  html body .lista-wrap .card .card-corpo h3 { min-height: 0; -webkit-line-clamp: 3; }
+}
+
+/* ===== redesign-2: lancamentos e contato ===== */
+html body #lc-titulo, html body .lc-hero h1 { font-family: var(--fonte-marca); font-weight: 600; letter-spacing: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; }
+html body .cartoes3 .cartao-cp { border-radius: 14px; box-shadow: 0 1px 2px rgba(14, 42, 56, 0.06); }
+html body .cartoes3 .cartao-cp h2 { font-family: var(--fonte-marca); font-weight: 600; font-size: 1.7rem; line-height: 1.15; margin: 0 0 16px; color: #0e2a38; }
+html body .cartoes3 .cartao-cp--ouro { background: #0e2a38; color: #fff; }
+html body .cartoes3 .cartao-cp--ouro h2, html body .cartoes3 .cartao-cp--ouro h3 { color: #fff; }
+html body .cartoes3 .cartao-cp--ouro a { color: #f1dcae; text-decoration-color: rgba(241, 220, 174, 0.55); }
+html body .cartoes3 .cartao-cp--ouro svg { color: #f1dcae; }
+html body .cartoes3 .cartao-cp--ouro .redes-linha a { color: #fff; }
+html body .cartoes3 label { font-size: 0.8rem; font-weight: 600; color: #0e2a38; }
+html body .cartoes3 input, html body .cartoes3 textarea { border-radius: 8px; }
+html body .cartoes3 input:focus-visible, html body .cartoes3 textarea:focus-visible { outline: 2px solid #7D5815; outline-offset: 1px; }
+
+/* ===== redesign-2: ajustes da nota 8 do Design (lista) ===== */
+/* (2) etiquetas informativas em contorno; so NOVO fica em destaque. */
+html body .card-corpo .selo:not(.selo-novo) { background: transparent; color: #0e2a38; border: 1px solid rgba(14, 42, 56, 0.35); }
+/* (1)+(5) bairro ja vai no titulo dos cartoes da lista: some a linha repetida e o buraco. */
+html body .card--padrao .card-corpo .card-local, html body .card--horizontal .card-corpo .card-local { display: none; }
+html body .lista-wrap .card--padrao .card-corpo h3 { min-height: 0; }
+/* (3) WhatsApp flutuante nao cobre a borda dos cartoes na lista (desktop; o botao do topo cobre o contato). */
+@media (min-width: 701px) { html body:has(.lista-wrap) .zap-flut { display: none !important; } }
+/* filtros: acordeao dos numericos e botao Limpar */
+html body .filtros-mais { margin: 0 0 22px; border-top: 1px solid rgba(14, 42, 56, 0.08); padding-top: 14px; }
+html body .filtros-mais > summary { cursor: pointer; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #0e2a38; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+html body .filtros-mais > summary::after { content: "+"; font-size: 1.1rem; font-weight: 500; }
+html body .filtros-mais[open] > summary::after { content: "−"; }
+html body .filtros-mais > summary::-webkit-details-marker { display: none; }
+html body .filtros-mais[open] > summary { margin-bottom: 14px; }
+html body .painel-limpar { margin-left: 10px; font-size: 0.8rem; font-weight: 600; color: #7D5815; }
+
+/* ===== redesign-2: correcoes apos nota do Design (contato e lancamentos) ===== */
+/* Contato: cartao navy com TODO o texto claro (antes o texto herdava cor escura e sumia). */
+html body .cartoes3 .cartao-cp--ouro, html body .cartoes3 .cartao-cp--ouro p, html body .cartoes3 .cartao-cp--ouro li, html body .cartoes3 .cartao-cp--ouro span, html body .cartoes3 .cartao-cp--ouro h3 { color: #fff !important; }
+html body .cartoes3 .cartao-cp--ouro a, html body .cartoes3 .cartao-cp--ouro li a { color: #f1dcae !important; }
+html body .cartoes3 .cartao-cp--ouro .redes-linha a { color: #fff !important; border-color: rgba(255,255,255,0.55) !important; }
+html body .cartoes3 .cartao-cp--ouro .redes-linha a svg { color: #fff; stroke: #fff; }
+html body .cartoes3 .cartao-cp h3 { font-family: var(--fonte-marca); font-weight: 600; font-size: 1.7rem; line-height: 1.15; margin: 0 0 16px; }
+html body .cartoes3 label, html body .cartoes3 .cartao-cp label span { color: #0e2a38 !important; font-size: 0.85rem !important; font-weight: 600; }
+/* Contato: faixa do titulo em navy liso (a praia borrada escurecia demais). */
+html body .faixa-titulo { background: #0e2a38 !important; background-image: none !important; min-height: 0 !important; padding: 56px 0 !important; }
+html body .faixa-titulo img { display: none !important; }
+html body .faixa-titulo h1 { color: #fff !important; font-family: var(--fonte-marca); font-weight: 600; font-size: clamp(2rem, 4.5vw, 3rem); text-shadow: none; }
+/* Contato: WhatsApp flutuante nao cobre o conteudo (o botao do topo basta). */
+@media (min-width: 701px) { html body:has(.cartoes3) .zap-flut { display: none !important; } }
+/* Lancamentos: caixa 'Cabe no meu bolso' sem invadir a borda da foto, e chips mais leves. */
+html body .lc-hero { padding-bottom: 56px !important; }
+html body .lc-hero ~ * .lc-bolso, html body .lc-hero + section, html body .lc-hero + div { margin-top: 0 !important; }
+html body .lc-hero { padding-bottom: 40px !important; }
+html body .conteiner > .lb-topo { margin-top: 28px !important; padding-bottom: 24px; }
+html body .faixa-titulo, html body .faixa-titulo > *, html body .faixa-titulo .conteiner { min-height: 0 !important; height: auto !important; }
+html body .faixa-titulo { padding: 44px 0 !important; }
+/* cookies 390: texto e botoes na mesma linha (o corpo tambem vira flex), altura ~52px. */
+@media (max-width: 700px) {
+  html #cc-main .cm.cm--bar .cm__body { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; width: 100%; padding: 0 !important; }
+  html #cc-main .cm.cm--bar .cm__btns { flex: 0 0 auto; padding: 0 !important; margin: 0 !important; }
+  html #cc-main .cm.cm--bar .cm__btn-group { margin: 0 !important; }
+}
+/* sobre/paginas internas: h2 em serifa, no padrao do redesign */
+html body .pagina-interna h2 { font-family: var(--fonte-marca); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; color: #0e2a38; }
+@media (min-width: 701px) { html body:has(.pagina-interna) .zap-flut { display: none !important; } }
+/* redesign-2 lote 3: CTA no hero de lancamentos, corretor no contato */
+html body .lc-hero-cta { margin: 22px 0 0; text-align: center; }
+html body .lc-hero .lc-cta-zap { display: inline-flex; background: #fff; color: #0e2a38; border: 0; padding: 14px 26px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+html body .lb-topo { padding-bottom: 14px; }
+html body .cp-corretor { display: flex; gap: 14px; align-items: center; margin: 18px 0; }
+html body .cp-corretor img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+html body .cp-corretor p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+html body .cartoes3 .cp-zap { display: flex; justify-content: center; background: #0e2a38; color: #fff !important; border: 0; margin: 0 0 10px; text-decoration: none; }
+html body .cartoes3 .cartao-cp--ouro .redes-linha { margin-top: 12px; }
+html body .cartoes3 .cartao-cp--ouro h3 + p { margin-top: 6px; }
+html body .cartoes3 .cartao-cp--ouro ul + h3 { margin-top: 26px; }
+/* rodape: faixa de fatos alinhada ao conteiner e sem coluna vazia */
+html body .rodape-fatos { max-width: 1296px; width: 100%; box-sizing: border-box; margin-inline: auto; padding-inline: 0; grid-template-columns: repeat(auto-fit, minmax(200px, max-content)); gap: 16px 48px; }
+@media (max-width: 1368px) { html body .rodape-fatos { padding-inline: 16px; max-width: none; } }
+/* lote 3 ajuste: contato e lancamentos no celular, rodape */
+html body .cp-topo-zap { display: none; margin: 16px 0 0; }
+@media (max-width: 700px) {
+  html body .cp-topo-zap { display: block; }
+  html body .cp-topo-zap .btn { display: flex; justify-content: center; width: 100%; background: #0e2a38; color: #fff !important; border: 0; font-weight: 700; }
+  html body .lc-hero-eyebrow { font-size: 0.68rem; letter-spacing: 0.08em; white-space: nowrap; }
+  html body .lc-hero ul { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  html body .lc-hero h1 { font-size: 2rem; }
+}
+html body .cartoes3 .cartao-cp p { margin: 0 0 12px; }
+html body .cartoes3 .cartao-cp--ouro { padding-bottom: 28px; }
+html body .rodape-fatos { max-width: 1296px; justify-content: space-between; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+/* bairro: bloco de fatos e texto recolhido */
+html body .bairro-fatos { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; }
+html body .bairro-fatos li { border-left: 3px solid #c4a26d; padding-left: 12px; }
+html body .bairro-fatos strong { display: block; font-size: clamp(1.2rem, 2.4vw, 1.6rem); line-height: 1.15; color: #0e2a38; font-weight: 700; }
+html body .bairro-fatos span { display: block; font-size: 0.8rem; color: #52616b; margin-top: 2px; }
+html body .bairro-mais { margin: 8px 0 0; }
+html body .bairro-mais > summary { cursor: pointer; font-weight: 600; color: #7D5815; }
+html body .bairro-mais p { margin: 10px 0 0; }
+/* BUG: barra fixa Filtros/Ordenar/Mapa no celular estava navy sobre navy (texto invisivel). */
+html body .barra-lista, html body .barra-lista button, html body .barra-lista button span, html body .barra-lista svg, html body .barra-lista svg path { color: #fff !important; }
+html body .barra-lista svg { stroke: #fff; }
+html body .barra-lista button { font-weight: 600; }
+/* bairro: fatos em 3 colunas compactas no celular; WhatsApp acima da barra fixa */
+@media (max-width: 700px) {
+  html body .bairro-fatos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; }
+  html body .bairro-fatos li { padding-left: 8px; }
+  html body .bairro-fatos strong { font-size: 1rem; }
+  html body .bairro-fatos span { font-size: 0.7rem; }
+  html body:has(.barra-lista) .zap-flut { bottom: 120px !important; }
+}
+/* buscas populares e atalhos de lancamentos recolhidos */
+html body .buscas-mais, html body .lm-mais { margin: 10px 0 0; }
+html body .buscas-mais > summary, html body .lm-mais > summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+html body .buscas-mais > summary { color: #f1dcae; }
+html body .lm-mais > summary { color: #7D5815; }
+html body .buscas-mais ul, html body .lm-mais ul { margin-top: 12px; }
+html body .buscas-mais > summary { color: #7D5815; }
+html body .chips-mais { margin-top: 12px; }
+html body .chips-mais > summary { cursor: pointer; color: #f1dcae; font-weight: 600; font-size: 0.9rem; }
+html body .chips-mais ul { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; }
+
+/* ===== lote 5 (rumo ao 9) ===== */
+/* listas no celular: ordenar fica so na barra fixa; WhatsApp flutuante vai para a esquerda e nao cobre a seta do carrossel. */
+@media (max-width: 700px) {
+  html body .ordenar--canto, html body label.ordenar { display: none !important; }
+  html body:has(.barra-lista) .zap-flut { right: auto !important; left: 12px !important; }
+}
+/* Buscas populares: so um bloco por pagina (o com contagem, quando existe). */
+html body:has(nav.buscas-populares) .chips-seo { display: none; }
+/* Lancamentos: chips numa linha rolavel no celular; filtros recolhiveis tambem no desktop. */
+@media (max-width: 700px) {
+  html body .lm-atalhos { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: thin; }
+  html body .lm-atalhos li { flex: 0 0 auto; }
+}
+html body .lc-bolso, html body .lb-topo { padding-bottom: 12px !important; }
+html body .lb-topo > :last-child { margin-bottom: 0; }
+
+/* lancamentos: filtros recolhidos tambem no desktop (a caixa Cabe no meu bolso e a entrada principal). */
+@media (min-width: 701px) {
+  html.js .lc-recolhe-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; min-width: 280px; min-height: 48px; padding: 0 16px; font: 600 1rem/1.2 var(--fonte-texto, inherit); color: var(--navy, #0e2a38); background: #fff; border: 1px solid var(--cor-borda, rgba(14, 42, 56, 0.2)); border-radius: 4px; cursor: pointer; }
+  html.js .lc-recolhe-btn:focus-visible { outline: 3px solid var(--cor-foco, #2a6fdb); outline-offset: 2px; }
+  html.js .lc-painel-filtros:not(.lc-aberto) .lc-recolhe-corpo { display: none; }
+  html.js .lc-painel-filtros .lc-recolhe-corpo { margin-top: 14px; }
+}
+@media (max-width: 700px) { html body .lc-hero { padding-top: 0; } html body .lc-hero-in { padding-top: 22px !important; padding-bottom: 8px !important; } html body .lc-hero { padding-bottom: 20px !important; } }
+html body .lc-painel-filtros:not(.lc-aberto) { padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; margin: 8px 0 !important; }
+/* bairro: mapa pequeno ao lado dos fatos no desktop (no celular fica o mapa do fim da pagina) */
+html body .bairro-mapa-topo { display: none; }
+@media (min-width: 1000px) {
+  html body .bairro-intro { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 28px; align-items: start; }
+  html body .bairro-mapa-topo { display: block; }
+  html body .bairro-mapa-topo .mapa-caixa { height: 190px; }
+  html body .bairro-mapa-topo figcaption { font-size: 0.7rem; }
+  html body .bairro-mapa-fim { display: none; }
+}
+/* lista no desktop: painel de filtros acompanha a rolagem */
+@media (min-width: 1000px) {
+  html body .lista-wrap > .painel { position: sticky; top: 84px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; }
+}
+@media (min-width: 1000px) { html body .bairro-intro { max-width: none; grid-template-columns: minmax(0, 1fr) 320px; } html body .bairro-fatos { grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 36px; } }
+html body .bairro-fatos .fato-faixa { white-space: nowrap; }
+@media (min-width: 1300px) { html body .ordenar--canto { top: 94px; } }
+
+/* redesign-2: capa dos cartoes enquadrada um pouco abaixo do centro (pedido do Design, 19/12) */
+html body .card-foto img { object-position: 50% 58%; }

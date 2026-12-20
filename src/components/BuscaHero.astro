@@ -1,0 +1,112 @@
+---
+// Busca da home (lote 1, 08/11): cartão branco sólido (96 %), PC em UMA linha: Tipo · Bairros · Quartos · Valor + "Buscar imóveis";
+// a busca por código (formulário próprio) fica DENTRO do cartão, numa linha de baixo. No celular (com JS): Tipo + Bairros + botão;
+// "Mais filtros" abre Quartos, Valor e a busca por código (.b4-extra). Sem JS tudo aparece. O campo "Cidade" (uma única opção) saiu.
+// Envia GET para /imoveis (filtro no servidor, em memória). Sem JS funciona como formulário comum.
+import Icone from './Icone.astro';
+import type { Bairro } from '../lib/modelo';
+
+interface Props {
+  bairros: Bairro[];
+  tipos: { slug: string; nome: string; n: number }[];
+  total: number;
+  /** Redesign 13/11: celular com "Mais filtros" recolhido. Sem a flag, segue como antes (expandida). */
+  redesign?: boolean;
+}
+const { bairros, tipos, total, redesign = false } = Astro.props;
+---
+<!-- 13/11 (redesign da 1ª tela, a pedido do Samuel): no celular só Tipo + Bairro + botão; "Mais filtros" (Quartos, Valor, código) recolhido. Sem JS tudo aparece (o CSS só esconde com .js). Antes (09/11) abria expandida. -->
+<div class:list={['busca4-bloco', { 'b4-aberto': !redesign }]} data-busca-bloco>
+  <div class="b7-abas" role="tablist" aria-label="O que você quer fazer">
+    <button type="button" role="tab" id="aba-comprar" class="b7-aba" aria-selected="true" aria-controls="busca-comprar">Quero comprar</button>
+    <a role="tab" id="aba-vender" class="b7-aba" href="/anuncie-seu-imovel" aria-selected="false">Quero vender</a>
+  </div>
+  <form class="busca4" id="busca-comprar" role="search" aria-label="Buscar imóveis para comprar" action="/imoveis" method="get" data-busca-home>
+    <input type="hidden" name="negocio" value="comprar" />
+    <div class="b4-grade">
+      <div class="b4-campo b4-tipo">
+        <span class="b4-ico" aria-hidden="true"><Icone nome="predio" tamanho={22} traco={1.5} /></span>
+        <span class="b4-rot" id="rot-tipo">Tipo de imóvel</span>
+        <details class="combo" data-combo data-padrao="Todos">
+          <summary aria-labelledby="rot-tipo val-tipo">
+            <span class="combo-val" id="val-tipo" data-combo-val>Todos</span>
+            <Icone nome="baixo" tamanho={16} traco={1.8} />
+          </summary>
+          <div class="combo-painel">
+            <ul class="chk-lista">
+              {tipos.map((t) => (
+                <li>
+                  <label class="chk">
+                    <input type="checkbox" name="tipo" value={t.slug} data-nome-opcao={t.nome} />
+                    <span class="chk-nome">{t.nome}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      </div>
+      <div class="b4-campo b4-bairro">
+        <span class="b4-ico" aria-hidden="true"><Icone nome="pino" tamanho={22} traco={1.5} /></span>
+        <span class="b4-rot" id="rot-bairro">Bairro</span>
+        <details class="combo" data-combo data-padrao="Todos os bairros">
+          <summary aria-labelledby="rot-bairro val-bairro">
+            <span class="combo-val" id="val-bairro" data-combo-val>Todos os bairros</span>
+            <Icone nome="baixo" tamanho={16} traco={1.8} />
+          </summary>
+          <div class="combo-painel">
+            <label class="combo-busca"><span class="sr-only">Buscar bairro</span><input type="search" data-combo-busca placeholder="Buscar bairro" autocomplete="off" /></label>
+            <ul class="chk-lista">
+              {bairros.map((b) => (
+                <li data-nome={b.nome.toLowerCase()}>
+                  <label class="chk">
+                    <input type="checkbox" name="bairro" value={b.slug} data-nome-opcao={b.nome} />
+                    <span class="chk-nome">{b.nome}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      </div>
+      <label class="b4-campo b4-quartos"><span class="b4-ico" aria-hidden="true"><Icone nome="cama" tamanho={22} traco={1.5} /></span><span class="b4-rot">Quartos</span>
+        <span class="b4-sel-wrap">
+          <select name="quartos">
+            <option value="">Qualquer</option>
+            <option value="1">1 ou mais</option>
+            <option value="2">2 ou mais</option>
+            <option value="3">3 ou mais</option>
+            <option value="4">4 ou mais</option>
+          </select>
+          <span class="b4-chev" aria-hidden="true"><Icone nome="baixo" tamanho={16} traco={1.8} /></span>
+        </span>
+      </label>
+      <label class="b4-campo b4-valor"><span class="b4-ico" aria-hidden="true"><Icone nome="etiqueta" tamanho={22} traco={1.5} /></span><span class="b4-rot">Valor</span>
+        <span class="b4-sel-wrap">
+          <select name="max" aria-label="Valor máximo">
+            <option value="">Qualquer</option>
+            <option value="300000">Até R$ 300 mil</option>
+            <option value="500000">Até R$ 500 mil</option>
+            <option value="800000">Até R$ 800 mil</option>
+            <option value="1000000">Até R$ 1 milhão</option>
+            <option value="1500000">Até R$ 1,5 milhão</option>
+          </select>
+          <span class="b4-chev" aria-hidden="true"><Icone nome="baixo" tamanho={16} traco={1.8} /></span>
+        </span>
+      </label>
+    </div>
+    <button type="submit" class="btn b4-ver" data-ver>
+      <span data-ver-txt>{total > 0 ? `Ver ${total} imóveis prontos` : 'Buscar imóveis'}</span>
+    </button>
+  </form>
+  <form class="b4-codigo cp-faixa-codigo" action="/imoveis" method="get" role="search" aria-label="Buscar por código">
+    <div class="cp-cod-info">
+      <span class="cp-cod-selo"># CÓDIGO</span>
+      <label class="cp-cod-txt" for="busca-cod">Já tem o código do imóvel?</label>
+    </div>
+    <div class="cp-cod-campo">
+      <input id="busca-cod" name="q" type="search" inputmode="search" placeholder="Ex.: 1234" autocomplete="off" maxlength="80" />
+      <button type="submit" class="b4-cod-btn cp-cod-btn">Ver</button>
+    </div>
+  </form>
+</div>

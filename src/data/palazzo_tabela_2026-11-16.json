@@ -1,0 +1,192 @@
+{
+ "nome": "Residencial Palazzo",
+ "construtora": "Agapemar / Praiacon",
+ "endereco": "Rua Abílio de Jesus Moraes, 220, Caiçara, Praia Grande/SP, CEP 11706-390",
+ "etapa": "Em construção",
+ "entrega": "setembro de 2028",
+ "registro": "Matrícula 246.600",
+ "tabela_data": "2026-11-16",
+ "total_unidades_na_tabela": 63,
+ "lazer_citado_na_tabela": [
+  "Piscina",
+  "Espaço fitness",
+  "Salão de jogos",
+  "Salão de festas",
+  "Terraço gourmet com churrasqueira"
+ ],
+ "fotos": [
+  "https://laupp.com.br/lancamentos/img/palazzo/capa.webp",
+  "https://laupp.com.br/lancamentos/img/palazzo/hero.webp",
+  "https://laupp.com.br/lancamentos/img/palazzo/r1.webp",
+  "https://laupp.com.br/lancamentos/img/palazzo/r2.webp"
+ ],
+ "avisos": [
+  "*Consulte condições e taxas.",
+  "Valores e disponibilidade sujeitos a confirmação com a construtora (tabela de 16/11/2026).",
+  "Parcelas pagas direto com a construtora. Valor total = entrada + mensais + semestrais + chaves.",
+  "*Pode haver alterações nos preços sem aviso prévio (texto da própria tabela)."
+ ],
+ "tipologias": [
+  {
+   "dormitorios": 1,
+   "area_m2": 47.11,
+   "vagas": 1,
+   "quantidade_na_tabela": 8,
+   "valor_total_de": 362740.0,
+   "valor_total_ate": 438114.0,
+   "fluxo_a_partir_de": {
+    "entrada": 54411.0,
+    "mensais_qtd": 100,
+    "mensais_valor": 1632.33,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 5667.81,
+    "chaves": 54411.0,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 253917.96
+   },
+   "fluxo_ate": {
+    "entrada": 65717.1,
+    "mensais_valor": 1971.51,
+    "semestrais_valor": 6845.53,
+    "chaves": 65717.1
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada"
+  },
+  {
+   "dormitorios": 1,
+   "area_m2": 48.05,
+   "vagas": 1,
+   "quantidade_na_tabela": 17,
+   "valor_total_de": 360397.0,
+   "valor_total_ate": 446893.0,
+   "fluxo_a_partir_de": {
+    "entrada": 54059.6,
+    "mensais_qtd": 100,
+    "mensais_valor": 1621.79,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 5631.2,
+    "chaves": 54059.6,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 252278.2
+   },
+   "fluxo_ate": {
+    "entrada": 67034.0,
+    "mensais_valor": 2011.02,
+    "semestrais_valor": 6982.7,
+    "chaves": 67034.0
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada",
+   "area_bruta_m2": 73.09
+  },
+  {
+   "dormitorios": 1,
+   "area_m2": 49.22,
+   "vagas": 1,
+   "quantidade_na_tabela": 9,
+   "valor_total_de": 369145.0,
+   "valor_total_ate": 457737.0,
+   "fluxo_a_partir_de": {
+    "entrada": 55371.8,
+    "mensais_qtd": 100,
+    "mensais_valor": 1661.15,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 5767.89,
+    "chaves": 55371.8,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 258401.24
+   },
+   "fluxo_ate": {
+    "entrada": 68660.6,
+    "mensais_valor": 2059.82,
+    "semestrais_valor": 7152.14,
+    "chaves": 68660.6
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada",
+   "area_bruta_m2": 74.862
+  },
+  {
+   "dormitorios": 2,
+   "area_m2": 63.84,
+   "vagas": 1,
+   "quantidade_na_tabela": 7,
+   "valor_total_de": 491599.0,
+   "valor_total_ate": 593750.0,
+   "fluxo_a_partir_de": {
+    "entrada": 73739.9,
+    "mensais_qtd": 100,
+    "mensais_valor": 2212.2,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 7681.23,
+    "chaves": 73739.9,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 344119.68
+   },
+   "fluxo_ate": {
+    "entrada": 89062.5,
+    "mensais_valor": 2671.88,
+    "semestrais_valor": 9277.34,
+    "chaves": 89062.5
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada",
+   "area_bruta_m2": 97.106
+  },
+  {
+   "dormitorios": 2,
+   "area_m2": 64.07,
+   "vagas": 1,
+   "quantidade_na_tabela": 7,
+   "valor_total_de": 493324.0,
+   "valor_total_ate": 595833.0,
+   "fluxo_a_partir_de": {
+    "entrada": 73998.6,
+    "mensais_qtd": 100,
+    "mensais_valor": 2219.96,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 7708.19,
+    "chaves": 73998.6,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 345327.04
+   },
+   "fluxo_ate": {
+    "entrada": 89375.0,
+    "mensais_valor": 2681.25,
+    "semestrais_valor": 9309.89,
+    "chaves": 89375.0
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada"
+  },
+  {
+   "dormitorios": 2,
+   "area_m2": 71.2,
+   "vagas": 1,
+   "quantidade_na_tabela": 15,
+   "valor_total_de": 534030.0,
+   "valor_total_ate": 662198.0,
+   "fluxo_a_partir_de": {
+    "entrada": 80104.5,
+    "mensais_qtd": 100,
+    "mensais_valor": 2403.14,
+    "semestrais_qtd": 16,
+    "semestrais_valor": 8344.22,
+    "chaves": 80104.5,
+    "parcelado_direto_com_a_construtora_mensais_mais_semestrais": 373821.52
+   },
+   "fluxo_ate": {
+    "entrada": 99329.7,
+    "mensais_valor": 2979.89,
+    "semestrais_valor": 10346.84,
+    "chaves": 99329.7
+   },
+   "suites": 1,
+   "vaga": "1 vaga indeterminada",
+   "area_bruta_m2": 108.301
+  }
+ ],
+ "soma_do_fluxo_confere_com_o_total": true,
+ "unidades_no_predio": 80,
+ "unidades_vendidas_na_tabela": 17,
+ "unidades_disponiveis_na_tabela": 63,
+ "conferencia": "Conferido em 23/11/2026 no PDF original da construtora (tabela de 16/11/2026): as 17 unidades sem preço têm asterisco e a legenda diz \"*Aptos Vendidos\" (inclui o 5º andar inteiro). As 63 com preço são as disponíveis nessa data.",
+ "plantas": "não há planta no PDF da tabela (só texto); pedir à construtora ou procurar no material de divulgação",
+ "fotos_locais_extra": "D:\\ProjetosClaude\\Imobdeal\\dados\\lancamentos_2011\\fotos15\\cand_existentes\\palazzo (4 webp) e fotos15\\publicar\\residencial-palazzo-...-01..04.jpg"
+}

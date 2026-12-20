@@ -1,0 +1,690 @@
+---
+// Fluxo "Venda seu imóvel": uma pergunta por tela, avanço ao toque, progresso salvo no aparelho (feito pela sessão Laupp_Core · 20/12/2026).
+// Substitui o formulário de página inteira. Envia pela MESMA rota (/api/lead, contexto "captacao:venda", mesmos campos mapeados);
+// o envio, o Turnstile e o aceite (LGPD) continuam sendo os de sempre (public/js/site.js trata `form[data-lead]`).
+// "Recompensa" no caminho = números reais da carteira à venda (src/lib/venda_dados.ts), nunca inventados.
+// Sem JavaScript: aparece só o atalho para o WhatsApp.
+import { config, MARCA } from '../lib/config';
+import { noBairro } from '../lib/formatar';
+import type { EstatVenda } from '../lib/venda_dados';
+
+interface Props {
+  bairros: { nome: string; slug: string; ap?: string[] }[];
+  stats: EstatVenda | null;
+}
+const { bairros, stats } = Astro.props;
+const carimbo = Date.now();
+const siteKey = config().turnstileSiteKey;
+const dados = {
+  bairros: bairros.map((b) => ({ nome: b.nome, slug: b.slug, ap: b.ap ?? [], no: noBairro(b.nome) })),
+  stats,
+  zap: MARCA.whatsappPadrao,
+};
+const ICONES: Record<string, string> = {
+  apartamento: 'M6 21V4h9v17M15 9h4v12M3 21h18M9 8h3M9 12h3M9 16h3',
+  casa: 'M3 11l9-7 9 7M5 10v11h14V10M10 21v-6h4v6',
+  cobertura: 'M5 21V9h14v12M3 21h18M8 9V5h8v4M9 13h2M13 13h2M9 17h2M13 17h2',
+  sobrado: 'M5 21V8l7-5 7 5v13M3 21h18M9 21v-4h6v4M9 12h2M13 12h2',
+  kitnet: 'M5 21V5h14v16M3 21h18M9 9h6M9 13h6M11 21v-4h2v4',
+  terreno: 'M3 18l5-6 4 4 4-7 5 9H3zM3 21h18',
+  comercial: 'M4 21V9l8-5 8 5v12M2 21h20M9 21v-6h6v6M8 12h2M14 12h2',
+};
+const TIPOS = [
+  ['apartamento', 'Apartamento'],
+  ['casa', 'Casa'],
+  ['cobertura', 'Cobertura'],
+  ['sobrado', 'Sobrado'],
+  ['kitnet', 'Kitnet / studio'],
+  ['terreno', 'Terreno'],
+  ['comercial', 'Comercial'],
+];
+const EXTRAS = [
+  ['varanda', 'Varanda'],
+  ['vista-mar', 'Vista para o mar'],
+  ['frente-mar', 'Frente para o mar'],
+  ['lazer', 'Lazer completo'],
+];
+const VALORES = ['Até R$ 300 mil', 'R$ 300 a 500 mil', 'R$ 500 a 800 mil', 'R$ 800 mil a 1,2 milhão', 'Acima de R$ 1,2 milhão', 'Não sei, quero uma avaliação'];
+---
+<section class="vf" data-vf aria-labelledby="vf-titulo" id="contato">
+  <script type="application/json" data-vf-dados set:html={JSON.stringify(dados).replace(/</g, '\\u003c')}></script>
+
+  <noscript>
+    <div class="vf-sem-js">
+      <h2>Venda seu imóvel com o corretor Samuel Laupp</h2>
+      <p>Este passo a passo precisa de JavaScript. Mande uma mensagem e respondemos em até 72 horas.</p>
+      <a class="vf-btn vf-btn-zap" href={`https://wa.me/${MARCA.whatsappPadrao}?text=${encodeURIComponent('Olá, Samuel! Quero vender meu imóvel em Praia Grande.')}`}>Falar no WhatsApp</a>
+    </div>
+  </noscript>
+
+  <div class="vf-caixa" data-vf-caixa hidden>
+    <header class="vf-topo">
+      <button type="button" class="vf-voltar" data-vf-voltar aria-label="Voltar" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <div class="vf-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progresso" data-vf-prog><span data-vf-barra></span></div>
+      <p class="vf-conta" data-vf-conta aria-live="polite"></p>
+    </header>
+
+    <form class="vf-form form-lead" action="/api/lead" method="post" data-lead novalidate>
+      <input type="hidden" name="contexto" value="captacao:venda" />
+      <input type="hidden" name="voltar" value="/vender-imovel-praia-grande" />
+      <input type="hidden" name="t" value={carimbo} />
+      <input type="hidden" name="origem" value="" data-origem />
+      <input type="hidden" name="negocio" value="vender" />
+      <input type="hidden" name="intencao" value="anuncio" />
+      <input type="hidden" name="tipo_imovel" value="" data-h="tipo_imovel" />
+      <input type="hidden" name="bairro_interesse" value="" data-h="bairro_interesse" />
+      <input type="hidden" name="quartos" value="" data-h="quartos" />
+      <input type="hidden" name="vagas" value="" data-h="vagas" />
+      <input type="hidden" name="area" value="" data-h="area" />
+      <input type="hidden" name="vista" value="" data-h="vista" />
+      <input type="hidden" name="valor" value="" data-h="valor" />
+      <input type="hidden" name="faixa_calculada" value="" data-h="faixa_calculada" />
+      <input type="hidden" name="mensagem" value="Olá, quero vender meu imóvel em Praia Grande." data-h="mensagem" />
+      <div class="isca" aria-hidden="true">
+        <label>Não preencha este campo<input type="text" name="site" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <!-- 1 · tipo -->
+      <div class="vf-passo" data-passo="tipo" hidden>
+        <h2 class="vf-q" id="vf-titulo" tabindex="-1">Que tipo de imóvel você quer vender?</h2>
+        <div class="vf-cartoes">
+          {TIPOS.map(([v, r]) => (
+            <button type="button" class="vf-cartao" data-tipo={v}>
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d={ICONES[v]} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span>{r}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- 2 · bairro ou CEP -->
+      <div class="vf-passo" data-passo="bairro" hidden>
+        <h2 class="vf-q" tabindex="-1">Em que bairro fica? Se preferir, digite o CEP.</h2>
+        <div class="vf-busca">
+          <label class="vf-rot" for="vf-bairro">Bairro ou CEP</label>
+          <input id="vf-bairro" class="vf-campo" type="text" autocomplete="off" inputmode="text" maxlength="60" placeholder="Ex.: Guilhermina ou 11700-000" role="combobox" aria-expanded="false" aria-controls="vf-sugestoes" aria-autocomplete="list" data-vf-bairro />
+          <ul class="vf-sugestoes" id="vf-sugestoes" role="listbox" data-vf-sugestoes hidden></ul>
+          <p class="vf-ajuda" data-vf-cep-msg role="status" aria-live="polite"></p>
+        </div>
+        <button type="button" class="vf-btn" data-vf-continuar-bairro disabled>Continuar</button>
+      </div>
+
+      <!-- 3 · porte -->
+      <div class="vf-passo" data-passo="porte" hidden>
+        <h2 class="vf-q" tabindex="-1">Qual o tamanho do imóvel?</h2>
+        <div class="vf-recompensa" data-vf-recompensa hidden></div>
+        <div class="vf-contadores">
+          <div class="vf-contador" data-linha="quartos">
+            <span class="vf-rot" id="vf-r-quartos">Quartos</span>
+            <div class="vf-mais-menos" role="group" aria-labelledby="vf-r-quartos">
+              <button type="button" class="vf-pm" data-pm="quartos" data-passo-pm="-1" aria-label="Menos quartos">−</button>
+              <output class="vf-num" data-num="quartos" aria-live="polite">2</output>
+              <button type="button" class="vf-pm" data-pm="quartos" data-passo-pm="1" aria-label="Mais quartos">+</button>
+            </div>
+          </div>
+          <div class="vf-contador" data-linha="vagas">
+            <span class="vf-rot" id="vf-r-vagas">Vagas de garagem</span>
+            <div class="vf-mais-menos" role="group" aria-labelledby="vf-r-vagas">
+              <button type="button" class="vf-pm" data-pm="vagas" data-passo-pm="-1" aria-label="Menos vagas">−</button>
+              <output class="vf-num" data-num="vagas" aria-live="polite">1</output>
+              <button type="button" class="vf-pm" data-pm="vagas" data-passo-pm="1" aria-label="Mais vagas">+</button>
+            </div>
+          </div>
+          <div class="vf-contador" data-linha="area">
+            <span class="vf-rot" id="vf-r-area" data-vf-rot-area>Área útil (m²)</span>
+            <div class="vf-mais-menos" role="group" aria-labelledby="vf-r-area">
+              <button type="button" class="vf-pm" data-pm="area" data-passo-pm="-5" aria-label="Diminuir área">−</button>
+              <input class="vf-num vf-num-in" type="text" inputmode="numeric" maxlength="5" aria-labelledby="vf-r-area" data-area-in value="60" />
+              <button type="button" class="vf-pm" data-pm="area" data-passo-pm="5" aria-label="Aumentar área">+</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="vf-btn" data-vf-continuar>Continuar</button>
+      </div>
+
+      <!-- 4 · diferenciais -->
+      <div class="vf-passo" data-passo="extras" hidden>
+        <h2 class="vf-q" tabindex="-1">O imóvel tem algum destes?</h2>
+        <p class="vf-ajuda">Toque em todos que valem. Se não tiver nenhum, é só continuar.</p>
+        <div class="vf-chips">
+          {EXTRAS.map(([v, r]) => <button type="button" class="vf-chip" data-extra={v} aria-pressed="false">{r}</button>)}
+        </div>
+        <button type="button" class="vf-btn" data-vf-continuar>Continuar</button>
+      </div>
+
+      <!-- 5 · valor -->
+      <div class="vf-passo" data-passo="valor" hidden>
+        <h2 class="vf-q" tabindex="-1">Quanto você espera receber?</h2>
+        <div class="vf-recompensa" data-vf-referencia hidden></div>
+        <p class="vf-ajuda vf-opc-t">Se fizer sentido para você (opcional):</p>
+        <div class="vf-chips vf-opcoes">
+          <button type="button" class="vf-chip" data-opcao="permuta" aria-pressed="false">Aceito permuta</button>
+          <button type="button" class="vf-chip" data-opcao="avista" aria-pressed="false" data-vf-avista>Prefiro à vista</button>
+        </div>
+        <p class="vf-ajuda vf-opc-t" data-vf-avista-nota hidden>Proposta à vista: estudamos e depende de análise de documentos e vistoria; costuma ficar abaixo do valor de anúncio, em troca de rapidez.</p>
+        <div class="vf-lista">
+          {VALORES.map((v) => <button type="button" class="vf-opcao" data-valor={v}>{v}</button>)}
+        </div>
+      </div>
+
+      <!-- 6 · contato -->
+      <div class="vf-passo" data-passo="contato" hidden>
+        <h2 class="vf-q" tabindex="-1">Para onde mando a resposta?</h2>
+        <p class="vf-ajuda">Último passo. Você recebe a resposta pelo WhatsApp, em até 72 horas.</p>
+        <label class="vf-rot" for="vf-nome">Seu nome</label>
+        <input id="vf-nome" class="vf-campo" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="80" />
+        <label class="vf-rot" for="vf-tel">WhatsApp com DDD</label>
+        <input id="vf-tel" class="vf-campo" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="(13) 99999-9999" />
+        <label class="vf-lgpd"><input type="checkbox" name="lgpd" value="sim" required /> <span>Autorizo o corretor Samuel Laupp a entrar em contato pelo WhatsApp sobre a venda do meu imóvel (LGPD).</span></label>
+        {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="lead" data-size="flexible" data-appearance="interaction-only" data-theme="auto" data-language="pt-br" data-turnstile></div>}
+        <button type="submit" class="vf-btn">Quero minha avaliação</button>
+        <p id="vf-aviso" class="aviso-form vf-aviso" role="status" aria-live="polite" data-aviso></p>
+        <a class="vf-oculto" href="#" data-zap-resposta hidden>WhatsApp</a>
+      </div>
+    </form>
+
+    <!-- fim -->
+    <div class="vf-fim" data-vf-fim hidden>
+      <div class="vf-ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </div>
+      <h2 class="vf-q" tabindex="-1" data-vf-fim-titulo>Recebi! Te chamo no WhatsApp.</h2>
+      <p class="vf-ajuda" data-vf-fim-resumo></p>
+      <p class="vf-ajuda">Respondo em até 72 horas. Se preferir, já pode falar comigo agora.</p>
+      <a class="vf-btn vf-btn-zap" href="#" target="_blank" rel="noopener noreferrer" data-vf-fim-zap>Falar agora no WhatsApp</a>
+    </div>
+
+    <p class="vf-rodape" data-vf-rodape>
+      <a href="#" target="_blank" rel="noopener noreferrer" data-vf-zap>Prefiro mandar pelo WhatsApp</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { grupoDaEscolha, type EstatVenda } from '../lib/venda_dados';
+
+  type Passo = 'tipo' | 'bairro' | 'porte' | 'extras' | 'valor' | 'contato';
+  interface Estado {
+    passo: Passo;
+    tipo: string;
+    bairro: string;
+    bairroSlug: string;
+    quartos: number;
+    vagas: number;
+    area: number;
+    extras: string[];
+    valor: string;
+    opcoes: string[];
+  }
+  interface Dados {
+    bairros: { nome: string; slug: string; ap: string[]; no: string }[];
+    stats: EstatVenda | null;
+    zap: string;
+  }
+
+  const raiz = document.querySelector<HTMLElement>('[data-vf]');
+  const dados: Dados | null = raiz ? JSON.parse(raiz.querySelector('[data-vf-dados]')?.textContent ?? 'null') : null;
+  if (raiz && dados) iniciar(raiz, dados);
+
+  function iniciar(el: HTMLElement, d: Dados): void {
+    const CHAVE = 'laupp_vender_v1';
+    const VALIDADE_MS = 7 * 24 * 3600 * 1000;
+    const $ = <T extends Element>(s: string): T => el.querySelector<T>(s)!;
+    const $$ = <T extends Element>(s: string): T[] => [...el.querySelectorAll<T>(s)];
+    const caixa = $<HTMLElement>('[data-vf-caixa]');
+    const form = $<HTMLFormElement>('form');
+    const passosEl = $$<HTMLElement>('[data-passo]');
+    const barra = $<HTMLElement>('[data-vf-barra]');
+    const prog = $<HTMLElement>('[data-vf-prog]');
+    const conta = $<HTMLElement>('[data-vf-conta]');
+    const voltar = $<HTMLButtonElement>('[data-vf-voltar]');
+    const rodape = $<HTMLElement>('[data-vf-rodape]');
+    const zapLink = $<HTMLAnchorElement>('[data-vf-zap]');
+    const fim = $<HTMLElement>('[data-vf-fim]');
+    const campoBairro = $<HTMLInputElement>('[data-vf-bairro]');
+    const sugestoes = $<HTMLUListElement>('[data-vf-sugestoes]');
+    const cepMsg = $<HTMLElement>('[data-vf-cep-msg]');
+    const btnBairro = $<HTMLButtonElement>('[data-vf-continuar-bairro]');
+    const areaIn = $<HTMLInputElement>('[data-area-in]');
+
+    const LIMITES = { quartos: [1, 8], vagas: [0, 6], area: [15, 5000] } as const;
+    const ROTULO: Record<string, string> = {
+      apartamento: 'Apartamento', casa: 'Casa', cobertura: 'Cobertura', sobrado: 'Sobrado',
+      kitnet: 'Kitnet / studio', terreno: 'Terreno', comercial: 'Imóvel comercial',
+    };
+    const PLURAL: Record<string, string> = {
+      apartamento: 'apartamentos', casa: 'casas', outro: 'imóveis',
+    };
+    const AREA_PADRAO: Record<string, number> = { apartamento: 60, casa: 120, cobertura: 150, sobrado: 140, kitnet: 30, terreno: 300, comercial: 80 };
+    const EXTRA_ROTULO: Record<string, string> = { varanda: 'varanda', 'vista-mar': 'vista para o mar', 'frente-mar': 'frente para o mar', lazer: 'lazer completo' };
+
+    const novo = (): Estado => ({ passo: 'tipo', tipo: '', bairro: '', bairroSlug: '', quartos: 2, vagas: 1, area: 60, extras: [], valor: '', opcoes: [] });
+    let e: Estado = novo();
+
+    const semAcento = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const reais = (v: number): string => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    // Proposta à vista é estudada só para apartamento de até 3 dormitórios (regra do roteiro de 10/11).
+    const elegivelAVista = (): boolean => ['apartamento', 'cobertura', 'kitnet'].includes(e.tipo) && (e.tipo === 'kitnet' || e.quartos <= 3);
+    const pula = (): Passo[] => {
+      const lista: Passo[] = ['tipo', 'bairro', 'porte', 'extras', 'valor', 'contato'];
+      return e.tipo === 'terreno' || e.tipo === 'comercial' ? lista.filter((p) => p !== 'extras') : lista;
+    };
+
+    // ---------- salvar / retomar no aparelho (sem nome nem telefone)
+    const salvar = (): void => {
+      try { localStorage.setItem(CHAVE, JSON.stringify({ e, ts: Date.now() })); } catch { /* ok */ }
+    };
+    const limparSalvo = (): void => {
+      try { localStorage.removeItem(CHAVE); } catch { /* ok */ }
+    };
+    const retomar = (): void => {
+      try {
+        const bruto = localStorage.getItem(CHAVE);
+        if (!bruto) return;
+        const o = JSON.parse(bruto) as { e?: Partial<Estado>; ts?: number };
+        if (!o.e || !o.ts || Date.now() - o.ts > VALIDADE_MS) return limparSalvo();
+        const s = o.e;
+        const ok = (v: unknown, a: number, b: number): v is number => typeof v === 'number' && v >= a && v <= b;
+        e = {
+          ...novo(),
+          tipo: typeof s.tipo === 'string' && ROTULO[s.tipo] ? s.tipo : '',
+          bairro: typeof s.bairro === 'string' ? s.bairro.slice(0, 60) : '',
+          bairroSlug: typeof s.bairroSlug === 'string' ? s.bairroSlug.slice(0, 60) : '',
+          quartos: ok(s.quartos, ...LIMITES.quartos) ? s.quartos : 2,
+          vagas: ok(s.vagas, ...LIMITES.vagas) ? s.vagas : 1,
+          area: ok(s.area, ...LIMITES.area) ? s.area : 60,
+          extras: Array.isArray(s.extras) ? s.extras.filter((x) => typeof x === 'string' && EXTRA_ROTULO[x]) : [],
+          valor: typeof s.valor === 'string' ? s.valor.slice(0, 40) : '',
+          opcoes: Array.isArray(s.opcoes) ? s.opcoes.filter((x) => x === 'permuta' || x === 'avista') : [],
+          passo: (['tipo', 'bairro', 'porte', 'extras', 'valor', 'contato'] as Passo[]).includes(s.passo as Passo) ? (s.passo as Passo) : 'tipo',
+        };
+        if (!e.tipo) e.passo = 'tipo';
+        else if (e.passo !== 'tipo' && !e.bairro && e.passo !== 'bairro') e.passo = 'bairro';
+      } catch { e = novo(); }
+    };
+
+    // ---------- números reais (recompensa)
+    interface Ref { texto: string; m2: number | null; }
+    const estat = (): { rotulo: string; n: number; m2: number | null; onde: string } | null => {
+      const s = d.stats;
+      if (!s || !e.tipo) return null;
+      const g = grupoDaEscolha(e.tipo);
+      const b = s.bairros[e.bairroSlug];
+      const gb = b?.grupos[g];
+      if (b && gb && gb.n > 0) return { rotulo: PLURAL[g], n: gb.n, m2: gb.m2, onde: d.bairros.find((x) => x.slug === e.bairroSlug)?.no ?? `em ${e.bairro}` };
+      if (b && b.n > 0) return { rotulo: 'imóveis', n: b.n, m2: null, onde: d.bairros.find((x) => x.slug === e.bairroSlug)?.no ?? `em ${e.bairro}` };
+      if (s.cidade.n > 0) return { rotulo: 'imóveis', n: s.cidade.n, m2: s.cidade.m2, onde: 'em Praia Grande' };
+      return null;
+    };
+    const mostrarRecompensa = (): void => {
+      const caixaR = $<HTMLElement>('[data-vf-recompensa]');
+      const r = estat();
+      if (!r) { caixaR.hidden = true; return; }
+      const qtd = `${r.n} ${r.n === 1 ? r.rotulo.replace(/s$/, '') : r.rotulo}`;
+      const m2 = r.m2 ? ` · mediana de ${reais(r.m2)} por m²` : '';
+      caixaR.innerHTML = '';
+      const p1 = document.createElement('p');
+      p1.className = 'vf-rec-t';
+      p1.textContent = `Imóveis como o seu ${r.onde}`;
+      const p2 = document.createElement('p');
+      p2.className = 'vf-rec-n';
+      p2.textContent = `${qtd} à venda agora${m2}`;
+      caixaR.append(p1, p2);
+      caixaR.hidden = false;
+    };
+    const referencia = (): Ref | null => {
+      const r = estat();
+      if (!r || !r.m2 || !e.area || !['apartamento', 'casa'].includes(grupoDaEscolha(e.tipo))) return null;
+      const central = r.m2 * e.area;
+      const min = Math.round((central * 0.85) / 1000) * 1000;
+      const max = Math.round((central * 1.15) / 1000) * 1000;
+      return { texto: `${reais(min)} a ${reais(max)}`, m2: r.m2 };
+    };
+    const mostrarReferencia = (): void => {
+      const c = $<HTMLElement>('[data-vf-referencia]');
+      const ref = referencia();
+      if (!ref) { c.hidden = true; return; }
+      c.innerHTML = '';
+      const p1 = document.createElement('p');
+      p1.className = 'vf-rec-t';
+      p1.textContent = 'Uma referência para começar';
+      const p2 = document.createElement('p');
+      p2.className = 'vf-rec-n';
+      p2.textContent = `${ref.texto}`;
+      const p3 = document.createElement('p');
+      p3.className = 'vf-rec-nota';
+      p3.textContent = `Mediana de ${reais(ref.m2 ?? 0)} por m² dos anúncios próximos × ${e.area} m², com 15% para mais e para menos. Não é laudo de avaliação: a visita define o valor.`;
+      c.append(p1, p2, p3);
+      c.hidden = false;
+    };
+
+    // ---------- campos escondidos (mesmos campos do formulário antigo) e atalho do WhatsApp
+    const resumo = (): string => {
+      const partes: string[] = [];
+      const t = e.tipo ? (ROTULO[e.tipo] ?? e.tipo).toLowerCase() : 'imóvel';
+      const onde = e.bairro ? ` ${d.bairros.find((x) => x.slug === e.bairroSlug && e.bairroSlug)?.no ?? `em ${e.bairro}`}` : '';
+      partes.push(`${t}${onde}`);
+      const semQuartos = ['terreno', 'comercial', 'kitnet'].includes(e.tipo);
+      if (e.passo !== 'tipo' && e.passo !== 'bairro') {
+        if (!semQuartos) partes.push(`${e.quartos} quarto${e.quartos === 1 ? '' : 's'}`, e.vagas ? `${e.vagas} vaga${e.vagas === 1 ? '' : 's'}` : 'sem vaga');
+        partes.push(`${e.area} m²`);
+      }
+      if (e.extras.length) partes.push(`com ${e.extras.map((x) => EXTRA_ROTULO[x]).join(', ')}`);
+      if (e.opcoes.includes('avista') && elegivelAVista()) partes.push('prefere à vista');
+      if (e.opcoes.includes('permuta')) partes.push('aceita permuta');
+      if (e.valor) partes.push(e.valor === 'Não sei, quero uma avaliação' ? 'quero uma avaliação do valor' : `valor esperado: ${e.valor}`);
+      return partes.join(', ');
+    };
+    const sincronizar = (): void => {
+      const h = (n: string): HTMLInputElement => form.querySelector<HTMLInputElement>(`[data-h="${n}"]`)!;
+      const semQuartos = ['terreno', 'comercial', 'kitnet'].includes(e.tipo);
+      h('tipo_imovel').value = e.tipo ? ROTULO[e.tipo] ?? '' : '';
+      h('bairro_interesse').value = e.bairro;
+      h('quartos').value = e.tipo === 'kitnet' ? 'Kitnet / studio' : semQuartos ? '' : String(e.quartos);
+      h('vagas').value = semQuartos && e.tipo !== 'kitnet' ? '' : e.vagas === 0 ? 'Nenhuma' : e.vagas >= 3 ? '3 ou mais' : String(e.vagas);
+      h('area').value = String(e.area);
+      h('vista').value = e.extras.includes('frente-mar') ? 'Frente mar' : e.extras.includes('vista-mar') ? 'Vista mar' : '';
+      h('valor').value = e.valor === 'Não sei, quero uma avaliação' ? '' : e.valor;
+      h('faixa_calculada').value = referencia()?.texto ?? '';
+      form.querySelector<HTMLInputElement>('[name="intencao"]')!.value = e.opcoes.includes('avista') && elegivelAVista() ? 'avista' : e.opcoes.includes('permuta') ? 'permuta' : 'anuncio';
+      const extrasTxt = e.extras.length ? ` Tem: ${e.extras.map((x) => EXTRA_ROTULO[x]).join(', ')}.` : '';
+      const pediu = e.valor === 'Não sei, quero uma avaliação' ? ' Pediu uma avaliação do valor.' : '';
+      h('mensagem').value = `Quero vender meu imóvel em Praia Grande: ${resumo()}.${extrasTxt && !resumo().includes('com ') ? extrasTxt : ''}${pediu && !resumo().includes('avaliação') ? pediu : ''}`.slice(0, 900);
+      const texto = `Olá, Samuel! Quero vender meu imóvel em Praia Grande${e.tipo ? `: ${resumo()}` : ''}.`;
+      zapLink.href = `https://wa.me/${d.zap}?text=${encodeURIComponent(texto)}`;
+      $<HTMLAnchorElement>('[data-vf-fim-zap]').href = `https://wa.me/${d.zap}?text=${encodeURIComponent(`Olá, Samuel! Acabei de enviar os dados do meu imóvel pelo site (${resumo()}).`)}`;
+    };
+
+    // ---------- tela
+    const mostrar = (p: Passo, foco = true): void => {
+      e.passo = p;
+      const lista = pula();
+      const i = lista.indexOf(p);
+      passosEl.forEach((s) => { s.hidden = s.dataset.passo !== p; });
+      const pct = Math.round(((i + 1) / lista.length) * 100);
+      barra.style.width = `${pct}%`;
+      prog.setAttribute('aria-valuenow', String(pct));
+      conta.textContent = `Passo ${i + 1} de ${lista.length}`;
+      voltar.hidden = i === 0;
+      // Passo "porte": campos conforme o tipo
+      const semQuartos = ['terreno', 'comercial', 'kitnet'].includes(e.tipo);
+      $<HTMLElement>('[data-linha="quartos"]').hidden = semQuartos;
+      $<HTMLElement>('[data-linha="vagas"]').hidden = e.tipo === 'terreno';
+      $<HTMLElement>('[data-vf-rot-area]').textContent = e.tipo === 'terreno' ? 'Área do terreno (m²)' : 'Área útil (m²)';
+      $$<HTMLElement>('[data-num]').forEach((o) => { o.textContent = String(e[o.dataset.num as 'quartos' | 'vagas']); });
+      areaIn.value = String(e.area);
+      $$<HTMLButtonElement>('[data-extra]').forEach((b) => b.setAttribute('aria-pressed', String(e.extras.includes(b.dataset.extra ?? ''))));
+      $$<HTMLButtonElement>('[data-tipo]').forEach((b) => b.classList.toggle('on', b.dataset.tipo === e.tipo));
+      $$<HTMLButtonElement>('[data-valor]').forEach((b) => b.classList.toggle('on', b.dataset.valor === e.valor));
+      if (p === 'bairro') campoBairro.value = e.bairro;
+      btnBairro.disabled = !campoBairro.value.trim();
+      if (p === 'porte') mostrarRecompensa();
+      if (p === 'valor') { mostrarReferencia(); mostrarOpcoes(); }
+      sincronizar();
+      salvar();
+      if (foco) {
+        const h = el.querySelector<HTMLElement>(`[data-passo="${p}"] .vf-q`);
+        h?.focus({ preventScroll: true });
+        caixa.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+    };
+    const proximo = (): void => {
+      const lista = pula();
+      const i = lista.indexOf(e.passo);
+      if (i < lista.length - 1) mostrar(lista[i + 1]);
+    };
+    const anterior = (): void => {
+      const lista = pula();
+      const i = lista.indexOf(e.passo);
+      if (i > 0) mostrar(lista[i - 1]);
+    };
+    const avancarDepois = (): void => { window.setTimeout(proximo, 200); };
+
+    // ---------- passo 1: tipo
+    $$<HTMLButtonElement>('[data-tipo]').forEach((b) => b.addEventListener('click', () => {
+      const novoTipo = b.dataset.tipo ?? '';
+      if (novoTipo !== e.tipo) e.area = AREA_PADRAO[novoTipo] ?? 60;
+      e.tipo = novoTipo;
+      if (novoTipo === 'kitnet') { e.quartos = 1; e.vagas = Math.min(e.vagas, 1); }
+      $$<HTMLButtonElement>('[data-tipo]').forEach((x) => x.classList.toggle('on', x === b));
+      sincronizar();
+      salvar();
+      avancarDepois();
+    }));
+
+    // ---------- passo 2: bairro ou CEP
+    const escolherBairro = (nome: string, slug: string, seguir: boolean): void => {
+      e.bairro = nome;
+      e.bairroSlug = slug;
+      campoBairro.value = nome;
+      sugestoes.hidden = true;
+      campoBairro.setAttribute('aria-expanded', 'false');
+      btnBairro.disabled = !nome;
+      cepMsg.textContent = '';
+      sincronizar();
+      salvar();
+      if (seguir) avancarDepois();
+    };
+    const achar = (txt: string): { nome: string; slug: string } | null => {
+      const q = semAcento(txt);
+      if (!q) return null;
+      const b = d.bairros.find((x) => semAcento(x.nome) === q || x.ap.some((a) => semAcento(a) === q));
+      return b ? { nome: b.nome, slug: b.slug } : null;
+    };
+    const listarSugestoes = (): void => {
+      const q = semAcento(campoBairro.value);
+      sugestoes.innerHTML = '';
+      if (!q || /^\d/.test(q)) { sugestoes.hidden = true; campoBairro.setAttribute('aria-expanded', 'false'); return; }
+      const achados = d.bairros.filter((x) => semAcento(x.nome).includes(q) || x.ap.some((a) => semAcento(a).includes(q))).slice(0, 6);
+      const itens: { nome: string; slug: string }[] = [...achados];
+      if (!achados.length || q.length >= 3) itens.push({ nome: 'Outro bairro ou cidade', slug: '' });
+      for (const it of itens) {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vf-sug';
+        b.textContent = it.nome;
+        b.addEventListener('click', () => {
+          if (it.slug) escolherBairro(it.nome, it.slug, true);
+          else { escolherBairro(campoBairro.value.trim().replace(/[<>"]/g, '') || 'Outro bairro', '', false); proximo(); }
+        });
+        li.append(b);
+        sugestoes.append(li);
+      }
+      sugestoes.hidden = false;
+      campoBairro.setAttribute('aria-expanded', 'true');
+    };
+    let cepEm = '';
+    campoBairro.addEventListener('input', () => {
+      const v = campoBairro.value;
+      btnBairro.disabled = !v.trim();
+      const digitos = v.replace(/\D/g, '');
+      if (/^[\d\s.-]+$/.test(v) && digitos.length === 8 && digitos !== cepEm) {
+        cepEm = digitos;
+        cepMsg.textContent = 'Procurando o CEP…';
+        fetch(`/api/cep?c=${digitos}`, { headers: { Accept: 'application/json' } })
+          .then((r) => r.json() as Promise<{ ok: boolean; bairro?: string; cidade?: string }>)
+          .then((j) => {
+            if (!j.ok || !j.bairro) { cepMsg.textContent = 'Não achei esse CEP. Digite o nome do bairro.'; return; }
+            if (j.cidade && semAcento(j.cidade) !== 'praia grande') { cepMsg.textContent = `Esse CEP é de ${j.cidade}. Atendemos Praia Grande: digite o bairro se o imóvel for aqui.`; return; }
+            const f = achar(j.bairro);
+            if (f) { cepMsg.textContent = `Achei: ${f.nome}.`; escolherBairro(f.nome, f.slug, true); }
+            else { cepMsg.textContent = `Achei: ${j.bairro}.`; escolherBairro(j.bairro, '', true); }
+          })
+          .catch(() => { cepMsg.textContent = 'Não consegui consultar o CEP agora. Digite o nome do bairro.'; });
+        return;
+      }
+      cepMsg.textContent = '';
+      listarSugestoes();
+    });
+    campoBairro.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      if (!campoBairro.value.trim()) return;
+      const f = achar(campoBairro.value);
+      if (f) escolherBairro(f.nome, f.slug, true);
+      else { escolherBairro(campoBairro.value.trim().replace(/[<>"]/g, ''), '', false); proximo(); }
+    });
+    btnBairro.addEventListener('click', () => {
+      const f = achar(campoBairro.value);
+      if (f) escolherBairro(f.nome, f.slug, false);
+      else escolherBairro(campoBairro.value.trim().replace(/[<>"]/g, ''), '', false);
+      proximo();
+    });
+
+    // ---------- passo 3: botões + / − e área
+    $$<HTMLButtonElement>('[data-pm]').forEach((b) => b.addEventListener('click', () => {
+      const campo = b.dataset.pm as 'quartos' | 'vagas' | 'area';
+      const delta = Number(b.dataset.passoPm);
+      const [min, max] = LIMITES[campo];
+      e[campo] = Math.min(max, Math.max(min, e[campo] + delta));
+      el.querySelector<HTMLElement>(`[data-num="${campo}"]`)?.replaceChildren(String(e[campo]));
+      if (campo === 'area') areaIn.value = String(e.area);
+      sincronizar();
+      salvar();
+    }));
+    areaIn.addEventListener('input', () => {
+      const n = Number(areaIn.value.replace(/\D/g, ''));
+      if (n >= LIMITES.area[0] && n <= LIMITES.area[1]) { e.area = n; sincronizar(); salvar(); }
+    });
+    areaIn.addEventListener('blur', () => { areaIn.value = String(e.area); });
+    $$<HTMLButtonElement>('[data-passo="porte"] [data-vf-continuar], [data-passo="extras"] [data-vf-continuar]').forEach((b) => b.addEventListener('click', proximo));
+
+    // ---------- passo 4: chips (vários)
+    $$<HTMLButtonElement>('[data-extra]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.extra ?? '';
+      e.extras = e.extras.includes(v) ? e.extras.filter((x) => x !== v) : [...e.extras, v];
+      // Frente e vista para o mar não se somam: a frente já inclui a vista.
+      if (v === 'frente-mar' && e.extras.includes('frente-mar')) e.extras = e.extras.filter((x) => x !== 'vista-mar');
+      if (v === 'vista-mar' && e.extras.includes('vista-mar')) e.extras = e.extras.filter((x) => x !== 'frente-mar');
+      $$<HTMLButtonElement>('[data-extra]').forEach((x) => x.setAttribute('aria-pressed', String(e.extras.includes(x.dataset.extra ?? ''))));
+      sincronizar();
+      salvar();
+    }));
+
+    // ---------- passo 5: chips opcionais + valor (avança ao tocar na faixa)
+    function mostrarOpcoes(): void {
+      const ok = elegivelAVista();
+      if (!ok) e.opcoes = e.opcoes.filter((x) => x !== 'avista');
+      $<HTMLElement>('[data-vf-avista]').hidden = !ok;
+      $<HTMLElement>('[data-vf-avista-nota]').hidden = !(ok && e.opcoes.includes('avista'));
+      $$<HTMLButtonElement>('[data-opcao]').forEach((b) => b.setAttribute('aria-pressed', String(e.opcoes.includes(b.dataset.opcao ?? ''))));
+    }
+    $$<HTMLButtonElement>('[data-opcao]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.opcao ?? '';
+      e.opcoes = e.opcoes.includes(v) ? e.opcoes.filter((x) => x !== v) : [...e.opcoes, v];
+      mostrarOpcoes();
+      sincronizar();
+      salvar();
+    }));
+    $$<HTMLButtonElement>('[data-valor]').forEach((b) => b.addEventListener('click', () => {
+      e.valor = b.dataset.valor ?? '';
+      $$<HTMLButtonElement>('[data-valor]').forEach((x) => x.classList.toggle('on', x === b));
+      sincronizar();
+      salvar();
+      avancarDepois();
+    }));
+
+    voltar.addEventListener('click', anterior);
+
+    // ---------- fim: o site.js envia o formulário e dispara "laupp:lead" quando o servidor aceita
+    document.addEventListener('laupp:lead', (ev) => {
+      const det = (ev as CustomEvent<{ contexto?: string }>).detail;
+      if (!det?.contexto?.startsWith('captacao:venda')) return;
+      const r = resumo();
+      $<HTMLElement>('[data-vf-fim-resumo]').textContent = `Seu imóvel: ${r}.`;
+      sincronizar();
+      form.hidden = true;
+      passosEl.forEach((s) => { s.hidden = true; });
+      fim.hidden = false;
+      rodape.hidden = true;
+      voltar.hidden = true;
+      barra.style.width = '100%';
+      prog.setAttribute('aria-valuenow', '100');
+      conta.textContent = 'Pronto';
+      limparSalvo();
+      fim.querySelector<HTMLElement>('.vf-q')?.focus({ preventScroll: true });
+    });
+
+    // ---------- começo
+    retomar();
+    caixa.hidden = false;
+    mostrar(e.passo, false);
+    const textoVolta = e.tipo && e.passo !== 'tipo';
+    if (textoVolta) conta.textContent = `${conta.textContent} · continuando de onde você parou`;
+  }
+</script>
+
+<style is:global>
+  .vf { --vf-bege: #f8f4ee; --vf-bege-2: #efe7d8; --vf-borda: #e7dece; --vf-tinta: #1c3340; --vf-suave: #55646c; --vf-ouro: #8a6a2e;
+    max-width: 560px; margin: 0 auto; padding: 0; font-family: var(--r1-corpo, 'Inter', system-ui, sans-serif); color: var(--vf-tinta); }
+  .vf-caixa { background: var(--vf-bege); border: 1px solid var(--vf-borda); border-radius: 18px; padding: 18px 18px 14px; min-height: 420px; display: flex; flex-direction: column; }
+  .vf-caixa[hidden], .vf [hidden] { display: none !important; }
+  .vf-topo { display: grid; grid-template-columns: 44px 1fr; grid-template-areas: 'v p' 'c c'; align-items: center; gap: 4px 8px; margin-bottom: 14px; }
+  .vf-voltar { grid-area: v; width: 44px; height: 44px; border: 0; background: transparent; color: var(--vf-tinta); border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
+  .vf-voltar:hover { background: var(--vf-bege-2); }
+  .vf-prog { grid-area: p; grid-column: 2; height: 6px; border-radius: 999px; background: var(--vf-borda); overflow: hidden; }
+  .vf-prog span { display: block; height: 100%; width: 0; background: var(--vf-tinta); border-radius: 999px; transition: width .35s ease; }
+  .vf-conta { grid-area: c; grid-column: 1 / -1; margin: 0; font-size: .8125rem; color: var(--vf-suave); }
+  .vf-voltar[hidden] + .vf-prog { grid-column: 1 / -1; }
+  .vf-q { font-family: var(--r1-titulo, 'Manrope', 'Inter', system-ui, sans-serif); font-weight: 700; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem); line-height: 1.2; letter-spacing: -0.01em; margin: 4px 0 16px; color: var(--vf-tinta); outline: none; }
+  .vf-passo { animation: vf-entra .28s ease both; }
+  @keyframes vf-entra { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .vf-passo { animation: none; } .vf-prog span { transition: none; } }
+  .vf-cartoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .vf-cartao { display: grid; justify-items: start; align-content: center; gap: 10px; min-height: 96px; padding: 14px; background: #fff; border: 1.5px solid var(--vf-borda); border-radius: 14px; color: var(--vf-tinta); font: 600 .9375rem/1.2 var(--r1-titulo, 'Manrope', sans-serif); text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+  .vf-cartao:hover { border-color: var(--vf-tinta); }
+  .vf-cartao:active { transform: scale(.98); }
+  .vf-cartao.on { border-color: var(--vf-tinta); background: var(--vf-bege-2); box-shadow: inset 0 0 0 1px var(--vf-tinta); }
+  .vf-cartao svg { color: var(--vf-ouro); }
+  .vf-rot { display: block; font-size: .875rem; font-weight: 600; margin: 12px 0 6px; color: var(--vf-tinta); }
+  .vf-campo { width: 100%; min-height: 52px; padding: 12px 14px; font: 500 1rem/1.3 var(--r1-corpo, 'Inter', sans-serif); color: var(--vf-tinta); background: #fff; border: 1.5px solid var(--vf-borda); border-radius: 12px; box-sizing: border-box; }
+  .vf-campo:focus { outline: 2px solid var(--vf-tinta); outline-offset: 1px; border-color: var(--vf-tinta); }
+  .vf-busca { position: relative; margin-bottom: 14px; }
+  .vf-busca .vf-rot { margin-top: 0; }
+  .vf-sugestoes { list-style: none; margin: 6px 0 0; padding: 4px; background: #fff; border: 1.5px solid var(--vf-borda); border-radius: 12px; box-shadow: 0 10px 28px rgba(28, 51, 64, .12); }
+  .vf-sug { width: 100%; min-height: 44px; padding: 10px 12px; border: 0; background: transparent; text-align: left; font: 500 1rem/1.2 var(--r1-corpo, 'Inter', sans-serif); color: var(--vf-tinta); border-radius: 8px; cursor: pointer; }
+  .vf-sug:hover, .vf-sug:focus-visible { background: var(--vf-bege-2); }
+  .vf-ajuda { font-size: .875rem; color: var(--vf-suave); margin: 6px 0 14px; line-height: 1.45; }
+  .vf-busca .vf-ajuda { min-height: 1.3em; margin: 8px 0 0; }
+  .vf .vf-btn, .vf button.vf-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 12px 20px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--vf-tinta); color: #fff; font: 700 1rem/1 var(--r1-titulo, 'Manrope', sans-serif); cursor: pointer; text-decoration: none; box-sizing: border-box; }
+  .vf .vf-btn:hover { background: #0e2a38; }
+  .vf .vf-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .vf .vf-btn-zap { background: #137a3c; }
+  .vf .vf-btn-zap:hover { background: #0e6330; }
+  .vf-contadores { display: grid; gap: 4px; margin-bottom: 4px; }
+  .vf-contador { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--vf-borda); }
+  .vf-contador .vf-rot { margin: 0; font-weight: 600; font-size: 1rem; }
+  .vf-mais-menos { display: flex; align-items: center; gap: 6px; }
+  .vf-pm { width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--vf-borda); background: #fff; color: var(--vf-tinta); font: 600 1.375rem/1 var(--r1-titulo, 'Manrope', sans-serif); cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .vf-pm:hover { border-color: var(--vf-tinta); }
+  .vf-num { min-width: 44px; text-align: center; font: 700 1.25rem/1 var(--r1-titulo, 'Manrope', sans-serif); }
+  .vf-num-in { width: 76px; min-height: 44px; border: 1.5px solid var(--vf-borda); border-radius: 12px; background: #fff; color: var(--vf-tinta); box-sizing: border-box; }
+  .vf-recompensa { background: #fff; border: 1px solid var(--vf-borda); border-left: 4px solid var(--vf-ouro); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; }
+  .vf-rec-t { margin: 0 0 2px; font-size: .8125rem; color: var(--vf-suave); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .vf-rec-n { margin: 0; font: 700 1.0625rem/1.35 var(--r1-titulo, 'Manrope', sans-serif); }
+  .vf-rec-nota { margin: 6px 0 0; font-size: .8125rem; color: var(--vf-suave); line-height: 1.4; }
+  .vf-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .vf-chip { min-height: 48px; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--vf-borda); background: #fff; color: var(--vf-tinta); font: 600 .9375rem/1 var(--r1-titulo, 'Manrope', sans-serif); cursor: pointer; }
+  .vf-chip[aria-pressed="true"] { background: var(--vf-tinta); border-color: var(--vf-tinta); color: #fff; }
+  .vf-lista { display: grid; gap: 10px; }
+  .vf-opcao { min-height: 52px; padding: 12px 16px; text-align: left; border-radius: 14px; border: 1.5px solid var(--vf-borda); background: #fff; color: var(--vf-tinta); font: 600 1rem/1.2 var(--r1-titulo, 'Manrope', sans-serif); cursor: pointer; }
+  .vf-opcao:hover { border-color: var(--vf-tinta); }
+  .vf-opcao.on { border-color: var(--vf-tinta); background: var(--vf-bege-2); box-shadow: inset 0 0 0 1px var(--vf-tinta); }
+  .vf-opc-t { margin: 10px 0 8px; }
+  .vf-opcoes { margin-bottom: 14px; }
+  .vf-lgpd { display: flex; gap: 10px; align-items: flex-start; font-size: .875rem; line-height: 1.4; color: var(--vf-suave); margin: 14px 0 4px; }
+  .vf-lgpd input { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+  .vf-aviso { min-height: 1.3em; margin: 10px 0 0; font-size: .9375rem; }
+  .vf-oculto { display: none !important; }
+  .vf-fim { text-align: center; padding: 8px 0 4px; }
+  .vf-ok { width: 64px; height: 64px; margin: 8px auto 12px; border-radius: 999px; background: #137a3c; color: #fff; display: grid; place-items: center; }
+  .vf-fim .vf-q { margin-bottom: 8px; }
+  .vf-rodape { margin: auto 0 0; padding-top: 14px; text-align: center; font-size: .9375rem; }
+  .vf-rodape a { display: inline-flex; align-items: center; min-height: 44px; color: var(--vf-tinta); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .vf-sem-js { background: var(--vf-bege); border: 1px solid var(--vf-borda); border-radius: 18px; padding: 20px; }
+  @media (min-width: 640px) { .vf-caixa { padding: 26px 28px 18px; } .vf-cartoes { grid-template-columns: repeat(3, 1fr); } }
+</style>

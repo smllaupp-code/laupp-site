@@ -1,0 +1,743 @@
+[
+  {
+    "slug": "residencial-riviera-palace-maracana",
+    "nome": "Residencial Riviera Palace",
+    "bairro": "maracana",
+    "termos": [
+      "riviera palace"
+    ],
+    "antigos": [
+      "/residencial-riviera-palace-maracana-praia-grande"
+    ],
+    "impressoes16m": 190,
+    "atualizado": "2026-11-06",
+    "fatos": [
+      "Prédio da JM Construtora, com a obra concluída segundo o site da construtora (consultado em 29/09/2026).",
+      "Plantas de 2 a 4 dormitórios, com 2 a 4 suítes, 1 a 4 vagas e de 94 a 236 m² de área privativa, conforme a construtora.",
+      "Fica de frente para o mar, segundo a construtora."
+    ]
+  },
+  {
+    "slug": "residencial-vasco-da-gama-aviacao",
+    "nome": "Residencial Vasco da Gama",
+    "bairro": "aviacao",
+    "termos": [
+      "vasco da gama"
+    ],
+    "antigos": [
+      "/residencial-vasco-da-gama-aviacao-praia-grande"
+    ],
+    "impressoes16m": 184,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-jocelino-dos-santos-vii-vila-mirim",
+    "nome": "Condomínio Jocelino dos Santos VII",
+    "bairro": "vila-mirim",
+    "termos": [
+      "jocelino dos santos vii",
+      "jocelino dos santos 7"
+    ],
+    "antigos": [
+      "/condominio-jocelino-dos-santos-vii-vila-mirim-praia-grande"
+    ],
+    "impressoes16m": 166,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-miraz-vila-caicara",
+    "nome": "Condomínio Miraz",
+    "bairro": "vila-caicara",
+    "termos": [
+      "miraz"
+    ],
+    "antigos": [
+      "/condominio-miraz-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 131,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-santo-antonio-4-maracana",
+    "nome": "Residencial Santo Antônio 4",
+    "bairro": "maracana",
+    "termos": [
+      "santo antonio 4",
+      "santo antonio iv"
+    ],
+    "antigos": [
+      "/residencial-santo-antonio-4-maracana-praia-grande"
+    ],
+    "impressoes16m": 126,
+    "atualizado": "2026-11-06",
+    "fatos": [
+      "Prédio da EZR Construtora, listado como pronto para morar no site da construtora (consultado em 29/09/2026).",
+      "Apartamentos de 1 e 2 dormitórios, de 42,99 a 71,55 m², conforme a construtora.",
+      "A uma quadra da praia, segundo a construtora.",
+      "Lazer e estrutura informados pela construtora: piscina adulto e infantil, deck coberto, terraço gourmet e grill, salão de festas e jogos, espaço de convivência, portaria, elevadores e plataforma de acessibilidade."
+    ]
+  },
+  {
+    "slug": "condominio-viamar-vila-caicara",
+    "nome": "Condomínio Viamar",
+    "bairro": "vila-caicara",
+    "termos": [
+      "viamar"
+    ],
+    "antigos": [
+      "/condominio-viamar-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 124,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-brasilmar-iii-guilhermina",
+    "nome": "Condomínio Brasilmar III",
+    "bairro": "guilhermina",
+    "termos": [
+      "brasilmar iii",
+      "brasilmar 3"
+    ],
+    "antigos": [
+      "/condominio-brasilmar-iii-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 119,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "the-one-guilhermina",
+    "nome": "The One",
+    "bairro": "guilhermina",
+    "termos": [
+      "the one"
+    ],
+    "antigos": [
+      "/the-one-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 119,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "studio-65-boqueirao",
+    "nome": "Studio 65",
+    "bairro": "boqueirao",
+    "termos": [
+      "studio 65"
+    ],
+    "antigos": [
+      "/studio-65-boqueirao-praia-grande"
+    ],
+    "impressoes16m": 114,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-pacifico-guilhermina",
+    "nome": "Condomínio Pacífico",
+    "bairro": "guilhermina",
+    "termos": [
+      "condominio pacifico",
+      "edificio pacifico",
+      "residencial pacifico"
+    ],
+    "antigos": [
+      "/condominio-pacifico-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 106,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-hb-aviacao",
+    "nome": "Residencial HB",
+    "bairro": "aviacao",
+    "termos": [
+      "residencial hb",
+      "edificio hb"
+    ],
+    "antigos": [
+      "/residencial-hb-aviacao-praia-grande"
+    ],
+    "impressoes16m": 99,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-palazzo-di-mare-vila-caicara",
+    "nome": "Residencial Palazzo di Mare",
+    "bairro": "vila-caicara",
+    "termos": [
+      "palazzo di mare"
+    ],
+    "antigos": [
+      "/residencial-palazzo-di-mare-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 98,
+    "atualizado": "2026-11-06",
+    "fatos": [
+      "Prédio da JM Construtora, entregue em 2026 segundo a construtora (site consultado em 29/09/2026).",
+      "Plantas de 2 a 4 dormitórios, com 2 ou 3 suítes, 1 ou 2 vagas e de 119 a 182 m² de área privativa, conforme a construtora.",
+      "Lazer informado pela construtora: piscina adulto e infantil, sauna úmida, spa, fitness center, beauty center, salão de festas, terraço grill, salões de jogos adulto e juvenil, game center, brinquedoteca, playground, espaço movie, espaço pet e pet care, minimercado e miniquadra."
+    ]
+  },
+  {
+    "slug": "new-place-residencial-maracana",
+    "nome": "New Place Residencial",
+    "bairro": "maracana",
+    "termos": [
+      "new place"
+    ],
+    "antigos": [
+      "/new-place-residencial-maracana-praia-grande"
+    ],
+    "impressoes16m": 98,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-personnalite-aviacao",
+    "nome": "Residencial Personnalité",
+    "bairro": "aviacao",
+    "termos": [
+      "personnalite"
+    ],
+    "antigos": [
+      "/residencial-personnalite-aviacao-praia-grande"
+    ],
+    "impressoes16m": 89,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-paulo-roberto-iv-vila-tupi",
+    "nome": "Condomínio Paulo Roberto IV",
+    "bairro": "vila-tupi",
+    "termos": [
+      "paulo roberto iv",
+      "paulo roberto 4"
+    ],
+    "antigos": [
+      "/condominio-paulo-roberto-iv-vila-tupi-praia-grande"
+    ],
+    "impressoes16m": 87,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-praia-pacce-vila-caicara",
+    "nome": "Residencial Praia Pacce",
+    "bairro": "vila-caicara",
+    "termos": [
+      "praia pacce"
+    ],
+    "antigos": [
+      "/residencial-praia-pacce-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 86,
+    "atualizado": "2026-11-06",
+    "fatos": [
+      "Prédio da JM Construtora, com a obra concluída segundo o site da construtora (consultado em 29/09/2026).",
+      "Plantas de 1 a 3 dormitórios, com 1 ou 2 suítes, 1 ou 2 vagas e de 60 a 110 m² de área privativa, conforme a construtora.",
+      "Lazer informado pela construtora: piscina adulto e infantil, sauna úmida, fitness center, salão de festas, terraço grill, salões de jogos adulto e juvenil, brinquedoteca, playground e miniquadra."
+    ]
+  },
+  {
+    "slug": "condominio-copacabana-aviacao",
+    "nome": "Condomínio Copacabana",
+    "bairro": "aviacao",
+    "termos": [
+      "condominio copacabana",
+      "edificio copacabana",
+      "residencial copacabana"
+    ],
+    "antigos": [
+      "/condominio-copacabana-aviacao-praia-grande"
+    ],
+    "impressoes16m": 86,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-rio-d-ouro-ix-cidade-ocian",
+    "nome": "Condomínio Rio d’Ouro IX",
+    "bairro": "cidade-ocian",
+    "termos": [
+      "rio d ouro ix",
+      "rio douro ix",
+      "rio d ouro 9"
+    ],
+    "antigos": [
+      "/condominio-rio-d-ouro-ix-cidade-ocian-praia-grande"
+    ],
+    "impressoes16m": 82,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-eduarda-guilhermina",
+    "nome": "Residencial Eduarda",
+    "bairro": "guilhermina",
+    "termos": [
+      "residencial eduarda",
+      "edificio eduarda"
+    ],
+    "antigos": [
+      "/residencial-eduarda-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 80,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da Sales Construtora, marcado como concluído no site da construtora (consultado em setembro de 2026).",
+      "Plantas de 1 e 2 dormitórios, de 53 a 54 m², conforme a construtora.",
+      "Lazer informado pela construtora: piscina, academia, salão de festas e salão de jogos."
+    ]
+  },
+  {
+    "slug": "condominio-imperium-vila-mirim",
+    "nome": "Condomínio Imperium",
+    "bairro": "vila-mirim",
+    "termos": [
+      "imperium"
+    ],
+    "antigos": [
+      "/condominio-imperium-vila-mirim-praia-grande"
+    ],
+    "impressoes16m": 78,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-sao-salvador-vila-tupi",
+    "nome": "Condomínio São Salvador",
+    "bairro": "vila-tupi",
+    "termos": [
+      "sao salvador"
+    ],
+    "antigos": [
+      "/condominio-sao-salvador-vila-tupi-praia-grande"
+    ],
+    "impressoes16m": 78,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "piemax-residencial-boqueirao",
+    "nome": "Piemax Residencial",
+    "bairro": "boqueirao",
+    "termos": [
+      "piemax"
+    ],
+    "antigos": [
+      "/piemax-residencial-boqueirao-praia-grande"
+    ],
+    "impressoes16m": 78,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da MGQ Construtora, pronto segundo o site da construtora (consultado em setembro de 2026).",
+      "Construído em 2019, segundo o cadastro de anúncios do prédio.",
+      "Lazer informado pela construtora: piscina adulto e infantil, academia, cinema, spa com sauna e massagem, salão de festas, espaço gourmet, brinquedoteca, playground, salão de jogos adulto e infantil, lan house e bicicletário.",
+      "Acessibilidade e sustentabilidade informadas pela construtora: acesso por rampas, vaga para pessoa com deficiência, coleta seletiva e reuso da água da chuva nas descargas."
+    ]
+  },
+  {
+    "slug": "residencial-balboa-guilhermina",
+    "nome": "Residencial Balboa",
+    "bairro": "guilhermina",
+    "termos": [
+      "balboa"
+    ],
+    "antigos": [
+      "/residencial-balboa-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 78,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-ilha-da-madeira-aviacao",
+    "nome": "Residencial Ilha da Madeira",
+    "bairro": "aviacao",
+    "termos": [
+      "ilha da madeira"
+    ],
+    "antigos": [
+      "/residencial-ilha-da-madeira-aviacao-praia-grande"
+    ],
+    "impressoes16m": 77,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-oceanica-aviacao",
+    "nome": "Condomínio Oceânica",
+    "bairro": "aviacao",
+    "termos": [
+      "oceanica"
+    ],
+    "antigos": [
+      "/condominio-oceanica-aviacao-praia-grande"
+    ],
+    "impressoes16m": 75,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-grena-caicara",
+    "nome": "Residencial Grená",
+    "bairro": "vila-caicara",
+    "termos": [
+      "grena"
+    ],
+    "antigos": [
+      "/residencial-grena-lancamento-caicara-praia-grande"
+    ],
+    "impressoes16m": 74,
+    "fatos": [
+      "Lançamento da TalenCo Incorporadora com entrega prevista para março de 2027 (tabela da construtora de 17/09/2026).",
+      "Plantas de 1 e 2 dormitórios, de 51 a 75 m² de área privativa, com 1 vaga conforme a planta.",
+      "Valores e unidades disponíveis mudam com a tabela da construtora: confirme a condição atual antes da proposta."
+    ],
+    "lancamento": true,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-noah-solemar",
+    "nome": "Condomínio Noah",
+    "bairro": "solemar",
+    "termos": [
+      "condominio noah",
+      "residencial noah",
+      "edificio noah"
+    ],
+    "antigos": [
+      "/condominio-noah-solemar-praia-grande"
+    ],
+    "impressoes16m": 74,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-manhattan-aviacao",
+    "nome": "Condomínio Manhattan",
+    "bairro": "aviacao",
+    "termos": [
+      "manhattan"
+    ],
+    "antigos": [
+      "/condominio-manhattan-aviacao-praia-grande"
+    ],
+    "impressoes16m": 72,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "condominio-tiberius-guilhermina",
+    "nome": "Condomínio Tiberius",
+    "bairro": "guilhermina",
+    "termos": [
+      "tiberius"
+    ],
+    "antigos": [
+      "/condominio-tiberius-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 72,
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-vila-rica-vila-caicara",
+    "nome": "Residencial Vila Rica",
+    "bairro": "vila-caicara",
+    "termos": [
+      "residencial vila rica",
+      "edificio vila rica",
+      "condominio vila rica"
+    ],
+    "antigos": [
+      "/residencial-vila-rica-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 71,
+    "atualizado": "2026-11-06",
+    "fatos": [
+      "Prédio da JM Construtora, entregue em 2019 segundo a construtora (site consultado em 29/09/2026).",
+      "Plantas de 1 a 3 dormitórios, com 1 suíte, 1 ou 2 vagas e de 61 a 110 m² de área privativa, conforme a construtora.",
+      "Lazer informado pela construtora: piscina adulto e infantil, sauna úmida, fitness center, salão de festas, terraço grill, salões de jogos adulto e juvenil, game center, brinquedoteca e playground."
+    ]
+  },
+  {
+    "slug": "edificio-iris-vila-balnearia",
+    "nome": "Edifício Iris",
+    "bairro": "vila-balnearia",
+    "termos": [
+      "edificio iris"
+    ],
+    "antigos": [],
+    "impressoes16m": 0,
+    "fatos": [
+      "Prédio com lazer completo: piscina adulto e infantil, academia, sauna, salão de festas, salão de jogos e playground (características da ficha do imóvel publicado).",
+      "Elevador e zelador."
+    ],
+    "hotsite": {
+      "codigos": [
+        1067
+      ],
+      "campanha": "hotsite-edificio-iris",
+      "noindex": false
+    },
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "edificio-maragoggi-aviacao",
+    "nome": "Edifício Maragoggi",
+    "bairro": "aviacao",
+    "termos": [
+      "edificio maragoggi",
+      "maragoggi"
+    ],
+    "antigos": [],
+    "impressoes16m": 0,
+    "fatos": [
+      "Prédio com lazer completo: piscina adulto e infantil, academia, sauna, churrasqueira, espaço gourmet, salão de festas, salão de jogos e playground (características da ficha do imóvel publicado).",
+      "Elevador e zelador."
+    ],
+    "hotsite": {
+      "codigos": [
+        1061
+      ],
+      "campanha": "hotsite-edificio-maragoggi",
+      "noindex": false
+    },
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-elizena-canto-do-forte",
+    "nome": "Residencial Elizena",
+    "bairro": "canto-do-forte",
+    "termos": [
+      "residencial elizena",
+      "elizena"
+    ],
+    "antigos": [],
+    "impressoes16m": 0,
+    "fatos": [
+      "Prédio com lazer completo: piscina adulto e infantil, academia, sauna, churrasqueira, espaço gourmet, salão de festas, salão de jogos e playground (características da ficha do imóvel publicado).",
+      "Elevador e zelador."
+    ],
+    "hotsite": {
+      "codigos": [
+        1064
+      ],
+      "campanha": "hotsite-residencial-elizena",
+      "noindex": false
+    },
+    "atualizado": "2026-11-06"
+  },
+  {
+    "slug": "residencial-murano-canto-do-forte",
+    "nome": "Residencial Murano",
+    "bairro": "canto-do-forte",
+    "termos": [
+      "residencial murano",
+      "edificio murano"
+    ],
+    "antigos": [
+      "/residencial-murano-canto-do-forte-praia-grande"
+    ],
+    "impressoes16m": 0,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da Lupi Construtora, segundo o site da construtora (consultado em setembro de 2026).",
+      "Apartamentos de 2 dormitórios, com 1 suíte e 1 vaga, 8 por andar e 4 elevadores, conforme a construtora.",
+      "Lazer informado pela construtora: piscina adulto e infantil com prainha e deck, sauna, espaço fitness, cinema, salão de festas com terraço, espaço gourmet com churrasqueira, salão de jogos, brinquedoteca, playground, redário, pet care, bicicletário e espaço surf.",
+      "Construído em 2019, com 19 andares, segundo o cadastro de anúncios do prédio."
+    ]
+  },
+  {
+    "slug": "residencial-apolo-guilhermina",
+    "nome": "Residencial Apolo",
+    "bairro": "guilhermina",
+    "termos": [
+      "residencial apolo",
+      "edificio apolo"
+    ],
+    "antigos": [
+      "/residencial-apolo-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 0,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da Pires Construtora, marcado como pronto no site da construtora (consultado em setembro de 2026).",
+      "Plantas de 2 e 3 dormitórios, com 1 ou 2 suítes, 1 ou 2 vagas e de 61 a 101 m², conforme a construtora.",
+      "Lazer informado pela construtora: piscina descoberta, deck, sauna, academia, salão de festas, salão de jogos adulto e infantil, sala de games, pet care e playground.",
+      "Apartamentos com varanda gourmet, gás encanado, piso frio e estrutura para ar-condicionado, segundo a construtora."
+    ]
+  },
+  {
+    "slug": "residencial-praia-guilhermina",
+    "nome": "Residencial Praia",
+    "bairro": "guilhermina",
+    "termos": [
+      "edificio residencial praia",
+      "residencial praia sales"
+    ],
+    "antigos": [
+      "/residencial-praia-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 0,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da Sales Construtora, com a obra 100% concluída segundo o site da construtora (consultado em setembro de 2026).",
+      "Plantas de 2 e 3 dormitórios, de 81 a 156 m², conforme a construtora.",
+      "Lazer informado pela construtora: piscina, sauna, academia, espaço gourmet, lounge, brinquedoteca, salão de festas e salão de jogos."
+    ]
+  },
+  {
+    "slug": "residencial-teresa-vila-caicara",
+    "nome": "Residencial Teresa",
+    "bairro": "vila-caicara",
+    "termos": [
+      "residencial teresa",
+      "edificio teresa"
+    ],
+    "antigos": [
+      "/residencial-teresa-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 0,
+    "atualizado": "2026-11-10",
+    "fatos": [
+      "Prédio da Sales Construtora, marcado como concluído no site da construtora (consultado em setembro de 2026).",
+      "Plantas de 1 e 2 dormitórios, de 55 a 71 m², conforme a construtora.",
+      "Lazer informado pela construtora: piscina, sauna, academia, lounge, salão de festas e salão de jogos."
+    ]
+  },
+  {
+    "slug": "condominio-caravelas-vila-caicara",
+    "nome": "Condomínio Caravelas",
+    "bairro": "vila-caicara",
+    "termos": [
+      "caravelas"
+    ],
+    "antigos": [
+      "/condominio-caravelas-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 66,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Prédio com construção de 2008, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Apartamentos de 39 a 89 m², com até 2 dormitórios, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, piscina, salão de festas, gás encanado e espaço gourmet na área comum, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-rayra-balneario-maracana",
+    "nome": "Condomínio Rayra",
+    "bairro": "maracana",
+    "termos": [
+      "rayra"
+    ],
+    "antigos": [
+      "/condominio-rayra-balneario-maracana-praia-grande"
+    ],
+    "impressoes16m": 65,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Prédio com construção de 2020, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Apartamentos de 62 a 151 m², de 2 a 3 dormitórios e até 2 vagas, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, academia, piscina, salão de festas, churrasqueira, sauna, salão de jogos e brinquedoteca, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-costa-esmeralda-aviacao",
+    "nome": "Condomínio Costa Esmeralda",
+    "bairro": "aviacao",
+    "termos": [
+      "costa esmeralda"
+    ],
+    "antigos": [
+      "/condominio-costa-esmeralda-aviacao-praia-grande"
+    ],
+    "impressoes16m": 61,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Apartamentos de 83 a 280 m², de 2 a 3 dormitórios e até 4 vagas, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, academia, piscina, salão de festas, salão de jogos, sauna, brinquedoteca, espaço gourmet na área comum, churrasqueira e gás encanado, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Tem acessibilidade (piso tátil, rampas de acesso e vaga de garagem acessível), segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "unita-homestay-boqueirao",
+    "nome": "Unita Homestay",
+    "bairro": "boqueirao",
+    "termos": [
+      "unita homestay",
+      "unita"
+    ],
+    "antigos": [
+      "/unita-homestay-boqueirao-praia-grande"
+    ],
+    "impressoes16m": 59,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Apartamentos de 27 a 75 m², de 1 a 2 dormitórios e até 1 vaga, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, academia, piscina, salão de festas, churrasqueira, playground, sauna, salão de jogos e brinquedoteca, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Tem acessibilidade (corrimão, rampas de acesso e vaga de garagem acessível), segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-fumio-miyazi-vila-tupi",
+    "nome": "Condomínio Fumio Miyazi",
+    "bairro": "vila-tupi",
+    "termos": [
+      "fumio miyazi"
+    ],
+    "antigos": [
+      "/condominio-fumio-miyazi-vila-tupi-praia-grande"
+    ],
+    "impressoes16m": 59,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Prédio com construção de 1999, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Apartamentos de 45 a 184 m², de 1 a 3 dormitórios e até 1 vaga, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Estrutura informada: portaria 24 horas, elevador e salão de jogos, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-blaia-ii-aviacao",
+    "nome": "Condomínio Blaia II",
+    "bairro": "aviacao",
+    "termos": [
+      "blaia ii",
+      "blaia 2"
+    ],
+    "antigos": [
+      "/condominio-blaia-ii-aviacao-praia-grande"
+    ],
+    "impressoes16m": 58,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Prédio com construção de 1990, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Apartamentos de 47 a 270 m², com até 4 dormitórios e até 2 vagas, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, academia, piscina, salão de festas, salão de jogos e churrasqueira, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-capitao-dos-mares-guilhermina",
+    "nome": "Condomínio Capitão dos Mares",
+    "bairro": "guilhermina",
+    "termos": [
+      "capitao dos mares"
+    ],
+    "antigos": [
+      "/condominio-capitao-dos-mares-guilhermina-praia-grande"
+    ],
+    "impressoes16m": 53,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Prédio com construção de 2005, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Apartamentos de 40 a 80 m², de 1 a 2 dormitórios e até 1 vaga, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Estrutura informada: portaria 24 horas, elevador e área verde, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  },
+  {
+    "slug": "condominio-breno-navarro-vila-caicara",
+    "nome": "Condomínio Breno Navarro",
+    "bairro": "vila-caicara",
+    "termos": [
+      "breno navarro"
+    ],
+    "antigos": [
+      "/condominio-breno-navarro-vila-caicara-praia-grande"
+    ],
+    "impressoes16m": 67,
+    "atualizado": "2026-11-14",
+    "fatos": [
+      "Apartamentos de 51 a 126 m², de 1 a 3 dormitórios e até 2 vagas, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Lazer e estrutura informados: portaria 24 horas, elevador, academia, piscina, salão de festas, salão de jogos, sauna, churrasqueira e área verde, segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026).",
+      "Tem acessibilidade (corrimão, piso tátil, rampas de acesso e vaga de garagem acessível), segundo a página do condomínio no QuintoAndar (consultada em 14/11/2026)."
+    ]
+  }
+]

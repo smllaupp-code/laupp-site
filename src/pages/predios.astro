@@ -1,0 +1,48 @@
+---
+// /predios — índice das páginas de prédio (P1/P8), agrupadas pelo bairro na ordem da orla (leste → oeste).
+import Base from '../layouts/Base.astro';
+import { BAIRROS_FIXOS } from '../lib/bairros';
+import { PREDIOS, PREDIOS_INDEXAVEIS } from '../lib/predios';
+import { noBairro } from '../lib/formatar';
+import { ORIGEM_CANONICA, schemaColecao, schemaTrilha } from '../lib/seo';
+
+const grupos = BAIRROS_FIXOS.map((b) => ({ b, predios: PREDIOS.filter((p) => p.bairro === b.slug).sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')) })).filter((g) => g.predios.length > 0);
+const esquemas = [
+  schemaColecao(PREDIOS_INDEXAVEIS.map((p) => ({ nome: p.nome, url: `${ORIGEM_CANONICA}/predio/${p.slug}` })), 'Prédios de Praia Grande', '/predios', 'Prédios de Praia Grande com apartamentos à venda, por bairro, com o corretor Samuel Laupp.'),
+  schemaTrilha([
+    { nome: 'Início', url: `${ORIGEM_CANONICA}/` },
+    { nome: 'Prédios', url: `${ORIGEM_CANONICA}/predios` },
+  ]),
+];
+---
+<Base
+  titulo="Prédios de Praia Grande por bairro | Samuel Laupp Imóveis"
+  descricao={`${PREDIOS_INDEXAVEIS.length} prédios de Praia Grande com página própria, por bairro da orla: imóveis publicados, perguntas frequentes e aviso de unidade à venda. Corretor Samuel Laupp.`}
+  canonico="/predios"
+  esquemas={esquemas}
+  ativo="bairros"
+>
+  <div class="conteiner pagina-texto">
+    <nav aria-label="Você está em">
+      <ol class="trilha">
+        <li><a href="/">Início</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">Prédios</li>
+      </ol>
+    </nav>
+    <h1>Prédios de Praia Grande</h1>
+    <p class="subtitulo">Prédios mais procurados, por bairro.</p>
+    <p>Não achou o seu? <a href="/contato">Fale com o corretor</a>.</p>
+    {grupos.map((g) => (
+      <section aria-labelledby={`pr-${g.b.slug}`}>
+        <h2 id={`pr-${g.b.slug}`}>Prédios {noBairro(g.b.nome)}</h2>
+        <ul class="predios-lista">
+          {g.predios.map((p) => (
+            <li><a href={`/predio/${p.slug}`}>{p.nome}</a></li>
+          ))}
+        </ul>
+        <p class="predios-bairro"><a href={`/bairro/${g.b.slug}`}>Imóveis {noBairro(g.b.nome)}</a></p>
+      </section>
+    ))}
+  </div>
+</Base>

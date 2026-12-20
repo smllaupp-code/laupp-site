@@ -1,0 +1,20 @@
+---
+// Faixa cinza de migalha (padrão das páginas internas da referência): "Início / Página".
+interface Props { itens: { nome: string; href?: string }[] }
+const { itens } = Astro.props;
+---
+<div class="faixa-migalha">
+  <div class="conteiner">
+    <nav aria-label="Você está em">
+      <ol class="trilha">
+        <li><a href="/">Início</a></li>
+        {itens.map((i, n) => (
+          <>
+            <li aria-hidden="true">/</li>
+            {i.href && n < itens.length - 1 ? <li><a href={i.href}>{i.nome}</a></li> : <li aria-current="page">{i.nome}</li>}
+          </>
+        ))}
+      </ol>
+    </nav>
+  </div>
+</div>

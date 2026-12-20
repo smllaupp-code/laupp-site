@@ -1,0 +1,39 @@
+---
+// /favoritos?c=… — imóveis salvos no coração (lista guardada no aparelho; a página é montada no servidor). noindex.
+import Base from '../layouts/Base.astro';
+import Migalha from '../components/Migalha.astro';
+import CardImovel from '../components/CardImovel.astro';
+import ErroAmigavel from '../components/ErroAmigavel.astro';
+import type { Portal } from '../lib/modelo';
+import { obterPortal } from '../lib/dados';
+import { codigosDaQuery, imoveisDosCodigos } from '../lib/comparar';
+import { marcarDegradado } from '../lib/degradado';
+
+let portal: Portal | undefined;
+try {
+  portal = await obterPortal();
+} catch {
+  marcarDegradado(Astro);
+}
+const codigos = codigosDaQuery(Astro.url.searchParams.get('c'), 60);
+const lista = portal ? imoveisDosCodigos(portal, codigos) : [];
+const faltam = codigos.length - lista.length;
+---
+<Base faixa="Meus favoritos" titulo="Meus imóveis favoritos em Praia Grande | Samuel Laupp" descricao="Os imóveis que você salvou no coração, guardados neste aparelho. Compare até 4 lado a lado ou chame o corretor no WhatsApp para agendar a visita." canonico="/favoritos" noindex>
+  <Migalha itens={[{ nome: 'Favoritos' }]} />
+  <div class="conteiner pagina-topo">
+    <p class="subtitulo">Guardados só neste aparelho. Toque em "Comparar" em até 4 para ver lado a lado.</p>
+  </div>
+  {!portal && <ErroAmigavel />}
+  <section class="conteiner secao" aria-label="Imóveis favoritos" data-sem-lista={codigos.length ? undefined : 'fav'}>
+    {lista.length ? (
+      <div class="grade">{lista.map((c) => <CardImovel imovel={c} />)}</div>
+    ) : (
+      <div class="vazio">
+        <p>Você ainda não salvou nenhum imóvel. Toque no coração da foto para guardar.</p>
+        <a class="btn btn-borda" href="/imoveis">Ver imóveis</a>
+      </div>
+    )}
+    {faltam > 0 && <p class="subtitulo">{faltam === 1 ? '1 imóvel salvo saiu do ar.' : `${faltam} imóveis salvos saíram do ar.`}</p>}
+  </section>
+</Base>

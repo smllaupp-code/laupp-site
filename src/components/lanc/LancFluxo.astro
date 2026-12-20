@@ -1,0 +1,16 @@
+---
+// "Como pagar": etapas numeradas. Usado pela ficha dos fixos e pela ficha do CRM.
+interface Props { etapas: { t: string; v: string; n?: string }[]; nota: string }
+const { etapas, nota } = Astro.props;
+---
+{etapas.length > 0 && (
+  <section class="lc-sec" aria-labelledby="lc-fluxo-t">
+    <h2 id="lc-fluxo-t" class="lc-h2">Como pagar</h2>
+    <ol class="lf-etapas">
+      {etapas.map((e, i) => (
+        <li><span class="lf-n" aria-hidden="true">{i + 1}</span><div><b>{e.t}</b><strong>{e.v}</strong>{e.n && <small>{e.n}</small>}</div></li>
+      ))}
+    </ol>
+    <p class="lc-nota">{nota}</p>
+  </section>
+)}

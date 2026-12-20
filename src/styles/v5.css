@@ -1,0 +1,113 @@
+/* ============================================================================================================
+   v5 (06/11/2026, INTEGRADOR): layout FLUIDO em todas as páginas + design do lab1 sobre a base da prévia v4.
+   Carrega por último (Base.astro). Regras: sem container travado (largura até 2200 px e só então centraliza), colunas que mudam
+   com a largura (container queries), 0 px de rolagem lateral de 320 a 2560 px, lista com filtros à esquerda que vira gaveta
+   abaixo de 900 px, hero com título curto + cartão translúcido à esquerda + assinatura neon.
+   ============================================================================================================ */
+:root {
+  --largura: 2200px;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --topo-alt: clamp(64px, 5vw, 84px);
+}
+html, body { overflow-x: clip; }
+.conteiner, .conteiner--home { max-width: var(--largura); }
+
+/* ---------- cabeçalho ---------- */
+.logo-img { width: clamp(158px, 12vw, 230px); }
+.menu-desk > a { padding: 0 clamp(10px, 1.1vw, 20px); }
+.topo-in { gap: clamp(12px, 2vw, 32px); }
+
+/* ---------- gaveta (menu ☰): escura, à direita ---------- */
+.gaveta { background: #0c0f12; }
+.gaveta-grupo { color: var(--dourado); }
+
+/* ---------- HERO (padrão Casa Paris: título curto, cartão translúcido à esquerda, código embaixo) + neon ---------- */
+.hero3 { isolation: isolate; min-height: clamp(540px, 42vw, 780px); align-items: center; justify-content: flex-start; }
+.hero3::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 58%; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 62% 58% at 64% 50%, rgba(4, 12, 18, 0.5), rgba(4, 12, 18, 0) 72%); }
+.hero3::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; } /* gradiente navy: v5cp.css */
+.hero3-foto { z-index: -1; }
+.hero3-in { z-index: 2; align-items: flex-start; justify-content: center; padding-top: clamp(40px, 4vw, 72px); padding-bottom: clamp(40px, 4vw, 72px); }
+.hero3-bloco { width: min(640px, 100%); display: flex; flex-direction: column; gap: 18px; }
+.busca4-bloco { width: 100%; }
+.neon { position: absolute; right: max(var(--gutter), calc((100% - var(--largura)) / 2 + var(--gutter))); top: 50%; transform: translateY(-50%); width: clamp(300px, 33vw, 680px); pointer-events: none; z-index: 1; }
+.neon[hidden] { display: none; }
+.neon svg { width: 100%; height: auto; overflow: visible; display: block; }
+.neon[data-cor='dourado'] { --neon: #f3d9a8; --neon-brilho: #c1a075; }
+.neon[data-cor='gelo'] { --neon: #ffffff; --neon-brilho: #bfe9ff; }
+.neon[data-cor='azul'] { --neon: #d9f6ff; --neon-brilho: #18b4ff; }
+.neon .tubo { fill: none; stroke: var(--neon); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1600; stroke-dashoffset: 1600; opacity: 0; }
+.neon text.tubo { font-family: 'Great Vibes', 'Brush Script MT', cursive; }
+.neon .grande { font-size: 210px; }
+.neon .pequeno { font-size: 96px; }
+.neon.pronto .tubo { animation: neon-ciclo var(--ciclo, 10s) linear var(--repeticoes, infinite) both; }
+.neon.pronto .pequeno { animation-delay: 0.5s; }
+.neon.pronto .risco { animation-delay: 1s; }
+@keyframes neon-ciclo {
+  0% { stroke-dashoffset: 1600; opacity: 1; }
+  32% { stroke-dashoffset: 0; opacity: 1; }
+  52% { stroke-dashoffset: 0; opacity: 1; }
+  55% { opacity: 0.25; } 56% { opacity: 1; } 59% { opacity: 0.55; } 60% { opacity: 0.95; } 63% { opacity: 0.2; } 64% { opacity: 0.7; }
+  72% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.neon.estatico .tubo { animation: none; stroke-dashoffset: 0; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .neon .tubo { animation: none !important; stroke-dashoffset: 0; opacity: 1; } }
+@media (max-width: 1023px) and (min-width: 721px) { .neon { width: 27vw; top: 30%; } .hero3::before { width: 42%; } }
+@media (max-width: 720px) {
+  .hero3 { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  .hero3::before { display: none; }
+  .neon { position: relative; right: auto; top: auto; transform: none; width: min(240px, 66%); margin: 18px auto 0; }
+  .hero3-in { padding: 8px var(--gutter) 24px; }
+  .hero3-bloco { width: 100%; gap: 14px; }
+}
+
+/* ---------- seções da home: tudo fluido ---------- */
+.icones6 { gap: clamp(24px, 3vw, 56px) clamp(28px, 4.5vw, 90px); }
+.blog3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: clamp(16px, 1.6vw, 28px); }
+.carrossel { container-type: inline-size; }
+.carrossel--quatro .carrossel-trilho { gap: clamp(14px, 1.4vw, 24px); }
+.carrossel--quatro .carrossel-item { flex-basis: 87%; }
+@container (min-width: 620px) { .carrossel--quatro .carrossel-item { flex-basis: calc((100% - 1 * clamp(14px, 1.4vw, 24px)) / 2); } }
+@container (min-width: 940px) { .carrossel--quatro .carrossel-item { flex-basis: calc((100% - 2 * clamp(14px, 1.4vw, 24px)) / 3); } }
+@container (min-width: 1280px) { .carrossel--quatro .carrossel-item { flex-basis: calc((100% - 3 * clamp(14px, 1.4vw, 24px)) / 4); } }
+@container (min-width: 1700px) { .carrossel--quatro .carrossel-item { flex-basis: calc((100% - 4 * clamp(14px, 1.4vw, 24px)) / 5); } }
+@container (min-width: 2100px) { .carrossel--quatro .carrossel-item { flex-basis: calc((100% - 5 * clamp(14px, 1.4vw, 24px)) / 6); } }
+.carrossel--um .carrossel-item { flex-basis: 100%; }
+.oport3 { min-height: clamp(380px, 31vw, 600px); }
+.oport3-cartao { right: clamp(16px, 3vw, 56px); width: clamp(300px, 24vw, 400px); }
+@media (max-width: 900px) { .oport3 { min-height: 0; } .oport3-cartao { width: auto; right: auto; } }
+
+/* ---------- cartão: carrossel de fotos, cond./IPTU ---------- */
+.card-foto { position: relative; z-index: 2; }
+.card-trilho { display: flex; width: 100%; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.card-trilho::-webkit-scrollbar { display: none; }
+.card-trilho img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+.card-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 44px; height: 44px; border-radius: var(--r-3); border: 0; background: rgba(255, 255, 255, 0.92); color: var(--navy); display: none; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--sh-1); }
+.card-seta--esq { left: 8px; transform: translateY(-50%) scaleX(-1); }
+.card-seta--dir { right: 8px; }
+.card-seta[hidden] { display: none !important; }
+@media (hover: hover) { .card:hover .card-seta:not([hidden]), .card:focus-within .card-seta:not([hidden]) { display: inline-flex; } }
+.card-conta { position: absolute; right: 8px; bottom: 8px; z-index: 3; padding: 2px 8px; border-radius: var(--r-3); background: rgba(14, 42, 56, 0.85); color: var(--branco); font-size: var(--fs-1); font-weight: 500; pointer-events: none; }
+.card-taxas { margin: 2px 0 0; font-size: var(--fs-1); color: var(--cor-suave); }
+.grade--horizontal .card-trilho { position: absolute; inset: 0; }
+
+/* ---------- LISTA: filtros à esquerda (gaveta abaixo de 900 px) + grade 1 a 5 colunas conforme a largura ---------- */
+.lista-wrap { grid-template-columns: clamp(260px, 18vw, 340px) minmax(0, 1fr); gap: clamp(20px, 2.4vw, 44px); }
+.resultados { container-type: inline-size; min-width: 0; }
+.grade--lista-imoveis:not(.grade--horizontal) { grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.4vw, 26px); }
+@container (min-width: 540px) { .grade--lista-imoveis:not(.grade--horizontal) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 860px) { .grade--lista-imoveis:not(.grade--horizontal) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 1200px) { .grade--lista-imoveis:not(.grade--horizontal) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 1560px) { .grade--lista-imoveis:not(.grade--horizontal) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .lista-wrap { grid-template-columns: minmax(0, 1fr); } }
+.par-campos--um { grid-template-columns: 1fr; }
+.grade { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: clamp(16px, 1.6vw, 28px); }
+
+/* ---------- aviso de cookies: alinhado ao gutter fluido ---------- */
+@media (min-width: 721px) {
+  #cc-main .cm.cm--box { padding: 10px max(var(--gutter), calc((100vw - var(--largura)) / 2 + var(--gutter))) !important; }
+}
+
+/* ---------- rodapé fluido ---------- */
+.rodape-in { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: clamp(24px, 3vw, 56px); }
+@media (min-width: 1100px) { .rodape-in { grid-template-columns: 1.1fr 1fr 1.6fr 1.2fr 1fr; } }

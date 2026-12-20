@@ -1,0 +1,158 @@
+---
+// /area-do-cliente — login sem senha (link mágico no e-mail) e painel: favoritos sincronizados, buscas salvas, alertas,
+// vistos (no aparelho), comparar, meus dados, preferências de contato e excluir conta (LGPD). noindex + Disallow no robots.
+import Base from '../../layouts/Base.astro';
+import Migalha from '../../components/Migalha.astro';
+import CardImovel from '../../components/CardImovel.astro';
+import { COOKIE, armazenamentoPersistente, emailDaSessao, lerCliente, mascarar } from '../../lib/cliente';
+import { obterPortal } from '../../lib/dados';
+import { config } from '../../lib/config';
+import type { ImovelCard } from '../../lib/modelo';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const email = config().areaCliente ? await emailDaSessao(Astro.cookies.get(COOKIE)?.value) : undefined;
+const dados = email ? await lerCliente(email) : undefined;
+const sp = Astro.url.searchParams;
+const linkTeste = Astro.cookies.get('laupp_link_teste')?.value;
+if (linkTeste) Astro.cookies.delete('laupp_link_teste', { path: '/area-do-cliente' });
+let favoritos: ImovelCard[] = [];
+if (dados?.favoritos.length) {
+  try {
+    const portal = await obterPortal();
+    favoritos = dados.favoritos.map((c) => portal.imoveis.find((i) => i.codigo === c)).filter((i): i is ImovelCard => !!i);
+  } catch {
+    /* sem lista: mostra só os códigos */
+  }
+}
+const demo = !armazenamentoPersistente();
+const teste = config().ambiente !== 'producao';
+const ligada = config().areaCliente;
+---
+<Base faixa="Área do cliente" titulo="Área do cliente | Samuel Laupp Imóveis" descricao="Entre sem senha, com um link no seu e-mail, para guardar favoritos, buscas e alertas de imóveis em Praia Grande." noindex>
+  <Migalha itens={[{ nome: 'Área do cliente' }]} />
+  <div class="conteiner pagina-interna area-cliente">
+    {!ligada ? (
+      <section class="cartao-cp" aria-labelledby="breve-titulo"><h2 id="breve-titulo" class="titulo-cartao">Em breve</h2><p>A área do cliente (favoritos em todos os aparelhos, buscas salvas e alertas) está quase pronta. Enquanto isso, seus favoritos ficam salvos neste aparelho e o corretor atende pelo WhatsApp.</p><p><a class="btn btn-ouro" href="/favoritos">Ver meus favoritos</a></p></section>
+    ) : (<>
+    {demo && <p class="aviso-demo" role="note">Modo demonstração: os dados desta área ficam só na memória do servidor da prévia e podem sumir. O armazenamento definitivo (Cloudflare KV) depende de uma permissão do Chaveiro.</p>}
+    {sp.get('erro') && <p class="aviso-erro" role="alert">{sp.get('erro')}</p>}
+    {sp.get('salvo') && <p class="aviso-ok" role="status">Salvo.</p>}
+    {sp.get('saiu') && <p class="aviso-ok" role="status">Você saiu da sua conta.</p>}
+    {sp.get('excluido') && <p class="aviso-ok" role="status">Conta e dados excluídos.</p>}
+
+    {!email ? (
+      <div class="cartoes3 cartoes2">
+        <section class="cartao-cp" aria-labelledby="entrar-titulo">
+          <h2 id="entrar-titulo" class="titulo-cartao">Entrar sem senha</h2>
+          <p>Digite seu e-mail. Você recebe um link que vale por 15 minutos e uma única vez.</p>
+          <form method="post" action="/api/cliente/entrar" class="form-lead">
+            <label class="campo">E-mail<input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+            <button type="submit" class="btn btn-ouro">Receber link de acesso</button>
+          </form>
+          {sp.get('enviado') && !linkTeste && <p class="aviso-ok" role="status">Se o e-mail estiver certo, o link chega em instantes. Confira também o spam.</p>}
+          {linkTeste && teste && (
+            <p class="aviso-teste" role="status">Prévia (modo teste): o e-mail NÃO foi enviado. Seu link: <a href={linkTeste}>entrar agora</a></p>
+          )}
+          <p class="lgpd">Usamos seu e-mail só para o acesso e os alertas que você escolher. Você pode excluir tudo a qualquer momento. <a href="/privacidade">Privacidade</a>.</p>
+        </section>
+        <section class="cartao-cp" aria-labelledby="vantagens-titulo">
+          <h2 id="vantagens-titulo" class="titulo-cartao">O que você guarda aqui</h2>
+          <ul class="lista-texto">
+            <li>Favoritos em todos os seus aparelhos</li>
+            <li>Buscas salvas com um clique</li>
+            <li>Alerta de imóvel novo e de preço reduzido</li>
+            <li>Preferência de contato (e-mail ou WhatsApp)</li>
+          </ul>
+        </section>
+      </div>
+    ) : (
+      <div class="painel-cliente">
+        <p>Conectado como <strong>{mascarar(email)}</strong>.</p>
+
+        <section aria-labelledby="fav-titulo">
+          <h2 id="fav-titulo">Favoritos ({dados!.favoritos.length})</h2>
+          <form method="post" action="/api/cliente/dados" data-sync-favoritos>
+            <input type="hidden" name="op" value="favoritos" />
+            <input type="hidden" name="codigos" value="" data-codigos-locais />
+            <button type="submit" class="btn btn-borda">Trazer os favoritos deste aparelho</button>
+          </form>
+          {favoritos.length ? <div class="grade">{favoritos.map((i) => <CardImovel imovel={i} />)}</div> : <p>Nenhum favorito salvo na conta ainda.</p>}
+          {favoritos.length > 1 && <p><a href={`/comparar?c=${favoritos.slice(0, 4).map((i) => i.codigo).join(',')}`}>Comparar até 4 favoritos</a></p>}
+        </section>
+
+        <section aria-labelledby="buscas-titulo">
+          <h2 id="buscas-titulo">Buscas salvas</h2>
+          {dados!.buscas.length ? (
+            <ul class="buscas-salvas">
+              {dados!.buscas.map((b) => (
+                <li>
+                  <a href={b.url}>{b.nome}</a>
+                  <form method="post" action="/api/cliente/dados"><input type="hidden" name="op" value="remover-busca" /><input type="hidden" name="url" value={b.url} /><button type="submit" class="btn-link">remover</button></form>
+                </li>
+              ))}
+            </ul>
+          ) : <p>Nenhuma busca salva. Na lista de imóveis, use os filtros e salve aqui o endereço da busca.</p>}
+          <form method="post" action="/api/cliente/dados" class="form-linha">
+            <input type="hidden" name="op" value="busca" />
+            <label class="campo">Nome<input name="nome" maxlength="60" placeholder="Ex.: 2 quartos na Aviação" /></label>
+            <label class="campo">Endereço da busca<input name="url" maxlength="300" placeholder="/imoveis?bairro=aviacao&quartos=2" required data-url-busca /></label>
+            <button type="submit" class="btn btn-ouro">Salvar busca</button>
+          </form>
+        </section>
+
+        <section aria-labelledby="alertas-titulo">
+          <h2 id="alertas-titulo">Alertas</h2>
+          <form method="post" action="/api/cliente/dados">
+            <input type="hidden" name="op" value="alertas" />
+            <label class="chk"><input type="checkbox" name="novo" value="1" checked={dados!.alertas.novo} /> Imóvel novo nas minhas buscas</label>
+            <label class="chk"><input type="checkbox" name="preco" value="1" checked={dados!.alertas.precoReduzido} /> Preço reduzido nos meus favoritos</label>
+            <button type="submit" class="btn btn-borda">Salvar alertas</button>
+          </form>
+          <p class="nota">Esta área está em preparação.</p>
+        </section>
+
+        <section aria-labelledby="vistos-titulo">
+          <h2 id="vistos-titulo">Vistos recentemente (neste aparelho)</h2>
+          <ul data-vistos-recentes class="buscas-salvas"><li>Carregando…</li></ul>
+        </section>
+
+        <section aria-labelledby="contato-titulo">
+          <h2 id="contato-titulo">Meus dados e preferências de contato</h2>
+          <form method="post" action="/api/cliente/dados">
+            <input type="hidden" name="op" value="contato" />
+            <label class="campo">WhatsApp (opcional)<input name="whatsapp" inputmode="tel" maxlength="20" value={dados!.contato.whatsapp} /></label>
+            <label class="chk"><input type="checkbox" name="aceitaEmail" value="1" checked={dados!.contato.aceitaEmail} /> Aceito receber alertas por e-mail</label>
+            <label class="chk"><input type="checkbox" name="aceitaWhatsapp" value="1" checked={dados!.contato.aceitaWhatsapp} /> Aceito contato pelo WhatsApp</label>
+            <button type="submit" class="btn btn-borda">Salvar preferências</button>
+          </form>
+        </section>
+
+        <section aria-labelledby="conta-titulo" class="zona-conta">
+          <h2 id="conta-titulo">Conta</h2>
+          <form method="post" action="/api/cliente/sair"><button type="submit" class="btn btn-borda">Sair</button></form>
+          <form method="post" action="/api/cliente/excluir" class="form-excluir">
+            <label class="chk"><input type="checkbox" name="confirmo" value="sim" required /> Quero excluir minha conta e todos os meus dados (LGPD)</label>
+            <button type="submit" class="btn btn-perigo">Excluir conta</button>
+          </form>
+        </section>
+      </div>
+    )}
+    </>)}
+  </div>
+  <script>
+    // Favoritos do aparelho → formulário de sincronização; vistos recentes (guardados só no aparelho).
+    try {
+      const fav = JSON.parse(localStorage.getItem('laupp-favoritos') ?? '[]') as number[];
+      const campo = document.querySelector<HTMLInputElement>('[data-codigos-locais]');
+      if (campo) campo.value = fav.join(',');
+      const vistos = JSON.parse(localStorage.getItem('laupp-vistos') ?? '[]') as { codigo: number; titulo?: string }[];
+      const ul = document.querySelector('[data-vistos-recentes]');
+      if (ul) {
+        ul.replaceChildren(...(vistos.length ? vistos.slice(0, 10).map((v) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = `/imovel/${v.codigo}`; a.textContent = v.titulo || `Imóvel ${v.codigo}`; li.append(a); return li; }) : [Object.assign(document.createElement('li'), { textContent: 'Nada visto ainda neste aparelho.' })]));
+      }
+    } catch {
+      /* sem armazenamento local */
+    }
+  </script>
+</Base>
